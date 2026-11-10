@@ -4,5 +4,20 @@ node_modules/
 Thumbs.db
 *.log
 
-.vercel
-.env*
+# Capacitor derleme çıktısı (npm run build ile üretilir)
+www/
+
+# iOS derleme artıkları (ios/ klasörü Xcode ile oluşturulur, tutulur;
+# ancak build çıktıları ve Pods hariç)
+ios/App/build/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/*.xcworkspace/xcuserdata/
+ios/App/*.xcodeproj/xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# Android (ileride eklenirse)
+android/.gradle/
+android/build/
+android/app/build/

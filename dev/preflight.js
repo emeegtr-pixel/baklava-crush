@@ -132,6 +132,45 @@ else bad('adsense.js içinde onay kapısı yok');
 if (/adViewed/.test(read('js/adsense.js'))) ok('ödül yalnızca adViewed ile veriliyor');
 else bad('ödül doğrulaması (adViewed) yok');
 
+/* ------------------------------------------------- 7b. mobil (App Store) */
+head('7b) iOS / App Store hazırlığı');
+[
+  ['package.json', 'Capacitor bağımlılıkları'],
+  ['capacitor.config.json', 'native kabuk yapılandırması'],
+  ['manifest.webmanifest', 'PWA manifesti'],
+  ['sw.js', 'çevrimdışı service worker'],
+  ['js/ads-mobile.js', 'AdMob köprüsü'],
+  ['js/ads-mobile-config.js', 'AdMob birim kimlikleri'],
+  ['js/native.js', 'haptic + bildirim katmanı'],
+  ['app-ads.txt', 'AdMob uygulama doğrulaması'],
+  ['ios/App/App/PrivacyInfo.xcprivacy', 'gizlilik bildirimi (zorunlu)'],
+  ['ios/Info.plist.ekler.md', 'ATT + SKAdNetwork anahtarları']
+].forEach(([f, label]) => exists(f) ? ok(label) : bad('eksik: ' + f));
+
+const mobCfgSrc = read('js/ads-mobile-config.js');
+const mobCtx = { window: {} };
+vm.createContext(mobCtx);
+vm.runInContext(mobCfgSrc, mobCtx);
+const mob = mobCtx.window.BAKLAVA_ADS_MOBILE || {};
+
+if (mob.testMode === true) {
+  warn('AdMob test modunda (testMode:true) — mağazaya çıkmadan false yap');
+} else {
+  ok('AdMob canlı modda');
+}
+if (mob.enabled && mob.units && mob.units.rewarded) ok('ödüllü reklam birimi tanımlı');
+else if (mob.enabled) bad('enabled:true ama rewarded birim kimliği boş');
+else warn('AdMob kapalı (enabled:false) — hesap hazır olunca aç');
+
+const att = read('ios/Info.plist.ekler.md');
+if (/NSUserTrackingUsageDescription/.test(att)) ok('ATT izin metni var');
+else bad('ATT metni (NSUserTrackingUsageDescription) yok — iOS 14.5+ ret sebebi');
+if (/SKAdNetworkItems/.test(att)) ok('SKAdNetwork kimlikleri var');
+else warn('SKAdNetwork kimlikleri yok — reklam geliri düşer');
+
+if (exists('ios/App/App/PrivacyInfo.xcprivacy')) ok('Privacy Manifest hazır');
+else bad('Privacy Manifest yok — Mayıs 2024ten beri zorunlu');
+
 /* ------------------------------------------------ 8. yayına giren görseller */
 head('8) Paylaşım görselleri (yayında erişilebilir mi?)');
 const ignored = read('.vercelignore');

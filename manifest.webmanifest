@@ -1,0 +1,28 @@
+{
+  "name": "Baklava Crush",
+  "short_name": "Baklava",
+  "description": "Sarayın Büyülü Lezzetleri — 500 bölümlük Türk tatlıları match-3 oyunu.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcfcfe",
+  "theme_color": "#fcfcfe",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/sweets/baklava.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Baklava Crush — uygulama reklam yetkilendirmesi (app-ads.txt)
+# ---------------------------------------------------------------------------
+# AdMob, uygulamanı doğrulamak için bu dosyayı GELİŞTİRİCİ WEB SİTENDE arar.
+# Kök dizinde yayınlanmalı:  https://alan-adin/app-ads.txt
+#
+# Ayrıca App Store Connect'te "Destek URL'si" ve "Pazarlama URL'si" alanlarına
+# bu alan adını yazmalısın — AdMob hangi siteye bakacağını oradan öğrenir.
+#
+# Yayıncı numaranı (pub-...) aşağıya yaz; js/ads-mobile-config.js ile aynı
+# AdMob hesabına ait olmalı.
+# ---------------------------------------------------------------------------
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

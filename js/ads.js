@@ -161,17 +161,45 @@
   }
 
   /* ---------------------------------------------------- gerçek reklam ağı
-     AdSense/Ad Placement API hazırsa onu dener; hazır değilse çağıran taraf
-     kendi sahnesine düşer. Ödül yalnızca reklam "izlendi" bilgisi gelince
-     verilir (grantViaNetwork). */
+     Öncelik: 1) Native AdMob (iOS/Android)  2) Web AdSense  3) saray sahnesi.
+     Hazır olmayan katman atlanır; oyun asla kilitlenmez. Ödül yalnızca ağ
+     "reklam izlendi" derse verilir. */
   function tryNetwork(kind, onDone) {
+    /* 1) Native AdMob */
+    var M = global.BaklavaAdMob;
+    if (M && M.isNative && M.isNative() && M.configured && M.configured()) {
+      if (M.ready && !M.ready()) { M.init && M.init(); }
+      var mob = M.showReward({
+        kind: kind,
+        onReward: function () {
+          busy = false;
+          grantNetwork(kind, onDone);
+        },
+        onFail: function (reason) {
+          busy = false;
+          if (reason === 'dismissed') {
+            A.toast('Reklam tamamlanmadı, ödül verilmedi.', 2000);
+            return;
+          }
+          /* AdMob hazır değilse web/sahne katmanına düş */
+          if (!tryWeb(kind, onDone)) play(kind, onDone);
+        }
+      });
+      if (mob) return true;
+    }
+
+    /* 2) Web AdSense */
+    return tryWeb(kind, onDone);
+  }
+
+  function tryWeb(kind, onDone) {
     var N = global.BaklavaAdNetwork;
     if (!N || !N.ready()) return false;
     if (!N.ensureConsent()) {
       A.toast('Reklam izni bekleniyor; bu tur saray sahnesi oynatılacak.', 2200);
       return false;
     }
-    var started = N.showReward({
+    return !!N.showReward({
       name: 'baklava_' + kind,
       beforeAd: function () { A.Nida.stop(); },
       onReward: function () {
@@ -184,11 +212,9 @@
           A.toast('Reklam tamamlanmadı, ödül verilmedi.', 2000);
           return;
         }
-        /* ağ hatası/zaman aşımı: oyunu kilitleme, sahneye düş */
         play(kind, onDone);
       }
     });
-    return started;
   }
 
   /* ağdan gelen ödülü ver (sahne modalı olmadan) */
@@ -226,6 +252,12 @@
 
   /* sayfa içi banner alanları (harita / oyun ekranı) */
   Ads.mountSlots = function (root) {
+    /* native kabukta AdMob banner kullanılır */
+    var M = global.BaklavaAdMob;
+    if (M && M.isNative && M.isNative() && M.configured && M.configured()) {
+      M.showBanner && M.showBanner();
+      return 1;
+    }
     var N = global.BaklavaAdNetwork;
     if (!N || !N.mountSlots) return 0;
     return N.mountSlots(root);

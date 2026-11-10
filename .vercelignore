@@ -1,7 +1,12 @@
 # Yayına dahil edilmeyecek dosyalar (git'te kalır, deploy'a girmez)
 dev/
 docs/
+ios/
 node_modules/
 .vercel/
+www/
 *.md
 .gitignore
+package.json
+package-lock.json
+capacitor.config.json

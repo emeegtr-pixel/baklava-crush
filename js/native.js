@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Baklava Crush — native his katmanı (iOS / Android, Capacitor)
+   ---------------------------------------------------------------------------
+   App Store Guideline 4.2 ("minimum functionality"): yalnızca web sitesini
+   saran uygulamalar reddedilir. Bu dosya uygulamaya gerçek cihaz davranışı
+   katar:
+
+     • HAPTIC  — eşleşme/patlama/buton titreşimleri (dokunsal geri bildirim)
+     • NOTIFY  — can dolduğunda yerel bildirim ("Canların doldu!")
+     • STATUS  — çentik/güvenli alan uyumu, açık tema durum çubuğu
+     • BACK    — Android donanım geri tuşu
+
+   Web'de tümü sessizce devre dışıdır; hiçbir hata üretmez.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var Native = {};
+  var C = global.Capacitor;
+  var native = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+  var P = (C && C.Plugins) || {};
+
+  function platform() {
+    try { return C && C.getPlatform ? C.getPlatform() : 'web'; } catch (e) { return 'web'; }
+  }
+
+  /* ------------------------------------------------------------- haptics */
+  var Haptics = P.Haptics || null;
+
+  var PATTERNS = {
+    light: 'light',
+    medium: 'medium',
+    heavy: 'heavy',
+    success: 'success',
+    warning: 'warning',
+    error: 'error'
+  };
+
+  Native.haptic = function (kind) {
+    if (!native || !Haptics || !Haptics.impact) return;
+    var style = PATTERNS[kind] || 'light';
+    try {
+      if (style === 'success' || style === 'warning' || style === 'error') {
+        if (Haptics.notification) Haptics.notification({ type: style.toUpperCase() });
+        return;
+      }
+      Haptics.impact({ style: style.toUpperCase() });
+    } catch (e) { /* yoksay */ }
+  };
+
+  /* oyun olaylarına bağla (BaklavaApp yüklendikten sonra) */
+  function wireGame(A) {
+    if (!native || !A) return;
+
+    var S = A.Sound;
+    var orig = { match: S.match, special: S.special, booster: S.booster, chain: S.chain, win: S.win, lose: S.lose };
+
+    S.match = function () {
+      var combo = arguments[0] || 1;
+      Native.haptic(combo >= 3 ? 'medium' : 'light');
+      return orig.match.apply(S, arguments);
+    };
+    S.special = function () { Native.haptic('medium'); return orig.special.apply(S, arguments); };
+    S.booster = function () { Native.haptic('heavy'); return orig.booster.apply(S, arguments); };
+    S.chain = function () { Native.haptic('light'); return orig.chain.apply(S, arguments); };
+    S.win = function () { Native.haptic('success'); return orig.win.apply(S, arguments); };
+    S.lose = function () { Native.haptic('error'); return orig.lose.apply(S, arguments); };
+
+    /* buton dokunuşları */
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('.btn, .icon-btn, .booster, .node button')) {
+        Native.haptic('light');
+      }
+    }, { passive: true });
+  }
+
+  /* -------------------------------------------------------- notifications */
+  var Notif = P.LocalNotifications || null;
+
+  Native.canNotify = function () { return !!(native && Notif); };
+
+  Native.requestNotify = function () {
+    if (!Native.canNotify()) return Promise.resolve(false);
+    return Notif.requestPermissions()
+      .then(function (r) { return r.display === 'granted'; })
+      .catch(function () { return false; });
+  };
+
+  /* can yenilenmesi bitince haber ver (zaman damgası ms) */
+  Native.scheduleLifeReady = function (whenMs) {
+    if (!Native.canNotify()) return Promise.resolve(false);
+    var at = new Date(whenMs);
+    if (at.getTime() <= Date.now()) return Promise.resolve(false);
+    return Notif.schedule({
+      notifications: [{
+        id: 4101,
+        title: 'Canların doldu! 🍯',
+        body: 'Saray sofrası hazır. Beş canın seni bekliyor.',
+        schedule: { at: at, allowWhileIdle: true },
+        smallIcon: 'ic_stat_icon',
+        sound: null
+      }]
+    }).then(function () { return true; }).catch(function () { return false; });
+  };
+
+  Native.cancelLifeReady = function () {
+    if (!Native.canNotify()) return Promise.resolve();
+    return Notif.cancel({ notifications: [{ id: 4101 }] }).catch(function () {});
+  };
+
+  /* --------------------------------------------------------- status bar */
+  var Status = P.StatusBar || null;
+
+  Native.applyChrome = function () {
+    if (!native) return;
+    try {
+      if (Status) {
+        Status.setStyle && Status.setStyle({ style: 'DARK' });
+        Status.setBackgroundColor && Status.setBackgroundColor({ color: '#fcfcfe' });
+        if (platform() === 'android' && Status.setOverlaysWebView) {
+          Status.setOverlaysWebView({ overlay: false });
+        }
+      }
+    } catch (e) { /* yoksay */ }
+  };
+
+  /* ------------------------------------------------------------ geri tuşu */
+  var AppPlugin = P.App || null;
+
+  Native.onBack = function (handler) {
+    if (!AppPlugin || !AppPlugin.addListener) return;
+    try {
+      AppPlugin.addListener('backButton', function (ev) {
+        if (typeof handler === 'function') handler(ev);
+      });
+    } catch (e) { /* yoksay */ }
+  };
+
+  Native.isNative = function () { return native; };
+  Native.platform = platform;
+  Native.wireGame = wireGame;
+
+  global.BaklavaNative = Native;
+})(window);
