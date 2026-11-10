@@ -24,7 +24,8 @@ const FILES = [
   'ads.txt',
   'sitemap.xml',
   'manifest.webmanifest',
-  'sw.js'
+  'sw.js',
+  'apple-touch-icon.png'
 ];
 
 /* içeriği olduğu gibi kopyalanacak klasörler */
