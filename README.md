@@ -84,6 +84,28 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   Cüzdandaki 🗣 düğmesiyle açılıp kapanır. Tek tek dinlemek için
   `dev/nida.html` laboratuvarını aç.
 
+## Yayın (Vercel + AdSense)
+
+Proje Vercel'e olduğu gibi yayınlanabilir (statik site, derleme gerekmez).
+
+```powershell
+npx vercel login          # tek seferlik
+npx vercel --prod         # yayınla
+```
+
+Yayından önce **tek bir dosyayı** düzenle: `js/adsense-config.js` (yayıncı ID).
+`ads.txt` içindeki `pub-` numarası da aynı olmalı. Ardından doğrula:
+
+```powershell
+node dev/preflight.js
+```
+
+AdSense onayına kadar `enabled: false` bırakılır; bu sırada oyun kendi
+"saray reklamı" sahnesini oynatır. Onay gelince `enabled: true` +
+`testMode: false` yapıp yeniden yayınla.
+
+Ayrıntılı adım adım kılavuz: [`DEPLOY.md`](DEPLOY.md).
+
 ## Nasıl oynanır
 
 Aynı tatlıdan üç veya daha fazlasını yan yana getir — dokun, kaydır ya da

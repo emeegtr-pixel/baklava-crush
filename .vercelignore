@@ -1,0 +1,7 @@
+# Yayına dahil edilmeyecek dosyalar (git'te kalır, deploy'a girmez)
+dev/
+docs/
+node_modules/
+.vercel/
+*.md
+.gitignore
