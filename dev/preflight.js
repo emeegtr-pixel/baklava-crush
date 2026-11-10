@@ -132,6 +132,31 @@ else bad('adsense.js içinde onay kapısı yok');
 if (/adViewed/.test(read('js/adsense.js'))) ok('ödül yalnızca adViewed ile veriliyor');
 else bad('ödül doğrulaması (adViewed) yok');
 
+/* ------------------------------------------------ 8. yayına giren görseller */
+head('8) Paylaşım görselleri (yayında erişilebilir mi?)');
+const ignored = read('.vercelignore');
+const ignoredDirs = ignored.split(/\r?\n/)
+  .map(l => l.trim().replace(/\/$/, ''))
+  .filter(l => l && !l.startsWith('#') && !l.includes('*'));
+
+const ogMeta = [...read('index.html').matchAll(/content="https:\/\/[^"]*\/([^"/]+\.(?:png|jpg|svg|webp))"/g)]
+  .map(m => m[1]);
+
+if (!ogMeta.length) {
+  warn('index.html içinde paylaşım görseli (og:image) tanımlı değil');
+} else {
+  [...new Set(ogMeta)].forEach(file => {
+    const full = ['assets', '', 'img', 'images']
+      .map(d => path.join(ROOT, d, file))
+      .find(p => fs.existsSync(p));
+    if (!full) { bad('paylaşım görseli bulunamadı: ' + file); return; }
+    const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+    const excluded = ignoredDirs.some(d => rel === d || rel.startsWith(d + '/'));
+    if (excluded) bad(rel + ' yayına dahil edilmiyor (.vercelignore) — og:image kırılır');
+    else ok(rel + ' yayında erişilebilir');
+  });
+}
+
 /* --------------------------------------------------------------- özet */
 console.log('\n' + '─'.repeat(52));
 if (errors) {

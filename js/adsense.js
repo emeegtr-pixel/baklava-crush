@@ -59,7 +59,7 @@
     bar.innerHTML =
       '<p>Bu oyun ücretsiz kalsın diye reklam gösteriyoruz. Reklamlar ' +
       'kişiselleştirilmiş olabilir; tercihini istediğin zaman değiştirebilirsin. ' +
-      'Ayrıntılar: <a href="/privacy.html">Gizlilik Politikası</a>.</p>' +
+      'Ayrıntılar: <a href="/privacy">Gizlilik Politikası</a>.</p>' +
       '<div class="consent-actions">' +
         '<button type="button" class="btn small" id="consentYes">Kabul et</button>' +
         '<button type="button" class="btn soft small" id="consentNo">Reddet</button>' +
