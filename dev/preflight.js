@@ -171,6 +171,56 @@ else warn('SKAdNetwork kimlikleri yok — reklam geliri düşer');
 if (exists('ios/App/App/PrivacyInfo.xcprivacy')) ok('Privacy Manifest hazır');
 else bad('Privacy Manifest yok — Mayıs 2024ten beri zorunlu');
 
+/* ---- Xcode projesi gerçekten var mı ve zorunlu ayarlar yerinde mi? ---- */
+head('7c) Xcode projesi bütünlüğü');
+const xcodeChecks = [
+  ['ios/App/App.xcodeproj/project.pbxproj', 'Xcode proje dosyası'],
+  ['ios/App/App/Info.plist', 'Info.plist'],
+  ['ios/App/App/AppDelegate.swift', 'AppDelegate'],
+  ['ios/App/App/public/index.html', 'Web varlıkları (public/)'],
+  ['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 'Uygulama simgesi']
+];
+xcodeChecks.forEach(([f, label]) => exists(f) ? ok(label) : bad('eksik: ' + f));
+
+/* CocoaPods workspace'i Mac'te `pod install` üretir — burada olmaması normal */
+if (exists('ios/App/App.xcworkspace/contents.xcworkspacedata')) {
+  ok('CocoaPods workspace hazır');
+} else {
+  warn('App.xcworkspace yok — Mac\'te `cd ios/App && pod install` üretir (normal)');
+}
+
+if (exists('ios/App/App/Info.plist')) {
+  const ip = read('ios/App/App/Info.plist');
+  if (/NSUserTrackingUsageDescription/.test(ip)) ok('Info.plist → ATT izin metni');
+  else bad('Info.plist → ATT metni yok (iOS ret sebebi)');
+  if (/GADApplicationIdentifier/.test(ip)) ok('Info.plist → AdMob uygulama kimliği');
+  else bad('Info.plist → GADApplicationIdentifier yok');
+  if (/SKAdNetworkItems/.test(ip)) ok('Info.plist → SKAdNetwork listesi');
+  else warn('Info.plist → SKAdNetwork yok, reklam geliri düşer');
+}
+
+if (exists('ios/App/App.xcodeproj/project.pbxproj')) {
+  const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+  if (/PrivacyInfo\.xcprivacy in Resources/.test(pbx)) ok('PrivacyInfo hedefe bağlı (Copy Bundle Resources)');
+  else bad('PrivacyInfo.xcprivacy Xcode hedefine eklenmemiş');
+  const bid = (pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/) || [])[1];
+  if (bid) ok('Bundle ID: ' + bid);
+}
+
+/* simge alfa kanalı denetimi (App Store şartı) */
+try {
+  const { execSync } = require('child_process');
+  execSync('node "' + path.join(__dirname, 'check-alpha.js') + '" "' +
+    path.join(ROOT, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png') + '"',
+    { stdio: 'pipe' });
+  ok('App Store simgesi alfa kanalı içermiyor');
+} catch (e) {
+  bad('Uygulama simgesinde alfa kanalı var — App Store reddeder');
+}
+
+if (exists('codemagic.yaml')) ok('Codemagic IPA derleme hattı');
+else warn('codemagic.yaml yok — bulut IPA derlemesi kuramazsın');
+
 /* ------------------------------------------------ 8. yayına giren görseller */
 head('8) Paylaşım görselleri (yayında erişilebilir mi?)');
 const ignored = read('.vercelignore');
