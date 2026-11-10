@@ -84,6 +84,29 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   Cüzdandaki 🗣 düğmesiyle açılıp kapanır. Tek tek dinlemek için
   `dev/nida.html` laboratuvarını aç.
 
+## Mobil (App Store / AdMob)
+
+Oyun iOS ve Android kabuğunda çalışacak şekilde hazırlanmıştır:
+
+```powershell
+npm install
+npm run build          # www/ üretir
+npx cap add ios        # ilk sefer (Mac + Xcode gerekir)
+npm run ios:open       # Xcode'da aç
+```
+
+- **Reklam zinciri:** native AdMob → web AdSense → saray sahnesi (biri yoksa
+  sonrakine düşer, oyun asla kilitlenmez)
+- **ATT** (iOS 14.5+ izleme izni), **Privacy Manifest**, **SKAdNetwork** ve
+  **app-ads.txt** hazır
+- **Çevrimdışı oynanabilirlik** (`sw.js`) — App Store 4.2 reddini önleyen kanıt;
+  ağ kapalıyken 64/64 görsel yüklendi (test edildi)
+- **Native his:** dokunsal titreşim (haptic), can dolunca yerel bildirim,
+  durum çubuğu ve güvenli alan uyumu
+
+AdMob kimlikleri: `js/ads-mobile-config.js` (Google test kimlikleri hazır).
+Tam kılavuz: [`IOS.md`](IOS.md).
+
 ## Yayın (Vercel + AdSense)
 
 Proje Vercel'e olduğu gibi yayınlanabilir (statik site, derleme gerekmez).
