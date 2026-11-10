@@ -1,0 +1,119 @@
+# Baklava Crush 👑
+
+**Sarayın Büyülü Lezzetleri** — Türk tatlıları temalı, 500 bölümlük bir
+"üç eşleştir" (match-3) bulmaca oyunu. Beyaz mermer, gümüş ve altın işlemeli
+saray estetiği; gerçek 3D tatlı render'ları; ödüllü reklam ekonomisi.
+
+![masaüstü harita](docs/desktop-map.png)
+![oyun ekranı](docs/desktop-game.png)
+
+## Nasıl açılır
+
+Tamamen çevrimdışı çalışır; kurulum gerekmez.
+
+```powershell
+# Seçenek 1: index.html'e çift tıkla
+
+# Seçenek 2: yerel sunucu (önerilir)
+python -m http.server 8765
+# ya da Node ile
+npx serve .
+```
+
+Ardından tarayıcıda `http://localhost:8765` adresini aç.
+
+## Yeni kimlik: Altın & Gümüş İhtişam
+
+- **Zemin:** parlak beyaz / kırık beyaz, hafif dokulu mermer + ince altın
+  damask kabartması.
+- **Çerçeveler:** tahta çerçevesi gümüş tabanlı, altın işlemeli çift kenarlı;
+  HUD ve cüzdan kartları gümüş zemin üzerine altın yazı.
+- **Tatlılar:** asil açık zemin üzerinde parlak, "mücevher gibi" öne çıkar.
+- Uçuşan **altın varak ve gümüş toz** arka planı canlandırır.
+
+## Can ve reklam stratejisi
+
+| Öğe | Kural |
+|---|---|
+| Can | 5 kalp; her kayıpta −1; cüzdanda kalp dizisi olarak görünür |
+| Yenilenme | 30 dakikada 1 kalp, geri sayımlı |
+| **Canın Tükendi!** | can 0 olunca altın-gümüş işlemeli pencere: *Sarayın kapıları kapanıyor!* |
+| **Reklamla +1 can** | 30 sn ödüllü reklam sonunda anında 1 kalp (günde 10 hak) |
+| **Reklamla +3 hamle** | hamle bitince "Oyun Bitti" demeden önce, bölüm başına 1 kez |
+| Alternatif | 200 altın → 5 can, 60 altın → 1 can |
+
+![can penceresi](docs/ads-lives.png)
+
+Reklam sahnesi gerçek bir ağ olmadan çalışır (saray temalı yaratıcı + sayaç +
+altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
+`js/ads.js` → `play()`. Test için adres çubuğuna `?adSecs=5` ekleyebilirsin.
+
+## Öne çıkanlar
+
+- **500 bölüm, 5 bölge:** Saray Bahçesi (1–50) → Şerbet Odası (51–120) →
+  Baklava Atölyesi (121–220) → Kervansaray Yolu (221–350) → Sultanın
+  Sofrası (351–500). Her 10. bölüm kurukafalı, 500. bölüm "Son Ziyafet".
+- **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
+  5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
+  tulumba, revani.
+- **Özel taşlar:** 4'lü → şerbetli tatlı, L/T 5'li → sıcak künefe (3×3 iki
+  kez), düz 5'li → altın tepsi (renk bombası).
+- **4 engel:** pudra şekeri (çift katlı), tarihi zincir, karamel barikat
+  (sınırlı yayılma), kaya şekeri (2 vuruş).
+- **4 hedef türü:** puan, engel temizleme, kaymak düşürme, zamana karşı.
+- **6 joker:** Saray Merdanesi, Közde Kahve, Şerbet Yağmuru, Altın Tepsi,
+  Fıstık Havanı, Ekstra Hamle Kahvesi.
+- **Denge, veriyle:** tüm seviyeler otomatik oyuncu simülasyonuyla kalibre
+  edildi (bkz. `DESIGN.md` §9).
+
+## Efektler ve ses
+
+- **Efekt reformu:** her eşleşmede altın/gümüş yıldız simleri ve ışık
+  hüzmeleri; şerbetli patlamada altın dalga + gümüş çekirdek; künefe
+  bombasında fırın buharı, közler ve fıstık tozu; zincirde gümüş halka
+  kırıkları; pudrada toz bulutu; büyük komboda varak konfeti, havai fişek ve
+  tüm tahtayı yıkayan altın ışık.
+
+  ![kombo efekti](docs/fx-combo.png)
+
+- **Ses paketi:** tamamı Web Audio ile sentezlenir — tatlı dokusuna göre
+  çıtırtı/puf/şangır, darbuka-tef-kanun zafer, portamento'lu hüzünlü ney.
+- **Nida sesleri:** konuşan anlatıcı yok — her pazarda aynı okunan, **sözsüz,
+  tok erkek vokal nidaları** (Hah! / Ohh! / Aha! / Hmm…, zaferde "Ha-ha-haa!").
+  Tamamı Web Audio ile sentezlenir; göğüs rezonanslı, hafif saray yankılı.
+  Cüzdandaki 🗣 düğmesiyle açılıp kapanır. Tek tek dinlemek için
+  `dev/nida.html` laboratuvarını aç.
+
+## Nasıl oynanır
+
+Aynı tatlıdan üç veya daha fazlasını yan yana getir — dokun, kaydır ya da
+iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Enter).
+
+- **Pudra şekeri** altındaki tatlı eşleşince kırılır; **zincirli** tatlı
+  kaymaz; **kaya** sadece komşu patlamalarla kırılır; **karamel** iki turda
+  bir yayılır (başlangıç sayısını aşamaz).
+- **Kaymak** gibi malzemeleri en alttan çıkar — yana kaydırıp uygun sütuna
+  taşıyabilirsin; altı boşalan kaymak momentumla akar.
+- Süreli bölümlerde (351+, her 7. bölüm) hamle sınırsızdır, saat işler.
+
+## Geliştirici notları
+
+```
+index.html     ekran iskeleti          js/data.js    veri + 500 bölüm üreteci
+js/board.js    oyun motoru             js/render.js  sprite üretimi
+js/fx.js       efekt motoru            js/ads.js     ödüllü reklamlar
+js/app.js      UI + ses + anlatıcı     js/map.js     Saray Haritası
+js/game.js     akış + joker + ekonomi  css/style.css tema
+assets/sweets/ tatlı PNG'leri          dev/          simülatör + galeriler
+docs/          ekran görüntüleri
+```
+
+- **Tasarım dokümanı:** [`DESIGN.md`](DESIGN.md) — mekanikler, ilk 50 bölümün
+  şablon tablosu, hamle bütçesi modeli, düşme dengesi, joker mimarisi,
+  **reklam mimarisi**, **efekt/ses kataloğu** ve simülasyon sonuçları.
+- **Dengeyi ölçmek için:** `node dev/sim.js 100 1 50 120 220 500`
+- **Şablon tablosunu üretmek için:** `node dev/gen-template-table.js`
+
+Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
+(`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve
+256 px şeffaf PNG. Oyunun kullandığı başka hiçbir taş/görsel yoktur.

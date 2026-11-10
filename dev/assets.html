@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Şeker Varlıkları</title>
+<style>
+  body { margin:0; padding:20px; background:#4a1526; font-family:Georgia,serif; color:#f3e6cd; }
+  h1 { font-size:16px; letter-spacing:.2em; text-transform:uppercase; color:#e7c07c; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; }
+  .cell { width:128px; text-align:center; font-size:11px; }
+  .box { width:128px; height:128px; display:grid; place-items:center;
+         background:conic-gradient(#5c1f31 25%, #471525 0 50%, #5c1f31 0 75%, #471525 0) 0 0/16px 16px;
+         border-radius:12px; }
+  img { width:120px; height:120px; display:block; }
+  .light { background:conic-gradient(#fdf6ec 25%, #f1e2ce 0 50%, #fdf6ec 0 75%, #f1e2ce 0) 0 0/16px 16px; }
+</style></head>
+<body>
+<h1>İşlenmiş tatlı varlıkları</h1>
+<div class="row" id="row"></div>
+<h1 style="margin-top:24px">Açık zeminde</h1>
+<div class="row" id="row2"></div>
+<script>
+const names = ['baklava','fistikEzmesi','fistikLokum','kunefe','kestane','tulumba','revani'];
+names.forEach(n => {
+  [['row',''],['row2','light']].forEach(([id, cls]) => {
+    const d = document.createElement('div'); d.className='cell';
+    const b = document.createElement('div'); b.className='box ' + cls;
+    const i = document.createElement('img'); i.src = '../assets/sweets/' + n + '.png';
+    b.appendChild(i); d.appendChild(b); d.appendChild(document.createTextNode(n));
+    document.getElementById(id).appendChild(d);
+  });
+});
+</script>
+</body></html>

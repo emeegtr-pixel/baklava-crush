@@ -1,0 +1,4 @@
+# Baklava Crush — AdSense yetkilendirme dosyası
+# Yayıncı kimliğini kendi AdSense hesabınla değiştir (js/adsense-config.js ile AYNI olmalı):
+#   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

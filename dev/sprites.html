@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Tatlı Galerisi</title>
+<style>
+body{margin:0;padding:24px;background:radial-gradient(circle at 50% 15%, #ffffff, #eef2f8 60%, #e2e8f1 100%);font-family:Georgia,serif;color:#5a6473}
+h1{font-size:18px;letter-spacing:.24em;text-transform:uppercase;color:#8a6812;margin:0 0 18px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.cell{width:150px;text-align:center;font-size:11px;color:#79848f;line-height:1.6}
+.tile{width:150px;height:150px;display:grid;place-items:center;background:linear-gradient(160deg,#ffffff,#eef2f8);border:1px solid rgba(201,162,39,.45);border-radius:14px;box-shadow:inset 0 1px 0 #fff, 0 6px 14px rgba(120,135,160,.18)}
+img{width:132px;height:132px;display:block;filter:drop-shadow(0 4px 6px rgba(120,135,160,.3))}
+.small img{width:56px;height:56px}
+.small .tile{width:70px;height:70px;border-radius:10px}
+.badge{display:inline-block;margin-top:4px;font-size:10px;color:#8a6812}
+</style></head>
+<body>
+<h1>Tatlı Galerisi — 7 gerçek render</h1>
+<div class="row" id="row"></div>
+<h1 style="margin-top:26px">Tahta boyutu (70px)</h1>
+<div class="row small" id="small"></div>
+<script src="../js/data.js"></script>
+<script src="../js/render.js"></script>
+<script>
+const D = window.BaklavaData;
+const R = window.BaklavaRender;
+R.whenReady().then(() => {
+  D.sweets.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'cell';
+    const b = document.createElement('div');
+    b.className = 'tile';
+    const img = document.createElement('img');
+    img.src = R.sprite(i, null);
+    img.alt = s.name;
+    b.appendChild(img);
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(s.name));
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = s.photo + '.png';
+    d.appendChild(document.createElement('br'));
+    d.appendChild(badge);
+    document.getElementById('row').appendChild(d);
+
+    const d2 = document.createElement('div');
+    d2.className = 'cell';
+    const b2 = document.createElement('div');
+    b2.className = 'tile';
+    const i2 = document.createElement('img');
+    i2.src = R.sprite(i, null);
+    i2.alt = s.name;
+    b2.appendChild(i2);
+    d2.appendChild(b2);
+    d2.appendChild(document.createTextNode(s.short));
+    document.getElementById('small').appendChild(d2);
+  });
+});
+</script>
+</body></html>

@@ -1,0 +1,1176 @@
+/* ==========================================================================
+   Baklava Crush — oyun akışı
+   Bölüm kurulumu, hamleler, hedefler, jokerler, kazanma/kaybetme, can ekonomisi.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var A = global.BaklavaApp;
+  var D = A.D;
+  var R = A.R;
+  var Ads = global.BaklavaAds;
+
+  var hintTimer = null;
+  var hintTiles = [];
+  var kbCursor = null;
+  var tickTimer = null;
+  var pendingBooster = null;   /* kahve için ilk seçim */
+  var drag = null;
+
+  function key(r, c) { return r + ',' + c; }
+  function adjacent(a, b) { return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1; }
+
+  /* ------------------------------------------------------------- jokerler */
+  A.state.inventory = A.state.inventory || {};
+  A.Ads = global.BaklavaAds;
+
+  function seedInventory() {
+    var inv = A.state.inventory;
+    if (!Object.keys(inv).length) {
+      A.state.inventory = { merdane: 2, kahve: 1, serbet: 1, tepsi: 1, havan: 1, kahve5: 2 };
+      A.save();
+    }
+  }
+
+  /* ------------------------------------------------------------- başlatma */
+  A.startLevel = function (n) {
+    var s = A.state;
+    A.regenLives();
+    if (s.lives <= 0) { showOutOfLives(n); return; }
+
+    s.gen++;
+    s.level = n;
+    s.cfg = D.generateLevel(n);
+    s.score = 0;
+    s.moves = s.cfg.moves;
+    s.timeLeft = s.cfg.seconds || 0;
+    s.combo = 0;
+    s.busy = false;
+    s.selected = null;
+    s.boosterMode = null;
+    s.ingredientsLeft = s.cfg.goals.ingredient || 0;
+    s.ended = false;
+    s.startedAt = Date.now();
+    s.targetNotified = false;
+    s.turnCount = 0;
+    s.adMovesUsedFor = -1;
+
+    var types = D.sweetsForLevel(s.cfg);
+    s.board = new A.Board(s.cfg, types, s.cfg.seed);
+
+    kbCursor = null;
+    pendingBooster = null;
+    stopHint();
+    clearInterval(tickTimer);
+
+    A.closeModal();
+    A.showScreen('game');
+    A.measure();
+    A.rebuildTiles();
+    A.updateHUD();
+    A.renderBoosters();
+    A.setQuote();
+    A.setComboLabel('');
+    A.save();
+
+    if (s.cfg.timed) startTimer();
+    startHint();
+
+    /* reklam alanı (yapılandırılmışsa) */
+    if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotGame'));
+  };
+
+  function startTimer() {
+    var s = A.state;
+    clearInterval(tickTimer);
+    var last = Date.now();
+    tickTimer = setInterval(function () {
+      if (s.view !== 'game' || s.busy || s.ended) { last = Date.now(); return; }
+      var now = Date.now();
+      s.timeLeft = Math.max(0, s.timeLeft - (now - last) / 1000);
+      last = now;
+      A.updateHUD();
+      if (s.timeLeft <= 0) {
+        clearInterval(tickTimer);
+        checkEnd(true);
+      }
+    }, 250);
+  }
+
+  /* ---------------------------------------------------------------- girdi */
+  function tileElAt(r, c) {
+    var cell = A.state.board && A.state.board.at(r, c);
+    return cell ? A.tiles[cell.id] : null;
+  }
+
+  function clearSelection() {
+    A.state.selected = null;
+    var els = A.el.board.querySelectorAll('.tile.selected');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('selected');
+  }
+
+  function selectCell(r, c) {
+    clearSelection();
+    var el = tileElAt(r, c);
+    if (!el) return;
+    el.classList.add('selected');
+    A.state.selected = { r: r, c: c };
+  }
+
+  function markCursor(pos) {
+    var old = A.el.board.querySelectorAll('.tile.cursor');
+    for (var i = 0; i < old.length; i++) old[i].classList.remove('cursor');
+    if (!pos) return;
+    var el = tileElAt(pos.r, pos.c);
+    if (el) el.classList.add('cursor');
+  }
+
+  function handleTap(r, c) {
+    var s = A.state;
+    if (s.busy || !s.board || s.ended || !A.el.overlay.hidden) return;
+
+    /* joker seçiliyse */
+    if (s.boosterMode) { applyBoosterAt(r, c); return; }
+
+    stopHint();
+
+    if (s.selected) {
+      if (s.selected.r === r && s.selected.c === c) { clearSelection(); return; }
+      if (adjacent(s.selected, { r: r, c: c })) {
+        var a = s.selected;
+        clearSelection();
+        attemptSwap(a, { r: r, c: c }, false);
+        return;
+      }
+    }
+    selectCell(r, c);
+    A.Sound.click();
+    startHint();
+  }
+
+  /* ------------------------------------------------------------ hamle */
+  function attemptSwap(a, b, free) {
+    var s = A.state, board = s.board;
+    if (s.busy || s.ended || !board) return;
+
+    var ca = board.at(a.r, a.c), cb = board.at(b.r, b.c);
+    if (!ca || !cb || ca.fixed || cb.fixed) {
+      A.toast('Bu taş yerinden oynamaz.');
+      return;
+    }
+    var ingSwap = !!(ca.ingredient || cb.ingredient);
+    if (ingSwap && a.r !== b.r) {
+      A.toast('Kaymak sadece yana kayar; aşağı şerbetle iner.');
+      return;
+    }
+    if (ca.chain || cb.chain) {
+      A.toast('Zincirli tatlı kaymaz; önce eşleştir.');
+      return;
+    }
+
+    var isColor = ca.special === 'color' || cb.special === 'color';
+    var isSpecialPair = (ca.special && cb.special);
+
+    if (!free) {
+      if (s.cfg.timed) {
+        /* süreli bölümde hamle harcanmaz */
+      } else if (s.moves <= 0) {
+        checkEnd();
+        return;
+      }
+    }
+
+    var gen = s.gen;
+    s.busy = true;
+    clearSelection();
+    stopHint();
+    A.Sound.unlock();
+
+    /* malzeme kaydırma: eşleşme beklenmez, hamle harcanır */
+    if (ingSwap && !isColor && !isSpecialPair) {
+      board.swap(a, b);
+      A.syncTiles();
+      A.Sound.swap();
+      if (!free && !s.cfg.timed) { s.moves = Math.max(0, s.moves - 1); A.updateHUD(); }
+      return A.wait(240).then(function () {
+        if (gen !== s.gen) { s.busy = false; return; }
+        var resIng = board.resolve(null);
+        if (resIng) return resolveLoop(resIng, null, gen).then(function () { finishTurn(gen); });
+        finishTurn(gen);
+      });
+    }
+
+    /* renk bombası tek başına bir tatlıyla değişince tüm rengi siler */
+    if (isColor && !isSpecialPair) {
+      var colorPos = ca.special === 'color' ? a : b;
+      var normalPos = ca.special === 'color' ? b : a;
+      var targetType = board.at(normalPos.r, normalPos.c).type;
+      board.swap(a, b);
+      A.syncTiles();
+      A.Sound.special();
+      if (global.BaklavaFX) global.BaklavaFX.boom(normalPos.r, normalPos.c, targetType);
+
+      /* bomba artık normalPos'ta: o hücre + hedef türün tamamı silinir */
+      var resColor = board.colorBomb(normalPos, targetType);
+      if (!free && !s.cfg.timed) { s.moves--; A.updateHUD(); }
+
+      return resolveLoop(resColor, [a, b], gen).then(function () {
+        finishTurn(gen);
+      });
+    }
+
+    board.swap(a, b);
+    A.syncTiles();
+    A.Sound.swap();
+
+    return A.wait(210).then(function () {
+      if (gen !== s.gen) { s.busy = false; return; }
+
+      var res;
+      if (isSpecialPair) {
+        res = board.activate([key(a.r, a.c), key(b.r, b.c)]);
+        A.Sound.special();
+        if (global.BaklavaFX) {
+          [a, b].forEach(function (p) {
+            var cell = board.at(p.r, p.c);
+            if (cell && cell.special === 'burst') global.BaklavaFX.boom(p.r, p.c, cell.type >= 0 ? cell.type : 0);
+            if (cell && cell.special === 'row') global.BaklavaFX.line(p.r, p.c, 'row', cell.type);
+            if (cell && cell.special === 'col') global.BaklavaFX.line(p.r, p.c, 'col', cell.type);
+          });
+        }
+      } else {
+        res = board.resolve([a, b]);
+      }
+
+      if (!res) {
+        board.swap(a, b);
+        A.syncTiles();
+        A.Sound.fail();
+        A.toast(A.pick(D.swapFail));
+        return A.wait(240).then(function () {
+          if (gen !== s.gen) return;
+          s.busy = false;
+          startHint();
+        });
+      }
+
+      if (!free && !s.cfg.timed) { s.moves = Math.max(0, s.moves - 1); A.updateHUD(); }
+
+      return resolveLoop(res, [a, b], gen).then(function () {
+        finishTurn(gen);
+      });
+    });
+  }
+
+  /* Bölüm sonu kontrolü ve sıradaki hamleye hazırlık */
+  function finishTurn(gen) {
+    var s = A.state;
+    if (gen !== s.gen) { s.busy = false; return; }
+
+    /* karamel yayılması (iki turda bir, tahtayı boğmasın) */
+    if (s.cfg.goals.caramel && !s.cfg.timed) {
+      s.turnCount = (s.turnCount || 0) + 1;
+      if (s.turnCount % 2 === 0) {
+        var spread = s.board.spreadCaramel(1);
+        if (spread) {
+          A.syncTiles();
+          A.updateHUD();
+          A.toast('Karamel yayılıyor…', 1200);
+        }
+      }
+    }
+
+    A.realignTiles();
+    A.updateHUD();
+    A.save();
+
+    if (!s.board.hasMoves()) {
+      return doShuffle(gen).then(function () {
+        s.busy = false;
+        checkEnd();
+        startHint();
+      });
+    }
+
+    s.busy = false;
+    checkEnd();
+    startHint();
+  }
+
+  /* --------------------------------------------------------- çözümleme */
+  function resolveLoop(firstRes, preferred, gen) {
+    var s = A.state;
+    var res = firstRes;
+    var combo = 0;
+
+    function step() {
+      if (gen !== s.gen) return Promise.resolve();
+      if (!res) return Promise.resolve();
+
+      var keys = Object.keys(res.clear);
+      if (!keys.length && !res.specials.length) return Promise.resolve();
+
+      combo++;
+      s.combo = combo;
+
+      /* puan */
+      var mult = Math.min(combo, 5);
+      var points = keys.length * 50 * mult + res.specials.length * 120;
+      s.score += points;
+      A.updateHUD();
+
+      if (!s.targetNotified && s.score >= s.cfg.target) {
+        s.targetNotified = true;
+      }
+
+      var firstType = -1;
+      for (var ki = 0; ki < keys.length; ki++) {
+        var kp = keys[ki].split(',');
+        var kc = s.board.at(parseInt(kp[0], 10), parseInt(kp[1], 10));
+        if (kc && kc.type >= 0) { firstType = kc.type; break; }
+      }
+      A.Sound.match(combo, firstType);
+      if (combo >= 2) A.setComboLabel(D.comboWords[Math.min(combo, D.comboWords.length - 1)]);
+
+      /* yeni doğan özel tatlılar */
+      res.specials.forEach(function (sp) {
+        var cell = s.board.at(sp.r, sp.c);
+        if (!cell) return;
+        cell.special = sp.special;
+        A.refreshTile(cell.id, cell);
+        if (global.BaklavaFX) global.BaklavaFX.bless(sp.r, sp.c, sp.type);
+      });
+      if (res.specials.length) {
+        A.Sound.chime();
+        A.Nida.say('big');
+      }
+
+      /* toplanan parçacıklar */
+      var list = [];
+      var sumR = 0, sumC = 0;
+      keys.forEach(function (kk) {
+        var p = kk.split(',');
+        var r = parseInt(p[0], 10), c = parseInt(p[1], 10);
+        var cell = s.board.at(r, c);
+        if (!cell) return;
+        sumR += r; sumC += c;
+        list.push({ r: r, c: c, type: cell.type >= 0 ? cell.type : 0, special: cell.special });
+      });
+
+      /* patlama efektleri */
+      var fx = global.BaklavaFX;
+      var maxFx = Math.min(list.length, 24);
+      for (var i = 0; i < maxFx; i++) {
+        var it = list[Math.floor(i * list.length / maxFx)];
+        if (fx) fx.burst(it.r, it.c, it.type, keys.length > 12 ? 1.5 : 1);
+        if (fx && it.special === 'burst') fx.boom(it.r, it.c, it.type);
+        else if (fx && (it.special === 'row' || it.special === 'col')) fx.line(it.r, it.c, it.special, it.type);
+      }
+      if (fx && combo >= 3) fx.celebrate(list.length ? list[0].type : 0, combo);
+      if (combo >= 4) A.Nida.say('combo');
+
+      /* temizlenecek hücrelerin kimliklerini ve engel durumunu önce al */
+      var preIds = {}, preJelly = {}, preChain = {};
+      keys.forEach(function (kk) {
+        var p = kk.split(',');
+        var r = parseInt(p[0], 10), c = parseInt(p[1], 10);
+        var cell = s.board.grid[r][c];
+        if (cell) {
+          preIds[kk] = cell.id;
+          if (cell.jelly > 0) preJelly[kk] = true;
+          if (cell.chain) preChain[kk] = true;
+        }
+      });
+
+      /* modeli temizle */
+      var effects = s.board.applyClear(res.clear);
+
+      if (effects.jelly || effects.chain || effects.caramel || effects.rock) A.renderGoals();
+      if (effects.chain) {
+        A.Sound.chain();
+        var chainPos = null;
+        Object.keys(preChain).forEach(function (kk) {
+          if (!chainPos) { var q = kk.split(','); chainPos = { r: +q[0], c: +q[1] }; }
+        });
+        if (chainPos && fx) fx.chainBreak(chainPos.r, chainPos.c);
+        A.floatText(sumR / keys.length, sumC / keys.length, '⛓ kırıldı', '0.9rem');
+      }
+      if (effects.jelly) {
+        A.Sound.powder();
+        var powderCount = 0;
+        Object.keys(preJelly).forEach(function (kk) {
+          if (powderCount >= 3) return;
+          var q = kk.split(',');
+          if (fx) fx.powder(+q[0], +q[1]);
+          powderCount++;
+        });
+      }
+
+      /* DOM: patlayanlar gider, hasar alan engeller tazelenir */
+      keys.forEach(function (kk) {
+        var oldId = preIds[kk];
+        if (!oldId) return;
+        var p = kk.split(',');
+        var r = parseInt(p[0], 10), c = parseInt(p[1], 10);
+        var now = s.board.grid[r][c];
+        if (now && now.id === oldId) A.refreshTile(oldId, now);
+        else A.popTile(oldId);
+      });
+      if (keys.length) {
+        var ar = sumR / keys.length, ac = sumC / keys.length;
+        A.floatText(ar, ac, '+' + A.fmt(points), combo > 2 ? '1.35rem' : '1.05rem');
+        if (combo >= 3 && Math.random() < 0.55) {
+          var pool = combo >= 4 ? D.shouts.combo : D.shouts.big;
+          A.floatText(ar, ac - 0.6, A.pick(pool), combo >= 5 ? '1.25rem' : '1rem');
+        }
+      }
+
+      return A.wait(combo === 1 ? 280 : 240).then(function () {
+        if (gen !== s.gen) return;
+        s.board.collapse();
+        A.syncTiles();
+        A.updateHUD();
+        return A.wait(320);
+      }).then(function () {
+        if (gen !== s.gen) return;
+        A.realignTiles();
+        var collected = s.board.collectIngredients();
+        if (collected) {
+          s.ingredientsLeft = Math.max(0, s.ingredientsLeft - collected);
+          A.renderGoals();
+          A.toast('Kaymak tepsiden indi!', 1400);
+          if (global.BaklavaFX) global.BaklavaFX.celebrate(0, 2);
+        }
+        res = s.board.resolve(null);
+        return step();
+      });
+    }
+
+    return step().then(function () {
+      A.state.combo = 0;
+      if (combo >= 2) setTimeout(function () { A.setComboLabel(''); }, 1400);
+    });
+  }
+
+  /* İpucu: patlayan karoların DOM'unu güvenle tazele */
+
+  /* ----------------------------------------------------------- karıştırma */
+  function doShuffle(gen) {
+    var s = A.state;
+    A.toast('Bereket gelsin diye tatlılar karıştırılıyor…', 1800);
+    A.el.board.style.transition = 'opacity .25s ease';
+    A.el.board.style.opacity = '0.14';
+    return A.wait(260).then(function () {
+      if (gen !== s.gen) { A.el.board.style.opacity = '1'; return; }
+      s.board.shuffle();
+      A.rebuildTiles();
+      A.el.board.style.opacity = '1';
+      A.toast('Tepsi yeniden düzenlendi.', 1500);
+      return A.wait(260);
+    });
+  }
+
+  /* ------------------------------------------------------------- hedefler */
+  function goalsMet() {
+    var s = A.state, cfg = s.cfg, g = s.board.goals;
+    if (s.score < cfg.target) return false;
+    for (var i = 0; i < cfg.goalList.length; i++) {
+      var goal = cfg.goalList[i];
+      if (goal.type === 'score') continue;
+      if (goal.type === 'jelly' && g.jelly > 0) return false;
+      if (goal.type === 'chain' && g.chain > 0) return false;
+      if (goal.type === 'caramel' && g.caramel > 0) return false;
+      if (goal.type === 'rock' && g.rock > 0) return false;
+      if (goal.type === 'ingredient' && s.ingredientsLeft > 0) return false;
+    }
+    return true;
+  }
+
+  function checkEnd(forceTime) {
+    var s = A.state;
+    if (s.ended || s.busy) return;
+    if (goalsMet()) { onWin(); return; }
+
+    var out = forceTime ? true : (s.cfg.timed ? s.timeLeft <= 0 : s.moves <= 0);
+    if (out) onLose();
+  }
+
+  function starCount() {
+    var s = A.state;
+    var n = 0;
+    if (s.score >= s.cfg.stars[0]) n = 1;
+    if (s.score >= s.cfg.stars[1]) n = 2;
+    if (s.score >= s.cfg.stars[2]) n = 3;
+    return n;
+  }
+
+  function starsHTML(n, big) {
+    var html = '<div class="' + (big ? 'big-stars' : 'stars') + '">';
+    for (var i = 0; i < 3; i++) html += '<span class="star' + (i < n ? ' on' : '') + '">★</span>';
+    return html + '</div>';
+  }
+
+  function onWin() {
+    var s = A.state;
+    if (s.ended) return;
+    s.ended = true;
+    clearInterval(tickTimer);
+    stopHint();
+    A.Sound.win();
+    A.Nida.say(s.cfg.hard || s.cfg.boss ? 'hardWin' : 'win');
+
+    var stars = starCount();
+    var cur = s.level;
+    s.best[cur] = Math.max(s.best[cur] || 0, s.score);
+    s.stars[cur] = Math.max(s.stars[cur] || 0, stars);
+    var reward = 30 + stars * 20 + (s.cfg.hard ? 25 : 0) + (s.cfg.boss ? 150 : 0);
+    s.coins += reward;
+    if (cur + 1 > s.unlocked) s.unlocked = Math.min(D.maxLevel, cur + 1);
+    s.level = Math.min(D.maxLevel, cur + 1);
+    A.save();
+    A.updateChrome();
+
+    var last = cur >= D.maxLevel;
+
+    A.openModal(
+      '<div class="eyebrow">Bölüm ' + cur + ' · Tamamlandı</div>' +
+      '<h2>' + (last ? 'Sarayın Sultanı Sensin!' : 'Tatlılar Şahane!') + '</h2>' +
+      '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
+      starsHTML(stars, true) +
+      '<div class="stat-grid">' +
+        '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
+        '<div class="stat"><span>Kazanç</span><strong>+' + reward + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
+        '<div class="stat"><span>Bölge</span><strong>' + s.cfg.region.name + '</strong></div>' +
+      '</div>' +
+      '<div class="actions">' +
+        (last ? '<button class="btn wide" id="toMap">Haritaya Dön</button>'
+              : '<button class="btn wide" id="nextBtn">Sonraki Bölüm · ' + (cur + 1) + ' →</button>') +
+        '<button class="btn soft wide" id="toMap2">Haritaya Dön</button>' +
+      '</div>', 'win'
+    );
+
+    A.bindModal('nextBtn', function () { A.startLevel(cur + 1); });
+    A.bindModal('toMap', function () { A.closeModal(); A.Map.show(); });
+    A.bindModal('toMap2', function () { A.closeModal(); A.Map.show(); });
+  }
+
+  function onLose() {
+    var s = A.state;
+    if (s.ended) return;
+    s.ended = true;
+    clearInterval(tickTimer);
+    stopHint();
+    A.Sound.lose();
+    A.Nida.say('lose');
+    var wasFull = s.lives >= A.MAX_LIVES;
+    s.lives = Math.max(0, s.lives - 1);
+    if (wasFull) s.lastLifeAt = Date.now();
+    A.save();
+    A.updateChrome();
+
+    var extra = (s.inventory.kahve5 || 0) > 0;
+    var coffeeLabel = s.cfg.timed ? 'Ekstra Süre Kahvesi (+20 sn)' : 'Ekstra Hamle Kahvesi (+5)';
+    var adUsed = s.adMovesUsedFor === s.level;
+
+    A.openModal(
+      '<div class="eyebrow">Bölüm ' + s.level + ' · ' + (s.cfg.timed ? 'Süre Bitti' : 'Hamleler Bitti') + '</div>' +
+      '<h2>Bir Çay Molası</h2>' +
+      '<p class="lede">“' + A.pick(D.loseLines) + '”</p>' +
+      '<div class="stat-grid">' +
+        '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
+        '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
+        '<div class="stat"><span>Kalan Can</span><strong>' + s.lives + ' ❤</strong></div>' +
+        '<div class="stat"><span>Eksik</span><strong>' + A.fmt(Math.max(0, s.cfg.target - s.score)) + '</strong></div>' +
+      '</div>' +
+      '<div class="actions">' +
+        (adUsed
+          ? '<button class="btn soft wide" id="adMovesDone" disabled>Reklam ödülü bu bölümde alındı</button>'
+          : '<button class="btn reward wide" id="adMoves">' +
+              '<span class="reward-tag">AD</span>Reklam İzle · +3 Ekstra Hamle</button>') +
+        (extra ? '<button class="btn soft wide" id="buyMoves">' + coffeeLabel + ' · ' +
+          (s.inventory.kahve5) + ' adet</button>' : '') +
+        '<button class="btn ' + (extra || !adUsed ? 'soft' : '') + ' wide" id="retryBtn">Yeniden Dene (' + s.lives + ' ❤)</button>' +
+        '<button class="btn ghost wide" id="toMap3">Haritaya Dön</button>' +
+      '</div>', 'lose'
+    );
+
+    /* reklamla +3 hamle (bölüm başına 1) */
+    A.bindModal('adMoves', function () {
+      if (s.adMovesUsedFor === s.level) { A.toast('Bu bölümde reklam hakkını kullandın.', 1800); return; }
+      s.adMovesUsedFor = s.level;
+      A.save();
+      Ads.rewardedMoves(function () {
+        resumeWithExtra(3, 15);
+        A.toast('Üç hamle daha! Bereketli olsun.', 1800);
+        startHint();
+      });
+    });
+
+    A.bindModal('buyMoves', function () {
+      A.state.inventory.kahve5--;
+      A.Sound.booster();
+      resumeWithExtra(5, 20);
+      A.toast(A.state.cfg.timed ? 'Yirmi saniye daha! Afiyet olsun.' : 'Beş hamle daha! Afiyet olsun.', 1800);
+      startHint();
+    });
+    A.bindModal('retryBtn', function () {
+      if (A.state.lives <= 0) { showOutOfLives(A.state.level); return; }
+      A.startLevel(A.state.level);
+    });
+    A.bindModal('toMap3', function () { A.closeModal(); A.Map.show(); });
+  }
+
+  /* Kaybedilen canı iade edip bölüme ek hamle/süreyle döner. */
+  function resumeWithExtra(moves, seconds) {
+    var st = A.state;
+    A.closeModal();
+    st.ended = false;
+    if (st.cfg.timed) { st.timeLeft += seconds; startTimer(); }
+    else st.moves += moves;
+    st.lives = Math.min(A.MAX_LIVES, st.lives + 1);
+    A.save();
+    A.updateHUD();
+    A.renderBoosters();
+    A.updateChrome();
+  }
+
+  function showOutOfLives(retryLevel) {
+    var s = A.state;
+    var canWatch = Ads.canWatchLife();
+    var left = Ads.lifeLeft();
+    A.openModal(
+      '<div class="eyebrow">Canın Tükendi!</div>' +
+      '<h2>Sarayın Kapıları Kapanıyor</h2>' +
+      '<p class="lede">Bir reklam izle, anında 1 Can (Kalp) kazan. ' +
+        'Dilersen saray altınıyla da doldurabilirsin; canların ayrıca 30 dakikada bir kendiliğinden yenilenir.</p>' +
+      '<div class="stat-grid">' +
+        '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+      '</div>' +
+      '<p class="life-note">' + (canWatch
+        ? 'Bugün kalan reklam hakkı: <b>' + left + '</b>'
+        : 'Bugünkü reklam hakkın doldu — yarın yenilenir.') + '</p>' +
+      '<div class="actions">' +
+        (canWatch
+          ? '<button class="btn reward wide" id="adLife"><span class="reward-tag">AD</span>Reklam İzle · +1 Can</button>'
+          : '<button class="btn soft wide" id="adLifeOff" disabled>Reklam hakkı doldu</button>') +
+        '<button class="btn soft wide" id="buyLife">5 Can · 200 🪙</button>' +
+        '<button class="btn soft wide" id="buyLifeOne">1 Can · 60 🪙</button>' +
+        '<button class="btn ghost wide" id="closeLives">Haritaya Dön</button>' +
+      '</div>', 'lives'
+    );
+
+    A.bindModal('adLife', function () {
+      Ads.rewardedLife(function () {
+        A.addLife(1);
+        A.Sound.reward();
+        A.toast('Bir can kazandın! Afiyet olsun.', 1800);
+        if (retryLevel) A.startLevel(retryLevel);
+        else A.Map.show();
+      });
+    });
+    A.bindModal('buyLife', function () {
+      if (!A.spendCoins(200)) { A.toast('Yeterli altın yok.'); return; }
+      A.state.lives = A.MAX_LIVES;
+      A.state.lastLifeAt = Date.now();
+      A.save();
+      A.closeModal();
+      A.updateChrome();
+      A.toast('Canlar doldu, afiyet olsun!', 1600);
+      if (retryLevel) A.startLevel(retryLevel);
+    });
+    A.bindModal('buyLifeOne', function () {
+      if (!A.spendCoins(60)) { A.toast('Yeterli altın yok.'); return; }
+      A.state.lives = Math.min(A.MAX_LIVES, A.state.lives + 1);
+      A.save();
+      A.closeModal();
+      A.updateChrome();
+      A.Sound.reward();
+      A.toast('Bir can eklendi.', 1500);
+      if (retryLevel) A.startLevel(retryLevel);
+    });
+    A.bindModal('closeLives', function () { A.closeModal(); A.Map.show(); });
+  }
+
+  /* --------------------------------------------------------------- jokerler */
+  A.onBoosterClick = function (id) {
+    var s = A.state;
+    if (s.busy || s.ended) return;
+    if (id === 'kahve5') {
+      useExtraMoves();
+      return;
+    }
+    var b = D.boosters.filter(function (x) { return x.id === id; })[0];
+
+    if ((s.inventory[id] || 0) <= 0) {
+      openShop(id);
+      return;
+    }
+    if (id === 'tepsi') {
+      useColorBomb();
+      return;
+    }
+    if (s.boosterMode === id) {
+      s.boosterMode = null;
+      A.markBoosterMode();
+      return;
+    }
+    s.boosterMode = id;
+    pendingBooster = null;
+    A.markBoosterMode();
+    A.Sound.click();
+  };
+
+  function applyBoosterAt(r, c) {
+    var s = A.state, id = s.boosterMode;
+    if (!id) return;
+    var board = s.board;
+    if (!board.playable(r, c)) return;
+
+    if (id === 'kahve') {
+      if (!pendingBooster) {
+        pendingBooster = { r: r, c: c };
+        selectCell(r, c);
+        A.toast('İkinci komşu tatlıyı seç.');
+        return;
+      }
+      var a = pendingBooster;
+      if (!adjacent(a, { r: r, c: c })) { A.toast('Komşu olmalı.'); return; }
+      pendingBooster = null;
+      consume(id);
+      s.boosterMode = null;
+      A.markBoosterMode();
+      stopHint();
+      attemptSwap(a, { r: r, c: c }, true);
+      return;
+    }
+
+    if (id === 'merdane') {
+      consume(id);
+      s.boosterMode = null;
+      A.markBoosterMode();
+      hitCell(r, c, 1);
+      return;
+    }
+
+    if (id === 'havan') {
+      consume(id);
+      s.boosterMode = null;
+      A.markBoosterMode();
+      var clear = {};
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) {
+        if (board.playable(r + i, c + j)) clear[key(r + i, c + j)] = true;
+      }
+      runBooster(clear, r, c);
+      return;
+    }
+
+    if (id === 'serbet') {
+      consume(id);
+      s.boosterMode = null;
+      A.markBoosterMode();
+      var clear2 = {};
+      for (var cc = 0; cc < board.cols; cc++) if (board.playable(r, cc)) clear2[key(r, cc)] = true;
+      for (var rr = 0; rr < board.rows; rr++) if (board.playable(rr, c)) clear2[key(rr, c)] = true;
+      runBooster(clear2, r, c);
+      return;
+    }
+  }
+
+  function hitCell(r, c, power) {
+    var s = A.state, board = s.board;
+    var gen = s.gen;
+    s.busy = true;
+    var clear = {};
+    clear[key(r, c)] = true;
+    return runBooster(clear, r, c).then(function () {
+      s.busy = false;
+      finishTurn(gen);
+    });
+  }
+
+  function runBooster(clear, r, c) {
+    var s = A.state, board = s.board;
+    var gen = s.gen;
+    s.busy = true;
+    A.Sound.booster();
+    stopHint();
+    var cell = board.at(r, c);
+    if (global.BaklavaFX && cell) global.BaklavaFX.boom(r, c, cell.type >= 0 ? cell.type : 0);
+
+    var res = { clear: clear, specials: [], runs: [] };
+    board.expand(clear);
+
+    /* görsel: hedef karoları patlat */
+    Object.keys(clear).forEach(function (kk) {
+      var p = kk.split(',');
+      var rr = parseInt(p[0], 10), cc = parseInt(p[1], 10);
+      var cl = board.at(rr, cc);
+      if (cl) {
+        if (global.BaklavaFX) global.BaklavaFX.burst(rr, cc, cl.type >= 0 ? cl.type : 0, 1.3);
+        A.popTile(cl.id);
+      }
+    });
+
+    return resolveLoop(res, null, gen);
+  }
+
+  function useColorBomb() {
+    var s = A.state, board = s.board;
+    if (s.busy) return;
+    var spots = [];
+    for (var r = 0; r < board.rows; r++) {
+      for (var c = 0; c < board.cols; c++) {
+        var cell = board.grid[r][c];
+        if (cell && board.isCandy(cell) && !cell.chain && !cell.special) spots.push({ r: r, c: c });
+      }
+    }
+    if (!spots.length) return;
+    var p = spots[Math.floor(Math.random() * spots.length)];
+    consume('tepsi');
+    var cell = board.at(p.r, p.c);
+    cell.special = 'color';
+    A.refreshTile(cell.id, cell);
+    if (global.BaklavaFX) global.BaklavaFX.bless(p.r, p.c, cell.type);
+    A.Sound.special();
+    A.toast('Altın tepsi tahtada! Bir tatlıyla değiştir.', 2200);
+  }
+
+  function useExtraMoves() {
+    var s = A.state;
+    if ((s.inventory.kahve5 || 0) <= 0) { openShop('kahve5'); return; }
+    consume('kahve5');
+    if (s.cfg.timed) s.timeLeft += 20;
+    else { s.moves += 5; s.ended = false; clearInterval(tickTimer); }
+    A.Sound.booster();
+    A.updateHUD();
+    A.toast(s.cfg.timed ? 'Yirmi saniye daha! Afiyet olsun.' : 'Beş hamle daha! Afiyet olsun.', 1600);
+    startHint();
+  }
+
+  function consume(id) {
+    var s = A.state;
+    s.inventory[id] = Math.max(0, (s.inventory[id] || 0) - 1);
+    A.save();
+    A.renderBoosters();
+  }
+
+  /* --------------------------------------------------------------- dükkân */
+  function openShop(focus) {
+    var s = A.state;
+    var rows = D.boosters.map(function (b) {
+      var n = s.inventory[b.id] || 0;
+      return '<div class="shop-row' + (b.id === focus ? ' focus' : '') + '">' +
+        '<span class="shop-icon">' + b.icon + '</span>' +
+        '<span class="shop-info"><b>' + b.name + '</b><i>' + b.desc + '</i>' +
+          '<em>Elinde: ' + (b.id === 'kahve5' ? n : n) + '</em></span>' +
+        '<button class="btn small" data-buy="' + b.id + '">' + b.cost + ' 🪙</button>' +
+      '</div>';
+    }).join('');
+
+    A.openModal(
+      '<div class="eyebrow">Saray Dükkânı</div>' +
+      '<h2>Jokerler</h2>' +
+      '<p class="lede">Altınların: <b>' + A.fmt(s.coins) + ' 🪙</b></p>' +
+      '<div class="shop-list">' + rows + '</div>' +
+      '<div class="actions">' +
+        '<button class="btn soft wide" id="shopClose">Kapat</button>' +
+      '</div>', 'shop'
+    );
+
+    Array.prototype.forEach.call(A.el.modal.querySelectorAll('[data-buy]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.dataset.buy;
+        var b = D.boosters.filter(function (x) { return x.id === id; })[0];
+        if (!A.spendCoins(b.cost)) { A.toast('Yeterli altın yok.'); return; }
+        A.state.inventory[id] = (A.state.inventory[id] || 0) + (id === 'kahve5' ? 1 : b.uses);
+        A.save();
+        A.renderBoosters();
+        A.Sound.click();
+        A.toast(b.name + ' alındı.', 1400);
+        openShop(id);
+      });
+    });
+
+    A.bindModal('shopClose', function () { A.closeModal(); });
+  }
+
+  A.openShop = openShop;
+
+  /* --------------------------------------------------------------- ipucu */
+  function clearHint() {
+    hintTiles.forEach(function (el) { if (el) el.classList.remove('hint'); });
+    hintTiles = [];
+  }
+
+  function stopHint() {
+    clearTimeout(hintTimer);
+    hintTimer = null;
+    clearHint();
+  }
+
+  function startHint() {
+    stopHint();
+    hintTimer = setTimeout(function () {
+      var s = A.state;
+      if (s.view !== 'game' || s.busy || !s.board || !A.el.overlay.hidden) { startHint(); return; }
+      var move = s.board.findHint();
+      if (!move) return;
+      var els = move.map(function (p) { return tileElAt(p.r, p.c); }).filter(Boolean);
+      els.forEach(function (el) { el.classList.add('hint'); });
+      hintTiles = els;
+      hintTimer = setTimeout(function () { clearHint(); startHint(); }, 2800);
+    }, 7000);
+  }
+
+  /* --------------------------------------------------------------- girdi */
+  function bindInput() {
+    var board = A.el.board;
+
+    board.addEventListener('pointerdown', function (e) {
+      var s = A.state;
+      if (s.busy || !s.board || s.ended || !A.el.overlay.hidden) return;
+      var tile = e.target.closest ? e.target.closest('.tile') : null;
+      if (!tile) return;
+      var pos = A.cellPos(tile.dataset.id);
+      if (!pos) return;
+      A.Sound.unlock();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, r: pos.r, c: pos.c, used: false };
+      e.preventDefault();
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!drag || drag.used || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      var threshold = Math.max(16, (A.measure() || 48) * 0.3);
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+
+      var tr = drag.r, tc = drag.c;
+      if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+      else tr += dy > 0 ? 1 : -1;
+
+      var b = A.state.board;
+      if (!b || tr < 0 || tc < 0 || tr >= b.rows || tc >= b.cols) return;
+
+      drag.used = true;
+      var from = { r: drag.r, c: drag.c };
+      drag = null;
+      stopHint();
+      attemptSwap(from, { r: tr, c: tc }, false);
+    });
+
+    window.addEventListener('pointerup', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      if (!d.used) handleTap(d.r, d.c);
+    });
+
+    window.addEventListener('pointercancel', function () { drag = null; });
+    board.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    document.addEventListener('keydown', function (e) {
+      var s = A.state;
+      if (s.view !== 'game' || !s.board || s.busy || !A.el.overlay.hidden) return;
+      var moves = {
+        ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]
+      };
+      var d = moves[e.key];
+      if (d) {
+        e.preventDefault();
+        if (!kbCursor) kbCursor = { r: 0, c: 0 };
+        kbCursor = {
+          r: A.clamp(kbCursor.r + d[0], 0, s.board.rows - 1),
+          c: A.clamp(kbCursor.c + d[1], 0, s.board.cols - 1)
+        };
+        markCursor(kbCursor);
+        A.Sound.click();
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!kbCursor) kbCursor = { r: 0, c: 0 };
+        handleTap(kbCursor.r, kbCursor.c);
+        markCursor(kbCursor);
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------- ekstra */
+  A.hint = startHint;
+  A.stopHint = stopHint;
+
+  /* ---------------------------------------------------------- başlatma */
+  function updateSoundUI() {
+    [A.$('soundBtn'), A.$('soundBtnGame')].forEach(function (btn) {
+      if (!btn) return;
+      btn.classList.toggle('muted', !A.state.sound);
+      btn.title = A.state.sound ? 'Sesi kapat' : 'Sesi aç';
+    });
+    [A.$('voiceBtn'), A.$('voiceBtnGame')].forEach(function (btn) {
+      if (!btn) return;
+      btn.classList.toggle('muted', !A.state.voice);
+      btn.classList.toggle('on-gold', !!A.state.sound && !!A.state.voice);
+      btn.title = A.state.voice ? 'Nida sesi açık (sözsüz nidalar)' : 'Nida sesi kapalı';
+      btn.setAttribute('aria-label', btn.title);
+    });
+  }
+
+  function bindChrome() {
+    var soundBtns = [A.$('soundBtn'), A.$('soundBtnGame')];
+    soundBtns.forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        A.state.sound = !A.state.sound;
+        A.save();
+        updateSoundUI();
+        if (A.state.sound) { A.Sound.unlock(); A.Sound.click(); A.toast('Ney yeniden çalıyor.', 1400); }
+        else { A.Nida.stop(); A.toast('Ses kısıldı.', 1400); }
+      });
+    });
+
+    /* Nida (sözsüz erkek vokal) sesi */
+    [A.$('voiceBtn'), A.$('voiceBtnGame')].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        A.state.voice = !A.state.voice;
+        A.save();
+        A.Sound.unlock();
+        updateSoundUI();
+        if (A.state.voice) {
+          A.Nida.warm();
+          A.Nida.say('hello');
+          A.toast('Nida sesi açık.', 1500);
+        } else {
+          A.Nida.stop();
+          A.toast('Nida sesi kapalı.', 1500);
+        }
+      });
+    });
+
+    var helpBtn = A.$('helpBtn');
+    if (helpBtn) helpBtn.addEventListener('click', function () { A.Sound.click(); showHelp(); });
+
+    var shopBtn = A.$('shopBtn');
+    if (shopBtn) shopBtn.addEventListener('click', function () { A.Sound.click(); openShop(); });
+
+    var backBtn = A.$('backBtn');
+    if (backBtn) backBtn.addEventListener('click', function () {
+      A.closeModal();
+      clearInterval(tickTimer);
+      Ads.stop();
+      A.Nida.stop();
+      A.Map.show();
+    });
+
+    var restartBtn = A.$('restartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', function () {
+      if (A.state.busy) return;
+      A.Sound.click();
+      A.startLevel(A.state.level);
+    });
+
+    var mapShop = A.$('mapShopBtn');
+    if (mapShop) mapShop.addEventListener('click', function () { A.Sound.click(); openShop(); });
+
+    var mapHelp = A.$('mapHelpBtn');
+    if (mapHelp) mapHelp.addEventListener('click', function () { A.Sound.click(); showHelp(); });
+
+    document.addEventListener('pointerdown', function once() {
+      A.Sound.unlock();
+      document.removeEventListener('pointerdown', once);
+    });
+
+    var resizeT = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(A.resizeTiles, 120);
+    });
+
+    setInterval(function () {
+      A.regenLives();
+      A.updateChrome();
+    }, 20000);
+  }
+
+  function showHelp() {
+    var s = A.state;
+    var list = s.cfg ? D.sweetsForLevel(s.cfg) : D.sweets.map(function (x, i) { return i; });
+    var samples = list.map(function (i) {
+      return '<img src="' + R.sprite(i, null) + '" alt="' + D.sweets[i].name + '" title="' + D.sweets[i].name + '">';
+    }).join('');
+
+    var rowIcon = '<img src="' + R.sprite(0, 'row') + '" alt="Çizgili tatlı">';
+    var burstIcon = '<img src="' + R.sprite(1, 'burst') + '" alt="Bomba">';
+    var colorIcon = '<img src="' + R.sprite(2, 'color') + '" alt="Renk bombası">';
+
+    A.openModal(
+      '<div class="eyebrow">Tatlı Usulü</div>' +
+      '<h2>Nasıl Oynanır?</h2>' +
+      '<p class="lede">“Tatlı yiyelim, tatlı konuşalım.”</p>' +
+      '<div class="swatch-row">' + samples + '</div>' +
+      '<div class="rule"><span class="r-ico">✥</span><span>Aynı tatlıdan <b>üç veya daha fazlasını</b> yan yana getir. Dokun, kaydır ya da iki komşu tatlıyı sırayla seç.</span></div>' +
+      '<div class="rule">' + rowIcon + '<span><b>Dörtlü eşleşme</b> şerbetli tatlı doğurur; tüm satırı ya da sütunu siler.</span></div>' +
+      '<div class="rule">' + burstIcon + '<span><b>L / T biçiminde beşli</b> sıcak künefe olur; çevresindeki 3×3 alanı iki kez patlatır.</span></div>' +
+      '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> altın tepsi olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
+      '<div class="rule"><span class="r-ico">◆</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
+      '<div class="rule"><span class="r-ico">◍</span><span><b>Kaymak</b> gibi malzemeleri en alt sıradan aşağı düşürerek topla.</span></div>' +
+      '<div class="actions" style="margin-top:14px">' +
+        '<button class="btn wide" id="helpClose">Anladım, tepsİye dönelim</button>' +
+      '</div>', 'help'
+    );
+    A.bindModal('helpClose', function () { A.closeModal(); });
+  }
+
+  A.showHelp = showHelp;
+
+  function showIntro() {
+    A.state.seenIntro = true;
+    A.save();
+    var sw = D.sweets.map(function (x, i) {
+      return '<img src="' + R.sprite(i, null) + '" alt="' + x.name + '">';
+    }).join('');
+
+    A.openModal(
+      '<div class="eyebrow">Hoş geldin, tatlı dostu</div>' +
+      '<h2>Baklava Crush</h2>' +
+      '<p class="lede">Beyaz mermer, gümüş ve altın işlemeli saray sofrası. Baklava, fıstıklı lokum, künefe, tulumba, revani… 500 bölüm seni bekliyor.</p>' +
+      '<div class="swatch-row">' + sw + '</div>' +
+      '<p class="lede" style="margin-top:12px">Eşleştir, engelleri temizle, kaymak düşür. Büyük kombolarda tok bir nida yükselecek: “Hah!”</p>' +
+      '<div class="actions">' +
+        '<button class="btn wide" id="introStart">Saray Haritasına Git</button>' +
+        '<button class="btn soft wide" id="introHelp">Önce Kuralları Göreyim</button>' +
+      '</div>', 'intro'
+    );
+    A.bindModal('introStart', function () { A.closeModal(); });
+    A.bindModal('introHelp', function () { showHelp(); });
+  }
+
+  function init() {
+    A.initElements();
+    A.load();
+    seedInventory();
+    A.initPetals();
+    updateSoundUI();
+    A.Nida.warm();
+
+    bindInput();
+    bindChrome();
+    A.showScreen('map');
+    A.updateChrome();
+
+    /* Tatlı görselleri yüklenmeden harita/karolar boş görünmesin. */
+    R.whenReady().then(function () {
+      A.Map.render();
+      A.updateChrome();
+      if (!A.state.seenIntro) showIntro();
+      setTimeout(A.resizeTiles, 60);
+    });
+
+    window.addEventListener('load', function () { A.resizeTiles(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(window);

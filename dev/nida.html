@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Nida Laboratuvarı — sözsüz erkek nidaları</title>
+<style>
+  body { margin:0; padding:28px; font-family:"Trebuchet MS",sans-serif;
+         background:radial-gradient(circle at 50% 0%, #fff, #eef2f8 60%, #dfe5ee 100%); color:#4a5462; }
+  h1 { font-family:Georgia,serif; font-size:20px; letter-spacing:.14em; color:#8a6812; margin:0 0 4px; }
+  p.sub { margin:0 0 22px; font-size:12px; color:#79848f; }
+  .grid { display:flex; flex-wrap:wrap; gap:12px; max-width:900px; }
+  button { width:150px; padding:14px 10px; border-radius:14px; cursor:pointer;
+           font-family:inherit; font-size:13px; font-weight:700; color:#5c4408;
+           border:1px solid rgba(138,104,18,.45);
+           background:linear-gradient(135deg,#fff6d6,#e8c766 40%,#c9a227 70%,#fff6d6);
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px rgba(138,104,18,.22); }
+  button:hover { filter:brightness(1.05); transform:translateY(-1px); }
+  button small { display:block; font-weight:400; font-size:10px; color:#6b5a20; margin-top:4px; letter-spacing:.06em; }
+  .metal { background:linear-gradient(135deg,#ffffff,#e7ecf3 40%,#b7c0cc 70%,#ffffff); color:#59616f; border-color:rgba(121,132,143,.5); }
+  .row { margin-top:24px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .meter { width:220px; height:10px; border-radius:99px; background:#e2e8f1; overflow:hidden; border:1px solid rgba(150,162,178,.45); }
+  .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,#c9a227,#e8c766); }
+  label { font-size:12px; color:#79848f; }
+</style></head>
+<body>
+<h1>Nida Laboratuvarı</h1>
+<p class="sub">Sözsüz, tok erkek vokal nidaları — her pazarda aynı okunur. Aşağıdaki düğmelerle tek tek dinle.</p>
+
+<div class="grid" id="cues"></div>
+
+<div class="row">
+  <label>Çıkış seviyesi</label>
+  <div class="meter"><i id="meter"></i></div>
+  <label id="peakLabel">—</label>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/board.js"></script>
+<script src="../js/app.js"></script>
+<script>
+/* app.js, BaklavaApp'i kurar; oyun akışı gerekmiyor, sadece ses motoru. */
+const A = window.BaklavaApp;
+A.state.sound = true;
+A.state.voice = true;
+
+const CUES = [
+  ['big', 'Hah!', 'küçük onay / 4’lü'],
+  ['combo', 'Ohh!', 'kombo beğenisi'],
+  ['win', 'Ha-ha-haa!', 'bölüm kazanıldı'],
+  ['hardWin', 'Hoo—haa!', 'zor bölüm / boss'],
+  ['lose', 'Hmm…', 'hamle bitti'],
+  ['reward', 'Aha!', 'reklam ödülü'],
+  ['hello', 'Hah! (test)', 'ses aç/kapa'],
+];
+
+const wrap = document.getElementById('cues');
+CUES.forEach(([kind, label, note]) => {
+  const b = document.createElement('button');
+  b.innerHTML = label + '<small>' + note + '</small>';
+  b.addEventListener('click', () => {
+    A.Sound.unlock();
+    A.Nida.stop();
+    A.Nida.say(kind);
+  });
+  wrap.appendChild(b);
+});
+
+/* seviye göstergesi */
+const ctx = A.Sound.ctx();
+if (ctx) {
+  const an = ctx.createAnalyser();
+  an.fftSize = 1024;
+  const buf = new Float32Array(an.fftSize);
+  const orig = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest) {
+    const r = orig.apply(this, arguments);
+    try { if (dest === ctx.destination) orig.call(this, an); } catch (e) {}
+    return r;
+  };
+  const meter = document.getElementById('meter');
+  const label = document.getElementById('peakLabel');
+  let hold = 0;
+  setInterval(() => {
+    an.getFloatTimeDomainData(buf);
+    let peak = 0;
+    for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i]); if (v > peak) peak = v; }
+    hold = Math.max(peak, hold * 0.92);
+    meter.style.width = Math.min(100, hold * 220) + '%';
+    label.textContent = hold > 0.001 ? (hold * 100).toFixed(0) + '%' : 'sessiz';
+  }, 50);
+}
+</script>
+</body></html>

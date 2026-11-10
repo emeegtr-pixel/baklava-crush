@@ -1,0 +1,576 @@
+/* ==========================================================================
+   Baklava Crush — oyun verisi
+   Tatlılar, bölge haritası, 500 bölümün üreteci ve ilk 50 bölümün şablonları.
+   Her şey tohumdan (seed) deterministik üretilir; aynı bölüm her açılışta aynıdır.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  /* ---------------------------------------------------------------- tatlılar
+     SADECE kullanıcının Tatlı klasöründeki 7 render kullanılır (1–7).
+     photo: assets/sweets içindeki şeffaf PNG (başka hiçbir taş yoktur)
+     fx: patlama parçacığının rengi / dokusu                              */
+  var SWEETS = [
+    {
+      id: 'baklava', name: 'Baklava Dilimi', short: 'Baklava', note: 'Kırk kat yufka',
+      photo: 'baklava', fx: '#ffca72', fx2: '#fff0c4', shard: 'flake',
+      special: 'Baklava Yağması'
+    },
+    {
+      id: 'fistikLokum', name: 'Fıstıklı Lokum', short: 'Lokum', note: 'Antep fıstığı',
+      photo: 'fistikLokum', fx: '#b7dc82', fx2: '#e9f9c6', shard: 'pistachio',
+      special: 'Fıstık Patlaması'
+    },
+    {
+      id: 'fistikEzmesi', name: 'Fıstık Ezmesi', short: 'Ezme', note: 'Rulo fıstıklı',
+      photo: 'fistikEzmesi', fx: '#a9cd6c', fx2: '#e6f7c0', shard: 'pistachio',
+      special: 'Ezme Sağanağı'
+    },
+    {
+      id: 'kunefe', name: 'Künefe', short: 'Künefe', note: 'Peynirli künefe',
+      photo: 'kunefe', fx: '#ffc873', fx2: '#fff0c8', shard: 'thread',
+      special: 'Künefe Kasırgası'
+    },
+    {
+      id: 'kestane', name: 'Kestane Şekeri', short: 'Kestane', note: 'Karamel kahve',
+      photo: 'kestane', fx: '#c98a52', fx2: '#f0d3ae', shard: 'crumb',
+      special: 'Kestane Kasırgası'
+    },
+    {
+      id: 'tulumba', name: 'Tulumba Tatlısı', short: 'Tulumba', note: 'Şerbetli halka',
+      photo: 'tulumba', fx: '#e8a95f', fx2: '#ffe0b4', shard: 'gloss',
+      special: 'Tulumba Fırtınası'
+    },
+    {
+      id: 'revani', name: 'Revani', short: 'Revani', note: 'Şerbetli irmik',
+      photo: 'revani', fx: '#ffd27a', fx2: '#fff3cf', shard: 'crumb',
+      special: 'Revani Rüzgârı'
+    }
+  ];
+
+  /* ------------------------------------------------------------------ bölge */
+  var REGIONS = [
+    {
+      key: 'bahce', from: 1, to: 50,
+      name: 'Saray Bahçesi', subtitle: 'Eğitim ve giriş',
+      desc: 'Gül kokulu yollarda eşleştirmeyi öğren.',
+      mapStart: '#f8e0c4', mapEnd: '#f5c9a4', accent: '#b5734a'
+    },
+    {
+      key: 'serbet', from: 51, to: 120,
+      name: 'Şerbet Odası', subtitle: 'Orta zorluk',
+      desc: 'Pudra şekeri ve zincirler burada başlar.',
+      mapStart: '#fbe3cf', mapEnd: '#f0bfae', accent: '#b1614f'
+    },
+    {
+      key: 'atolye', from: 121, to: 220,
+      name: 'Baklava Atölyesi', subtitle: 'Ciddi mücadele',
+      desc: 'Karamel barikatlar ve malzeme düşürme.',
+      mapStart: '#f6e8c6', mapEnd: '#e6c98f', accent: '#9c7429'
+    },
+    {
+      key: 'kervan', from: 221, to: 350,
+      name: 'Kervansaray Yolu', subtitle: 'İleri seviye',
+      desc: 'Çift katmanlı engeller, çoklu hedefler.',
+      mapStart: '#eee1cb', mapEnd: '#d4b995', accent: '#8a6842'
+    },
+    {
+      key: 'sultan', from: 351, to: 500,
+      name: 'Sultanın Sofrası', subtitle: 'Ustalar için',
+      desc: 'Az hamle, agresif engeller, zamana karşı yarış.',
+      mapStart: '#f4dce4', mapEnd: '#d3a2b7', accent: '#8e3f61'
+    }
+  ];
+
+  function regionOf(level) {
+    for (var i = 0; i < REGIONS.length; i++) {
+      if (level >= REGIONS[i].from && level <= REGIONS[i].to) return REGIONS[i];
+    }
+    return REGIONS[REGIONS.length - 1];
+  }
+
+  /* --------------------------------------------------------------- yardımcı */
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------------------------------------------------------- tahta şekilleri
+     Maske: 1 = oynanabilir kare, 0 = boşluk.                            */
+  var SHAPES = {
+    full: function (r, c, R, C) { return 1; },
+    cross: function (r, c, R, C) {
+      var mR = Math.floor(R / 2), mC = Math.floor(C / 2);
+      return (Math.abs(r - mR) <= 1 || Math.abs(c - mC) <= 1) ? 1 : 0;
+    },
+    diamond: function (r, c, R, C) {
+      var dr = Math.abs(r - (R - 1) / 2) / ((R - 1) / 2);
+      var dc = Math.abs(c - (C - 1) / 2) / ((C - 1) / 2);
+      return (dr + dc) <= 1.28 ? 1 : 0;
+    },
+    donut: function (r, c, R, C) {
+      var dr = Math.abs(r - (R - 1) / 2) / ((R - 1) / 2);
+      var dc = Math.abs(c - (C - 1) / 2) / ((C - 1) / 2);
+      var d = Math.sqrt(dr * dr + dc * dc);
+      return d <= 1.05 && d >= 0.42 ? 1 : 0;
+    },
+    towers: function (r, c, R, C) {
+      var mC = (C - 1) / 2;
+      return (Math.abs(c - mC) > 1) ? 1 : 0;
+    },
+    hourglass: function (r, c, R, C) {
+      var t = r / (R - 1);
+      var half = 0.52 - Math.abs(t - 0.5) * 0.9;
+      var mC = (C - 1) / 2;
+      return Math.abs(c - mC) <= half * C / 2 + 0.2 ? 1 : 0;
+    },
+    gates: function (r, c, R, C) {
+      var mR = Math.floor(R / 2);
+      if (r === mR && (c === 1 || c === C - 2)) return 0;
+      return (c >= 1 && c <= C - 2) ? 1 : 0;
+    },
+    ring: function (r, c, R, C) {
+      var onEdge = r === 0 || c === 0 || r === R - 1 || c === C - 1;
+      return onEdge ? 0 : 1;
+    }
+  };
+
+  function makeMask(name, rows, cols) {
+    var fn = SHAPES[name] || SHAPES.full;
+    var mask = [];
+    for (var r = 0; r < rows; r++) {
+      var row = [];
+      for (var c = 0; c < cols; c++) row.push(fn(r, c, rows, cols) ? 1 : 0);
+      mask.push(row);
+    }
+    return mask;
+  }
+
+  /* ------------------------------------------------------- ilk 50 bölüm şablonu
+     Her satır: [hamle, hedef puan, tahta, tipSayısı, hedefler, engeller]
+     hedefler: {jelly:n, chain:n, caramel:n, rock:n, ingredient:n}
+     engeller:  {jelly:'all|edges|center|half', chain:'rows|cols|random',
+                 caramel:'patches', rock:'corners|random'}                    */
+  var TEMPLATES = [
+    /* 1-10 : saf eşleştirme, bol hamle */
+    { moves: 22, target: 3000, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 22, target: 3200, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 21, target: 3400, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 21, target: 3600, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 20, target: 3800, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 20, target: 4000, board: ['full', 8, 8], types: 5, goals: {} },
+    { moves: 20, target: 4200, board: ['diamond', 8, 8], types: 5, goals: {} },
+    { moves: 19, target: 4400, board: ['full', 9, 8], types: 5, goals: {} },
+    { moves: 19, target: 4600, board: ['full', 9, 8], types: 5, goals: {} },
+    { moves: 19, target: 4800, board: ['full', 9, 8], types: 6, goals: {} },
+
+    /* 11-20 : jöle (pudra şekeri) tanıtımı — bitişik bölgeler, bol hamle */
+    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 11 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 12 }, obstacles: { jelly: 'half' } },
+    { moves: 20, target: 3800, board: ['full', 8, 8], types: 6, goals: { jelly: 13 }, obstacles: { jelly: 'half' } },
+    { moves: 20, target: 3800, board: ['diamond', 8, 8], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 14 }, obstacles: { jelly: 'all' } },
+    { moves: 21, target: 4000, board: ['full', 9, 8], types: 6, goals: { jelly: 15 }, obstacles: { jelly: 'all' } },
+    { moves: 21, target: 4200, board: ['full', 9, 8], types: 6, goals: { jelly: 16 }, obstacles: { jelly: 'all' }, hard: true },
+    { moves: 22, target: 4200, board: ['cross', 9, 9], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'all' } },
+    { moves: 24, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 12 }, obstacles: { jelly: 'all' }, hard: true },
+
+    /* 21-30 : zincir (tarihi kilit) — zincir ~3.5 hamle/adet */
+    { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
+    { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
+    { moves: 24, target: 4400, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 4 }, obstacles: { jelly: 'half', chain: 'rows' } },
+    { moves: 24, target: 4400, board: ['full', 9, 8], types: 6, goals: { jelly: 10, chain: 4 }, obstacles: { jelly: 'half', chain: 'cols' } },
+    { moves: 32, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 5, chain: 2 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 34, target: 4600, board: ['cross', 9, 9], types: 6, goals: { jelly: 5, chain: 3 }, obstacles: { jelly: 'all', chain: 'rows' } },
+    { moves: 26, target: 4600, board: ['full', 9, 9], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 26, target: 4600, board: ['full', 9, 9], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'rows' }, hard: true },
+    { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 5, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 6, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' }, hard: true },
+
+    /* 31-40 : çift kat jöle + kaya şekeri — kaya 2 vuruş: ~5.5 hamle/adet */
+    { moves: 26, target: 4600, board: ['full', 8, 8], types: 6, goals: { jelly: 8 }, obstacles: { jelly: 'all', jellyTier: 2 } },
+    { moves: 28, target: 5000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'corners' } },
+    { moves: 28, target: 5000, board: ['full', 9, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 36, target: 5000, board: ['gates', 9, 8], types: 6, goals: { jelly: 6, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 36, target: 5400, board: ['gates', 9, 8], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' } },
+    { moves: 30, target: 5400, board: ['diamond', 9, 9], types: 7, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 30, target: 5400, board: ['diamond', 9, 9], types: 7, goals: { jelly: 8, chain: 4 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' }, hard: true },
+    { moves: 36, target: 5400, board: ['hourglass', 9, 9], types: 7, goals: { jelly: 4, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 38, target: 5800, board: ['hourglass', 9, 9], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows', rock: 'random' }, hard: true },
+    { moves: 32, target: 5800, board: ['full', 9, 9], types: 7, goals: { jelly: 10, chain: 3, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true },
+
+    /* 41-50 : ilk bölgenin finali — malzeme düşürme (az renk = bol eşleşme) */
+    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 6, ingredient: 1 }, obstacles: { jelly: 'center' } },
+    { moves: 26, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 4, ingredient: 1 }, obstacles: { jelly: 'half' } },
+    { moves: 22, target: 4000, board: ['full', 9, 8], types: 5, goals: { jelly: 6, chain: 2, ingredient: 2 }, obstacles: { jelly: 'half', chain: 'random' } },
+    { moves: 24, target: 4200, board: ['gates', 9, 8], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' } },
+    { moves: 26, target: 4400, board: ['gates', 9, 8], types: 6, goals: { jelly: 4, rock: 1, ingredient: 2 }, obstacles: { jelly: 'all', rock: 'random' }, hard: true },
+    { moves: 32, target: 4600, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' } },
+    { moves: 34, target: 4800, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 34, target: 5000, board: ['full', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows' }, hard: true },
+    { moves: 34, target: 5200, board: ['donut', 9, 9], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' }, hard: true },
+    { moves: 40, target: 6200, board: ['full', 9, 9], types: 7, goals: { jelly: 4, chain: 2, rock: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true, boss: true }
+  ];
+
+  /* ---------------------------------------------------- 51-500 için üreteç */
+  var HARD_EVERY = 10;   /* her 10. bölüm kurukafalı */
+
+  function generateLevel(n) {
+    if (n <= TEMPLATES.length) {
+      var t = TEMPLATES[n - 1];
+      return finishLevel(n, {
+        moves: t.moves,
+        target: t.target,
+        shape: t.board[0],
+        rows: t.board[1],
+        cols: t.board[2],
+        types: t.types,
+        goals: t.goals || {},
+        obstacles: t.obstacles || {},
+        hard: !!t.hard,
+        boss: !!t.boss,
+        timed: false
+      });
+    }
+
+    var region = regionOf(n);
+    var rnd = rng(n * 7919 + 13);
+    var idx = n - region.from;
+    var span = region.to - region.from;
+
+    /* Zorluk 0..1 arasında bölge içinde artar */
+    var k = span > 0 ? idx / span : 0;
+    var hard = (n % HARD_EVERY === 0);
+    var boss = (n === 500);
+
+    /* Tahta boyutu ve şekli */
+    var sizePool = n < 121 ? [8, 8, 9] : (n < 221 ? [8, 9, 9] : [9, 9, 10]);
+    var rows = sizePool[Math.floor(rnd() * sizePool.length)];
+    var cols = rows;
+    var shapePool;
+    if (idx <= 2 && n > 50) shapePool = ['full', 'full', 'diamond', 'gates'];
+    else if (n < 121) shapePool = ['full', 'full', 'diamond', 'gates'];
+    else if (n < 221) shapePool = ['full', 'gates', 'diamond', 'hourglass', 'cross'];
+    else if (n < 351) shapePool = ['gates', 'diamond', 'hourglass', 'ring', 'towers', 'cross'];
+    else shapePool = ['hourglass', 'ring', 'towers', 'donut', 'gates', 'diamond'];
+    var shape = shapePool[Math.floor(rnd() * shapePool.length)];
+
+    /* Hamle bütçesi modeli: her engelin empirik hamle maliyeti bilinir
+       (jöle katmanı ~2.5/hamle, zincir ~0.5/hamle, karamel ~0.9/hamle,
+       kaya 2 vuruş ~0.35/hamle, malzeme ~0.3/hamle). Bölge içinde
+       "gevşeklik" (slack) 1.6'dan 1.1'e iner; zor bölümler daha dardır. */
+
+    /* Zamanlı bölümler: 351+ içinde her 7. bölüm — sadece puan hedefi,
+       süre baskısı başlı başına zorluktur. */
+    var timed = n >= 351 && n % 7 === 0;
+
+    /* Hedefler */
+    var types = n < 121 ? 5 : (n < 221 ? 6 : 7);
+    var goals = {};
+    var obstacles = {};
+    var moves, target, seconds = 0;
+
+    if (timed) {
+      seconds = Math.max(60, 105 - Math.round(k * 30) - (hard ? 10 : 0));
+      /* deneyimli oyuncu saniyede ~80 puan üretir; hedef bunun %85'i */
+      target = Math.round(seconds * 68 / 100) * 100;
+      moves = Math.max(15, Math.round(seconds / 3.2));
+    } else {
+      /* Hamle bütçesi modeli — maliyetler simülasyonla kalibre edildi:
+         jöle katmanı ~1.6 hamle, zincir ~3.5, karamel ~2.2,
+         kaya (2 vuruş) ~5.5, malzeme ~9 hamle. Dar tahtalarda
+         eşleşmeler seyreldiği için tahta faktörü uygulanır. */
+      var M = Math.max(18, Math.min(42, 20 + Math.round(k * 10) + (boss ? 6 : 0) - (hard ? 2 : 0)));
+      if (boss) M = Math.max(M, 36);
+      var diff = 0.68 + k * 0.25 + (hard ? 0.04 : 0) + (boss ? -0.05 : 0);
+      /* bölge eşiği: yeni bölgenin ilk bölümleri soluklanma noktasıdır */
+      if (idx <= 2 && !boss) { diff *= 0.8; M += 2; }
+      var budget = M * diff;
+
+      var bf = shape === 'full' ? 1 : (shape === 'diamond' ? 1.3 :
+        (shape === 'gates' ? 1.45 : 1.6));
+      var area = Math.round(rows * cols * (shape === 'full' ? 0.95 : 0.72));
+      var tier = (n > 260 || hard) ? 2 : 1;
+      var cost = 0;
+
+      var jellyChance = n < 51 ? 0.35 : (n < 121 ? 0.7 : 0.85);
+      if (boss || rnd() < jellyChance) {
+        goals.jelly = Math.min(Math.round(area * 0.4), Math.max(4, Math.round(area * (0.12 + k * 0.14) / 2) * 2));
+        obstacles.jelly = (hard || n > 200) ? 'all' : (shape === 'full' && rnd() < 0.5 ? 'half' : 'center');
+        obstacles.jellyTier = tier;
+        cost += goals.jelly * tier * 1.6;
+      }
+      if (boss || (n > 40 && rnd() < (n < 121 ? 0.45 : 0.6))) {
+        goals.chain = Math.min(8, 2 + Math.round(k * 4) + (hard ? 1 : 0));
+        obstacles.chain = rnd() < 0.5 ? 'random' : (rnd() < 0.5 ? 'rows' : 'cols');
+        cost += goals.chain * 3.5;
+      }
+      if (boss || (n > 120 && rnd() < 0.5)) {
+        goals.caramel = Math.min(8, 3 + Math.round(k * 4));
+        obstacles.caramel = 'patches';
+        cost += goals.caramel * 2.2;
+      }
+      if (boss || (n > 120 && rnd() < 0.45)) {
+        goals.rock = Math.min(5, 2 + Math.round(k * 2));
+        obstacles.rock = rnd() < 0.5 ? 'random' : 'corners';
+        cost += goals.rock * 5.5;
+      }
+      if (boss || (n > 140 && rnd() < 0.4)) {
+        goals.ingredient = Math.min(3, 1 + Math.round(k));
+        cost += goals.ingredient * 9;
+      }
+
+      /* örtüşme indirimi: tek hamle birden çok hedefe değer */
+      var kinds = Object.keys(goals).length;
+      if (kinds === 2) cost *= 0.85;
+      else if (kinds === 3) cost *= 0.74;
+      else if (kinds >= 4) cost *= 0.64;
+      cost *= bf;
+
+      /* bütçeye sığdır */
+      var fit = function () {
+        if (cost > budget && cost > 0) {
+          var f = budget / cost;
+          if (goals.jelly) goals.jelly = Math.max(4, Math.round(goals.jelly * f));
+          if (goals.chain) goals.chain = Math.max(2, Math.round(goals.chain * f));
+          if (goals.caramel) goals.caramel = Math.max(2, Math.round(goals.caramel * f));
+          if (goals.rock) goals.rock = Math.max(1, Math.round(goals.rock * f));
+          if (goals.ingredient) goals.ingredient = Math.max(1, Math.round(goals.ingredient * f));
+        }
+      };
+      fit();
+      /* minimum sayılar bütçeyi aşıyorsa hedef türlerini bırak:
+         malzeme → kaya → zincir sırasıyla */
+      var recalc = function () {
+        cost = (goals.jelly ? goals.jelly * tier * 1.6 : 0) +
+          (goals.chain ? goals.chain * 3.5 : 0) +
+          (goals.caramel ? goals.caramel * 2.2 : 0) +
+          (goals.rock ? goals.rock * 5.5 : 0) +
+          (goals.ingredient ? goals.ingredient * 9 : 0);
+        var kk = Object.keys(goals).length;
+        if (kk === 2) cost *= 0.85;
+        else if (kk === 3) cost *= 0.74;
+        else if (kk >= 4) cost *= 0.64;
+        cost *= bf;
+      };
+      recalc();
+      var guardDrop = 0;
+      while (cost > budget * 1.05 && guardDrop++ < 4) {
+        if (goals.ingredient && Object.keys(goals).length > 2) delete goals.ingredient;
+        else if (goals.rock && Object.keys(goals).length > 2) delete goals.rock;
+        else if (goals.chain && Object.keys(goals).length > 2) delete goals.chain;
+        else break;
+        recalc();
+      }
+      fit();
+      recalc();
+
+      /* malzemeli bölümlerde az renk: bol eşleşme = bol düşüş.
+         Dar tahtalarda da renk azalt: eşleşme seçeneği çoğalsın. */
+      if (goals.ingredient) types = Math.min(types, 5);
+      if (bf >= 1.4) types = Math.min(types, 6);
+
+      moves = M;
+      /* dar tahtalarda kaskadlar küçülür; puan hedefi buna göre ölçeklenir */
+      target = Math.round((moves * 215 / bf + 1200) / 100) * 100;
+    }
+
+    return finishLevel(n, {
+      moves: moves,
+      target: target,
+      shape: shape,
+      rows: rows,
+      cols: cols,
+      types: types,
+      goals: goals,
+      obstacles: obstacles,
+      hard: hard,
+      boss: boss,
+      timed: timed,
+      seconds: seconds
+    });
+  }
+
+  function finishLevel(n, cfg) {
+    var region = regionOf(n);
+    var mask = makeMask(cfg.shape, cfg.rows, cfg.cols);
+    var names = ['Gül Kapısı', 'Fıstık Çarşısı', 'Kadayıf Köşkü', 'Nazar Kulesi', 'Boğaz Yalısı',
+      'Kapalıçarşı', 'Sultan Sofrası', 'Tulumba Çeşmesi', 'Kestane Hanı', 'Revani Bahçesi',
+      'Şerbet Çeşmesi', 'Baklava Sofrası', 'Künefe Ocağı', 'Gül Bahçesi', 'Saray Mutfağı'];
+
+    var name = names[(n - 1) % names.length];
+    if (cfg.boss) name = 'Son Ziyafet';
+    else if (cfg.hard) name = name + ' · Kurukafa';
+
+    var stars = [
+      cfg.target,
+      Math.round(cfg.target * 1.25 / 100) * 100,
+      Math.round(cfg.target * 1.55 / 100) * 100
+    ];
+
+    var goalList = [];
+    if (cfg.goals.score || Object.keys(cfg.goals).length === 0) goalList.push({ type: 'score' });
+    if (cfg.goals.jelly) goalList.push({ type: 'jelly', count: cfg.goals.jelly });
+    if (cfg.goals.chain) goalList.push({ type: 'chain', count: cfg.goals.chain });
+    if (cfg.goals.caramel) goalList.push({ type: 'caramel', count: cfg.goals.caramel });
+    if (cfg.goals.rock) goalList.push({ type: 'rock', count: cfg.goals.rock });
+    if (cfg.goals.ingredient) goalList.push({ type: 'ingredient', count: cfg.goals.ingredient });
+
+    return {
+      number: n,
+      name: name,
+      region: region,
+      rows: cfg.rows,
+      cols: cfg.cols,
+      shape: cfg.shape,
+      mask: mask,
+      moves: cfg.moves,
+      seconds: cfg.seconds || 0,
+      timed: !!cfg.timed,
+      target: cfg.target,
+      stars: stars,
+      types: cfg.types,
+      goals: cfg.goals || {},
+      goalList: goalList,
+      obstacles: cfg.obstacles || {},
+      hard: !!cfg.hard,
+      boss: !!cfg.boss,
+      seed: (n * 2654435761) >>> 0
+    };
+  }
+
+  /* Aynı bölge içinde hangi tatlılar kullanılır? (Bölgeye göre sıra kayar) */
+  function sweetsForLevel(cfg) {
+    var start = (cfg.region.key === 'bahce') ? 0
+      : (cfg.region.key === 'serbet') ? 1
+      : (cfg.region.key === 'atolye') ? 2
+      : (cfg.region.key === 'kervan') ? 3 : 4;
+    /* 7 tatlı var; tür sayısı 7'yi geçemez ve tekrar etmez */
+    var n = Math.max(3, Math.min(cfg.types || 5, SWEETS.length));
+    var out = [];
+    for (var i = 0; i < n; i++) out.push((start + i) % SWEETS.length);
+    /* aynı renk iki kez girmesin (modulo taşması olursa) */
+    out = out.filter(function (v, i) { return out.indexOf(v) === i; });
+    /* ilk bölgede baklava ve fıstıklı lokum mutlaka bulunsun */
+    if (cfg.region.key === 'bahce') {
+      if (out.indexOf(0) === -1) out[out.length - 1] = 0;
+      if (out.indexOf(1) === -1) out[out.length - 2] = 1;
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------- metinler / övgüler */
+  var PRAISES = [
+    'MÜKEMMEL!', 'ŞERBETLİ!', 'SULTANLARA LAYIK!', 'ELHAMDÜLİLLAH!',
+    'Aman ne güzel!', 'Tatlı bir hamle!', 'Maşallah!', 'Bereket geldi!',
+    'Ne tatlı tesadüf!', 'Elinize sağlık!'
+  ];
+
+  /* Nida türleri (sözsüz; yerelleştirme gerektirmez) */
+  var CUES = ['hah', 'ohh', 'oooh', 'hmm', 'hoo', 'aha', 'hey', 'sigh'];
+
+  /* Ekranda beliren övgü yazıları — metin olduğu için yerelleştirilebilir.
+     Ses tarafı sözsüzdür; yazı her dilde çevrilebilir. */
+  var SHOUTS = {
+    big: ['SULTANLARA LAYIK!', 'MAŞALLAH!', 'BÂREKALLAH!', 'AFERİN!'],
+    combo: ['ŞİFA OLSUN!', 'ÂLÂ, PEK ÂLÂ!', 'SARAYIN İHTİŞAMI!', 'BEREKET YAĞDI!'],
+    win: ['ELHAMDÜLİLLAH!', 'ZAFER BİZİMDİR!', 'ZİYAFET BAŞLASIN!'],
+    hardWin: ['ECDADIN GÜCÜ!', 'HÜNKÂR BEĞENDİ!'],
+    lose: ['BİR ÇAY MOLASI…'],
+    reward: ['AFİYET OLSUN!'],
+    cues: CUES
+  };
+
+  var COMBO_WORDS = [
+    '', 'Tatlı Başlangıç', 'İkinci Kat Baklava', 'Gül Ziyafeti',
+    'Baklava Şöleni', 'Sultan Sofrası', 'Lokum Kasırgası'
+  ];
+
+  var QUOTES = [
+    '“Bir lokum, bin kelamdan tatlıdır.”',
+    '“Tatlı yiyelim, tatlı konuşalım.”',
+    '“Baklava kırk kat ise, muhabbet bin kattır.”',
+    '“Künefe sıcak yenir, dostluk hiç soğumaz.”',
+    '“Sabırla dövülen akide, en tatlı şekere döner.”',
+    '“Kadayıfın teli ince, dostluğun bağı sıkı.”',
+    '“Sofrası şen olanın gönlü de şen olur.”',
+    '“Çay demlenmeden tatlı yenmez, âdet böyledir.”',
+    '“Her hamlede bir gül, her gülde bir dua.”',
+    '“Revani şerbetiyle, sofra bereketiyle güzeldir.”',
+    '“Nazar boncuğu kapıda, baklava tepsisi sofrada.”',
+    '“Tatlı dil yılanı deliğinden çıkarır, baklava ise kalpten.”'
+  ];
+
+  var SWAP_FAIL = [
+    'Bu hamle tatlı olmadı…',
+    'Tatlılar nazlandı, biraz daha dene.',
+    'Burada bereket yok, başka yere bak.'
+  ];
+
+  var WIN_LINES = [
+    'Tepsi seninle şenlendi!',
+    'Tatlılar senin ellerinde gül açtı.',
+    'Bereket tepsisi ağzına kadar doldu!'
+  ];
+
+  var LOSE_LINES = [
+    'Hamle bitti, tepsi dolmadı. Bir daha?',
+    'Tatlı bir mola vakti… ama hedefe az kaldı!',
+    'Tatlılar seni bekliyor, yeniden dene.'
+  ];
+
+  /* ------------------------------------------------------------- jokerler */
+  var BOOSTERS = [
+    {
+      id: 'merdane', name: 'Saray Merdanesi', short: 'Merdane',
+      desc: 'Seçtiğin tek tatlıyı ya da engeli kırar.', icon: '🪵', cost: 90, uses: 1
+    },
+    {
+      id: 'kahve', name: 'Közde Kahve', short: 'Kahve',
+      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.', icon: '☕', cost: 120, uses: 2
+    },
+    {
+      id: 'serbet', name: 'Şerbet Yağmuru', short: 'Şerbet',
+      desc: 'Seçtiğin satır ya da sütunu temizler.', icon: '💧', cost: 150, uses: 1
+    },
+    {
+      id: 'tepsi', name: 'Altın Tepsi', short: 'Tepsi',
+      desc: 'Tahtaya bir renk bombası yerleştirir.', icon: '🥮', cost: 200, uses: 1
+    },
+    {
+      id: 'havan', name: 'Fıstık Havanı', short: 'Havan',
+      desc: 'Seçtiğin 3×3 alanı patlatır.', icon: '⚱️', cost: 170, uses: 1
+    },
+    {
+      id: 'kahve5', name: 'Ekstra Hamle Kahvesi', short: '+5',
+      desc: 'Bitince 5 ekstra hamle verir.', icon: '➕', cost: 110, uses: 1
+    }
+  ];
+
+  /* ------------------------------------------------------------ dışa açılan */
+  global.BaklavaData = {
+    sweets: SWEETS,
+    regions: REGIONS,
+    regionOf: regionOf,
+    generateLevel: generateLevel,
+    sweetsForLevel: sweetsForLevel,
+    shapes: SHAPES,
+    makeMask: makeMask,
+    templates: TEMPLATES,
+    praises: PRAISES,
+    shouts: SHOUTS,
+    comboWords: COMBO_WORDS,
+    quotes: QUOTES,
+    swapFail: SWAP_FAIL,
+    winLines: WIN_LINES,
+    loseLines: LOSE_LINES,
+    boosters: BOOSTERS,
+    maxLevel: 500
+  };
+})(window);
