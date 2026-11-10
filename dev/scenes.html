@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Saray Sahneleri</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/map.css">
+<style>
+  body { padding: 18px; }
+  h1 { font-size:14px; letter-spacing:.2em; text-transform:uppercase; color:#8a6812; margin:0 0 14px; }
+  .gallery { max-width: 900px; margin: 0 auto; display:grid; gap:14px; }
+  .shot { border-radius:16px; overflow:hidden; border:1px solid rgba(201,162,39,.45); background:#fff; }
+  .shot .region-scene { height: 170px; }
+  .cap { font-family:Georgia,serif; font-size:12px; padding:7px 12px; background:#f8f4ea; color:#8a6812; letter-spacing:.06em; }
+</style></head>
+<body>
+<h1>Saray Sahneleri — 5 bölge</h1>
+<div class="gallery" id="gallery"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/map.js"></script>
+<script>
+const D = window.BaklavaData;
+const A = window.BaklavaApp;
+const host = document.createElement('div');
+host.style.display = 'none';
+document.body.appendChild(host);
+A.el.mapPath = host;
+A.state.unlocked = 500;
+A.state.stars = {};
+A.Map.render();
+
+D.regions.forEach(r => {
+  const sec = host.querySelector('[data-region="' + r.key + '"]');
+  const svg = sec.querySelector('.region-scene-svg');
+  const wrap = document.createElement('div');
+  wrap.className = 'shot region';
+  wrap.setAttribute('data-region', r.key);
+  wrap.innerHTML = '<div class="region-scene">' + svg.outerHTML + '</div>' +
+    '<div class="cap">' + r.name + ' · ' + r.from + '–' + r.to + '</div>';
+  document.getElementById('gallery').appendChild(wrap);
+});
+</script>
+</body></html>

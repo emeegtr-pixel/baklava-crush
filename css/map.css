@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Baklava Crush — SARAY HARİTASI BEZEMESİ
+   Osmanlı saray mimarisi: bölge sahneleri (kubbe, minare, revak, çeşme),
+   çini kuşakları, kemer plaket, köşe işlemeleri ve avlu zemini.
+   style.css'ten sonra yüklenir.
+   ========================================================================== */
+
+/* --- bölge kartı: sahne + plaket düzeni ------------------------------- */
+.region {
+  padding-top: 0;
+  isolation: isolate;
+}
+
+.region-head {
+  position: relative;
+  text-align: center;
+  padding: 0 0 2px;
+  z-index: 1;
+  background: linear-gradient(180deg, #fffdf7 0%, #fdf8ec 55%, #fbf6e9 100%);
+  border-radius: 22px 22px 0 0;
+}
+
+/* mimari sahne — sanat her boyutta tam görünür */
+.region-scene {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 1200 / 190;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf8ec 60%, #f9f0dc 100%);
+}
+
+@media (max-width: 640px) {
+  .region-scene { aspect-ratio: 1200 / 230; }
+}
+/* sahnenin altı karta yumuşak geçer */
+.region-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 88%, rgba(253, 248, 236, .9) 99%, #fdf8ec 100%);
+}
+.region-scene-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* sahne renk sınıfları — altın siluet + krem oyma dili */
+.region-scene-svg .sc-art { }
+
+/* arka plan silueti: yumuşak, soluk */
+.region-scene-svg .sc-back { fill: var(--sc-back, #ddd3b8); opacity: .75; }
+
+/* ana yapı: altın folyo */
+.region-scene-svg .sc-main { fill: #b08a3c; }
+.region-scene-svg .sc-dome { fill: var(--sc-dome, #b18e33); }
+
+/* krem oymalar (kemer, pencere, tepsi, kuşak) */
+.region-scene-svg .sc-niche  { fill: #fffdf5; }
+.region-scene-svg .sc-light  { fill: #fdf8eb; }
+.region-scene-svg .sc-tray   { fill: var(--sc-tray, #c9a445); }
+.region-scene-svg .sc-ground { fill: var(--sc-ground, #cbb079); }
+
+/* bitkiler */
+.region-scene-svg .sc-tree  { fill: var(--sc-tree, #86a684); }
+.region-scene-svg .sc-trunk { fill: var(--sc-trunk, #8a6a3c); }
+
+/* su */
+.region-scene-svg .sc-water { fill: var(--sc-water, #a7d3e8); }
+.region-scene-svg .sc-goldline { fill: none; stroke: var(--sc-tray, #c9a445); stroke-width: 2.6; stroke-linecap: round; }
+
+/* ayrıntılar */
+.region-scene-svg .sc-smoke  { fill: none; stroke: #b3ab9c; stroke-width: 2.6; stroke-linecap: round; opacity: .75; }
+.region-scene-svg .sc-lamp   { fill: var(--sc-lamp, #e2bd52); }
+.region-scene-svg .sc-glow   { fill: var(--sc-lamp, #e2bd52); opacity: .3; }
+.region-scene-svg .sc-hanger { fill: none; stroke: #b9a97c; stroke-width: 1.4; opacity: .8; }
+.region-scene-svg .sc-window { fill: #fdf8eb; }
+.region-scene-svg .sc-crescent { fill: var(--sc-crescent, #d9b03c); }
+.region-scene-svg .sc-rose   { fill: #c06a83; }
+.region-scene-svg .sc-camel  { stroke: var(--sc-dome, #a98b52); stroke-width: 3.2; fill: none; stroke-linecap: round; }
+
+/* bölge paletleri */
+.region[data-region="bahce"] {
+  --sc-back: #d7e3d2; --sc-dome: #a8873c; --sc-tree: #85a883; --sc-trunk: #8a6a3c;
+  --sc-water: #9ecde5; --sc-tray: #b98f38; --sc-ground: #cbb079;
+}
+.region[data-region="serbet"] {
+  --sc-back: #efe4cb; --sc-dome: #b8933c; --sc-lamp: #e2bd52; --sc-ground: #cdb48a;
+}
+.region[data-region="atolye"] {
+  --sc-back: #e7d9be; --sc-dome: #b18b1e; --sc-tray: #bd9744; --sc-ground: #cdb48a;
+}
+.region[data-region="kervan"] {
+  --sc-back: #ddd0b2; --sc-dome: #93783f; --sc-ground: #c4b08c;
+}
+.region[data-region="sultan"] {
+  --sc-back: #e8dcbe; --sc-dome: #b18e33; --sc-crescent: #c9a227; --sc-ground: #cdb48a;
+}
+
+/* her bölgenin altın gradyanı kendi id'siyle gelir */
+.region[data-region="bahce"]  .sc-main { fill: url(#scgold-bahce); }
+.region[data-region="serbet"] .sc-main { fill: url(#scgold-serbet); }
+.region[data-region="atolye"] .sc-main { fill: url(#scgold-atolye); }
+.region[data-region="kervan"] .sc-main { fill: url(#scgold-kervan); }
+.region[data-region="sultan"] .sc-main { fill: url(#scgold-sultan); }
+
+/* kemer plaket */
+.region-plaque {
+  position: relative;
+  margin: 6px auto 0;
+  max-width: 360px;
+  padding: 18px 16px 10px;
+  color: var(--gold-deep);
+  z-index: 2;
+}
+.region-arch {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 126px;
+  pointer-events: none;
+  color: var(--gold);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .9));
+  opacity: .85;
+}
+.region-plaque-inner { position: relative; z-index: 1; padding-top: 4px; }
+
+.region-badge {
+  display: inline-block;
+  font-size: .66rem;
+  letter-spacing: .18em;
+  font-weight: 700;
+  color: #5c4408;
+  background: var(--foil-gold);
+  border: 1px solid rgba(138, 104, 18, .45);
+  border-radius: 99px;
+  padding: 3px 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 2px 7px rgba(138, 104, 18, .22);
+}
+.region-plaque-inner h2 {
+  margin: 8px 0 2px;
+  font-size: 1.42rem;
+  letter-spacing: .01em;
+  color: var(--gold-deep);
+  text-shadow:
+    0 1px 0 #fff,
+    0 0 16px rgba(255, 248, 226, .95),
+    0 2px 4px rgba(138, 104, 18, .18);
+}
+.region-plaque-inner p {
+  margin: 0;
+  font-size: .76rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--font-display);
+}
+.region-stats {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 7px;
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--silver-deep);
+}
+.region-stats span {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(201, 162, 39, .38);
+}
+.region-stats span:first-child { color: var(--gold-deep); }
+
+/* --- çini kuşağı ------------------------------------------------------- */
+.tile-band {
+  position: relative;
+  height: 16px;
+  margin: 4px auto 6px;
+  width: min(94%, 560px);
+  border-radius: 99px;
+  background-color: rgba(255, 253, 247, .72);
+  background-image:
+    radial-gradient(circle at 11px 8px, rgba(201, 162, 39, .62) 0 2.1px, rgba(201, 162, 39, 0) 2.6px),
+    radial-gradient(circle at 0 8px, rgba(121, 132, 143, .5) 0 1.5px, rgba(121, 132, 143, 0) 2px),
+    radial-gradient(circle at 22px 8px, rgba(201, 162, 39, .3) 0 1.2px, rgba(201, 162, 39, 0) 1.7px),
+    linear-gradient(90deg, rgba(201, 162, 39, .14), rgba(201, 162, 39, .05) 50%, rgba(201, 162, 39, .14));
+  background-size: 22px 16px, 22px 16px, 22px 16px, 100% 100%;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 162, 39, .35),
+    0 1px 0 rgba(255, 255, 255, .9);
+  opacity: .95;
+}
+
+/* --- avlu zemini (yol) ------------------------------------------------- */
+.path {
+  position: relative;
+  list-style: none;
+  margin: 6px auto 0;
+  padding: 10px 12px 12px;
+  max-width: 660px;
+  border-radius: 20px;
+  background:
+    radial-gradient(140% 120% at 50% 0%, rgba(255, 255, 255, .97) 0%, rgba(250, 246, 236, .92) 45%, rgba(243, 238, 225, .88) 100%);
+  border: 1px solid rgba(201, 162, 39, .3);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 0 0 4px rgba(255, 255, 255, .45),
+    inset 0 0 26px rgba(201, 162, 39, .07);
+}
+/* avlu taş dokusu */
+.path::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 16px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(150, 163, 184, .15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 163, 184, .15) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(201, 162, 39, .1) 0 1px, transparent 1.4px);
+  background-size: 34px 34px, 34px 34px, 17px 17px;
+  opacity: .85;
+}
+.path-row { position: relative; z-index: 1; }
+
+/* altın kaldırım çizgisi */
+.path-row::before {
+  background-image: linear-gradient(90deg,
+    rgba(201, 162, 39, 0) 0,
+    rgba(201, 162, 39, .55) 2px,
+    rgba(232, 199, 102, .9) 50%,
+    rgba(201, 162, 39, .55) calc(100% - 2px),
+    rgba(201, 162, 39, 0) 100%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  height: 3px;
+  opacity: .5;
+}
+.path-row:not(:last-child)::after {
+  background-image: linear-gradient(180deg, rgba(201, 162, 39, .45), rgba(232, 199, 102, .7), rgba(201, 162, 39, .45));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  width: 2px;
+  opacity: .45;
+}
+
+/* --- köşe işlemeleri --------------------------------------------------- */
+.orn-c {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: .8;
+}
+.orn-c::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(201, 162, 39, .65);
+  border-radius: 4px;
+}
+.orn-c::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8e2, #c9a227 70%, #8a6812);
+  box-shadow: 0 0 6px rgba(232, 199, 102, .8);
+}
+.orn-c.tl { top: 7px; left: 7px; }
+.orn-c.tl::before { border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.orn-c.tl::after { top: -2px; left: -2px; }
+.orn-c.tr { top: 7px; right: 7px; }
+.orn-c.tr::before { border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.orn-c.tr::after { top: -2px; right: -2px; }
+.orn-c.bl { bottom: 7px; left: 7px; }
+.orn-c.bl::before { border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.orn-c.bl::after { bottom: -2px; left: -2px; }
+.orn-c.br { bottom: 7px; right: 7px; }
+.orn-c.br::before { border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.orn-c.br::after { bottom: -2px; right: -2px; }
+
+/* --- harita başlığı süsü ----------------------------------------------- */
+.map-head { position: relative; }
+.map-head::after {
+  content: "❖ ─── ✦ ─── ❖";
+  display: block;
+  margin-top: 6px;
+  font-size: .62rem;
+  letter-spacing: .3em;
+  color: rgba(201, 162, 39, .6);
+}
+.map-title {
+  text-shadow: 0 1px 0 #fff, 0 0 18px rgba(255, 248, 226, .9);
+}
+
+/* --- saray silueti (sayfa altı) ---------------------------------------- */
+.map-skyline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 180px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .16;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 42%);
+  mask-image: linear-gradient(180deg, transparent, #000 42%);
+}
+.map-skyline svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- mobil uyarlama ---------------------------------------------------- */
+@media (max-width: 640px) {
+  .region-scene {
+    margin: 0 -8px 2px;
+    height: 116px;
+    border-radius: 18px 18px 0 0;
+  }
+  .region-plaque { margin-top: -24px; padding: 12px 10px 6px; max-width: 300px; }
+  .region-arch { height: 100px; }
+  .region-plaque-inner h2 { font-size: 1.16rem; }
+  .region-plaque-inner p { font-size: .7rem; }
+  .path { padding: 8px 8px 10px; border-radius: 16px; }
+  .tile-band { height: 13px; width: 96%; }
+  .orn-c { width: 20px; height: 20px; }
+  .map-skyline { height: 130px; opacity: .12; }
+}
+
+@media (max-width: 400px) {
+  .region-scene { height: 100px; }
+  .region-plaque { margin-top: -20px; }
+  .region-plaque-inner h2 { font-size: 1.04rem; }
+  .region-stats { font-size: .64rem; gap: 5px; }
+}

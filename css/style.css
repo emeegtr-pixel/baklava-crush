@@ -279,6 +279,8 @@ button { font-family: inherit; }
   border-radius: 50%;
   border: 1px dashed rgba(201, 162, 39, .34);
   pointer-events: none;
+  z-index: 0;
+  opacity: .6;
 }
 .region.locked { opacity: .8; }
 .region.locked::before {

@@ -12,7 +12,7 @@
    ========================================================================== */
 'use strict';
 
-const VERSION = 'baklava-v1';
+const VERSION = 'baklava-v2';
 const CORE_CACHE = VERSION + '-core';
 const ASSET_CACHE = VERSION + '-assets';
 
@@ -22,6 +22,7 @@ const CORE = [
   './index.html',
   './privacy.html',
   './css/style.css',
+  './css/map.css',
   './js/data.js',
   './js/render.js',
   './js/board.js',
@@ -110,16 +111,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* css/js: stale-while-revalidate */
+  /* css/js: NETWORK-FIRST — güncellemeler anında görünsün, çevrimdışıyken önbellek */
   event.respondWith(
-    caches.match(req).then(hit => {
-      const network = fetch(req).then(res => {
+    fetch(req)
+      .then(res => {
         const copy = res.clone();
         caches.open(CORE_CACHE).then(c => c.put(req, copy)).catch(() => {});
         return res;
-      }).catch(() => hit);
-      return hit || network;
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });
 
