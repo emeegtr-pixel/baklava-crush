@@ -263,6 +263,34 @@
     return N.mountSlots(root);
   };
 
+  /* Ödüllü altın: reklam sonrası 40 saray altını */
+  Ads.rewardedCoins = function (onDone) {
+    function grant() {
+      A.addCoins(40);
+      A.Sound.reward();
+      A.Nida.say('reward');
+      if (typeof onDone === 'function') onDone();
+    }
+    var N = global.BaklavaAdNetwork;
+    if (N && N.ready() && N.ensureConsent()) {
+      var started = N.showReward({
+        name: 'baklava_coins',
+        onReward: grant,
+        onFail: function (reason) {
+          if (reason === 'dismissed') {
+            A.toast('Reklam tamamlanmadı, ödül verilmedi.', 2000);
+            return;
+          }
+          grant();
+        }
+      });
+      if (started) return true;
+    }
+    /* ağ yoksa: sahne yerine doğrudan ikram (altın reklamı hızlı akış) */
+    grant();
+    return true;
+  };
+
   Ads.stop = function () {
     clearTimer();
     busy = false;

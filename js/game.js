@@ -550,7 +550,15 @@
       '</div>', 'win'
     );
 
-    A.bindModal('nextBtn', function () { A.startLevel(cur + 1); });
+    A.bindModal('nextBtn', function () {
+      var nx = cur + 1;
+      A.closeModal();
+      if (D.regionOf(nx).from === nx) {
+        A.Map.announceWorld(nx, function () { A.startLevel(nx); });
+      } else {
+        A.startLevel(nx);
+      }
+    });
     A.bindModal('toMap', function () { A.closeModal(); A.Map.show(); });
     A.bindModal('toMap2', function () { A.closeModal(); A.Map.show(); });
   }
@@ -1017,6 +1025,179 @@
     });
   }
 
+  /* -------------------------------------------------- günlük ödül / görevler */
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function openDailyGift() {
+    var s = A.state;
+    var claimed = s.dailyGift === todayKey();
+    var reward = 60;
+    A.Sound.click();
+
+    if (claimed) {
+      A.openModal(
+        '<div class="eyebrow">Günlük Ödül</div>' +
+        '<h2>Bugünkü İkram Alındı</h2>' +
+        '<p class="lede">Yarın yeni bir tepsi gelecek. Saray sofrası her gün bereketlidir.</p>' +
+        '<div class="stat-grid">' +
+          '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+          '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
+        '</div>' +
+        '<div class="actions"><button class="btn soft wide" id="dgClose">Kapat</button></div>',
+        'daily'
+      );
+      A.bindModal('dgClose', function () { A.closeModal(); });
+      return;
+    }
+
+    A.openModal(
+      '<div class="eyebrow">Günlük Ödül</div>' +
+      '<h2>Bugünün İkramı</h2>' +
+      '<p class="lede">Her gün bir ikram: 60 saray altını ve dolu bir can.</p>' +
+      '<div class="ad-reward" style="margin:6px auto 16px">' +
+        '<b>+60</b> 🪙 <span class="ad-hearts">·</span> <b>+1</b> ❤' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="btn reward wide" id="dgTake">İkramı Al</button>' +
+        '<button class="btn ghost wide" id="dgLater">Sonra</button>' +
+      '</div>',
+      'daily'
+    );
+    A.bindModal('dgTake', function () {
+      s.dailyGift = todayKey();
+      s.coins += reward;
+      s.lives = Math.min(A.MAX_LIVES, s.lives + 1);
+      A.save();
+      A.updateChrome();
+      A.Sound.reward();
+      A.Nida.say('reward');
+      A.closeModal();
+      A.toast('+60 altın ve +1 can! Afiyet olsun.', 2000);
+    });
+    A.bindModal('dgLater', function () { A.closeModal(); });
+  }
+
+  function openQuests() {
+    var s = A.state;
+    var completed = Object.keys(s.stars).length;
+    var stars = 0;
+    Object.keys(s.stars).forEach(function (k) { stars += s.stars[k] || 0; });
+
+    function row(label, have, need, icon) {
+      var pct = Math.min(100, Math.round(have / need * 100));
+      var done = have >= need;
+      return '<li class="ls-goal' + (done ? ' done' : '') + '">' +
+        '<span class="ls-ico">' + icon + '</span>' +
+        '<span class="ls-lbl">' + label + '<i class="q-bar"><span style="width:' + pct + '%"></span></i></span>' +
+        '<b>' + Math.min(have, need) + '/' + need + '</b></li>';
+    }
+
+    A.openModal(
+      '<div class="eyebrow">Saray Görevleri</div>' +
+      '<h2>Bugünün Hedefleri</h2>' +
+      '<p class="lede">Sarayda her başarı bir ziyafetle taçlanır.</p>' +
+      '<ul class="ls-goals">' +
+        row('10 bölüm tamamla', completed, 10, '✦') +
+        row('25 yıldız topla', stars, 25, '★') +
+        row('Bölüm 50’ye ulaş', Math.min(s.unlocked, 50), 50, '♛') +
+      '</ul>' +
+      '<div class="actions"><button class="btn soft wide" id="qClose">Kapat</button></div>',
+      'quests'
+    );
+    A.bindModal('qClose', function () { A.closeModal(); });
+  }
+
+  function openSettings() {
+    var s = A.state;
+    A.openModal(
+      '<div class="eyebrow">Ayarlar</div>' +
+      '<h2>Saray Düzeni</h2>' +
+      '<div class="set-rows">' +
+        '<label class="set-row"><span>Ses efektleri</span>' +
+          '<input type="checkbox" id="setSound"' + (s.sound ? ' checked' : '') + '></label>' +
+        '<label class="set-row"><span>Nida sesi (sözsüz)</span>' +
+          '<input type="checkbox" id="setVoice"' + (s.voice ? ' checked' : '') + '></label>' +
+      '</div>' +
+      '<p class="set-note">İlerlemen bu cihazda saklanır. Canların 30 dakikada bir yenilenir.</p>' +
+      '<div class="actions">' +
+        '<button class="btn soft wide" id="setPrivacy">Gizlilik Politikası</button>' +
+        '<button class="btn ghost wide" id="setReset">İlerlemeyi Sıfırla</button>' +
+        '<button class="btn wide" id="setClose">Kapat</button>' +
+      '</div>', 'settings'
+    );
+    var snd = A.el.modal.querySelector('#setSound');
+    if (snd) snd.addEventListener('change', function () {
+      s.sound = snd.checked; A.save(); updateSoundUI();
+      if (s.sound) { A.Sound.unlock(); A.Sound.click(); } else A.Nida.stop();
+    });
+    var vc = A.el.modal.querySelector('#setVoice');
+    if (vc) vc.addEventListener('change', function () {
+      s.voice = vc.checked; A.save(); updateSoundUI();
+      if (s.voice) { A.Sound.unlock(); A.Nida.say('hello'); } else A.Nida.stop();
+    });
+    A.bindModal('setPrivacy', function () { window.open('privacy.html', '_blank'); });
+    A.bindModal('setReset', function () {
+      if (!window.confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) return;
+      try { localStorage.removeItem('baklavaCrash.v2'); } catch (e) {}
+      location.reload();
+    });
+    A.bindModal('setClose', function () { A.closeModal(); });
+  }
+
+  function openBuyLives() {
+    var s = A.state;
+    A.openModal(
+      '<div class="eyebrow">Saray Dükkânı</div>' +
+      '<h2>Can İkramı</h2>' +
+      '<p class="lede">Canların 30 dakikada bir yenilenir; dilersen altınla hemen doldur.</p>' +
+      '<div class="stat-grid">' +
+        '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="btn wide" id="blOne">1 Can · 60 🪙</button>' +
+        '<button class="btn soft wide" id="blFive">5 Can · 200 🪙</button>' +
+        '<button class="btn ghost wide" id="blClose">Kapat</button>' +
+      '</div>', 'lives'
+    );
+    A.bindModal('blOne', function () {
+      if (!A.spendCoins(60)) { A.toast('Yeterli altın yok.'); return; }
+      A.addLife(1); A.Sound.reward(); A.toast('Bir can eklendi.', 1500);
+    });
+    A.bindModal('blFive', function () {
+      if (!A.spendCoins(200)) { A.toast('Yeterli altın yok.'); return; }
+      A.state.lives = A.MAX_LIVES; A.state.lastLifeAt = Date.now();
+      A.save(); A.updateChrome(); A.Sound.reward(); A.toast('Canlar doldu!', 1600);
+    });
+    A.bindModal('blClose', function () { A.closeModal(); });
+  }
+
+  function openBuyCoins() {
+    var s = A.state;
+    A.openModal(
+      '<div class="eyebrow">Saray Hazinesi</div>' +
+      '<h2>Altın Kazan</h2>' +
+      '<p class="lede">Bölüm geçtikçe altın kazanırsın. Reklam izleyerek hazineyi doldurabilirsin.</p>' +
+      '<div class="stat-grid">' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Yıldız</span><strong>' + s.totalStars + ' ★</strong></div>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="btn reward wide" id="bcAd"><span class="reward-tag">AD</span>Reklam İzle · +40 Altın</button>' +
+        '<button class="btn ghost wide" id="bcClose">Kapat</button>' +
+      '</div>', 'shop'
+    );
+    A.bindModal('bcAd', function () {
+      A.closeModal();
+      if (Ads && Ads.rewardedCoins) Ads.rewardedCoins(function () { A.addCoins(40); });
+      else { A.addCoins(40); A.toast('+40 altın eklendi.', 1600); }
+    });
+    A.bindModal('bcClose', function () { A.closeModal(); });
+  }
+
   function bindChrome() {
     var soundBtns = [A.$('soundBtn'), A.$('soundBtnGame')];
     soundBtns.forEach(function (btn) {
@@ -1073,6 +1254,24 @@
 
     var mapShop = A.$('mapShopBtn');
     if (mapShop) mapShop.addEventListener('click', function () { A.Sound.click(); openShop(); });
+
+    var dailyBtn = A.$('dailyBtn');
+    if (dailyBtn) dailyBtn.addEventListener('click', function () { openDailyGift(); });
+
+    var questsBtn = A.$('questsBtn');
+    if (questsBtn) questsBtn.addEventListener('click', function () { A.Sound.click(); openQuests(); });
+
+    var settingsBtn = A.$('settingsBtn');
+    if (settingsBtn) settingsBtn.addEventListener('click', function () { A.Sound.click(); openSettings(); });
+
+    var buyLifeBtn = A.$('buyLifeBtn');
+    if (buyLifeBtn) buyLifeBtn.addEventListener('click', function (e) { e.stopPropagation(); A.Sound.click(); openBuyLives(); });
+
+    var buyCoinBtn = A.$('buyCoinBtn');
+    if (buyCoinBtn) buyCoinBtn.addEventListener('click', function (e) { e.stopPropagation(); A.Sound.click(); openBuyCoins(); });
+
+    var profileChip = A.$('profileChip');
+    if (profileChip) profileChip.addEventListener('click', function () { A.Sound.click(); openQuests(); });
 
     var mapHelp = A.$('mapHelpBtn');
     if (mapHelp) mapHelp.addEventListener('click', function () { A.Sound.click(); showHelp(); });

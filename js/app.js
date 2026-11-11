@@ -41,6 +41,7 @@
     startedAt: 0,
     seenIntro: false,
     totalStars: 0,
+    dailyGift: null,          /* 'YYYY-M-D' — günlük ödül alındı mı */
     voice: true,              /* anlatıcı sesi */
     adDaily: null,            /* { date, used } ödüllü reklam kotası */
     adMovesUsedFor: -1        /* bu bölümde reklamla hamle alındı mı */
@@ -89,6 +90,7 @@
       if (typeof d.sound === 'boolean') s.sound = d.sound;
       if (typeof d.voice === 'boolean') s.voice = d.voice;
       if (d.adDaily) s.adDaily = d.adDaily;
+      if (d.dailyGift) s.dailyGift = d.dailyGift;
       if (d.seenIntro) s.seenIntro = true;
       if (d.unlocked) s.unlocked = Math.max(d.unlocked, d.level || 1);
       s.unlocked = Math.min(500, Math.max(s.unlocked, s.level));
@@ -112,6 +114,7 @@
         sound: s.sound,
         voice: s.voice,
         adDaily: s.adDaily,
+        dailyGift: s.dailyGift,
         seenIntro: s.seenIntro,
         totalStars: s.totalStars
       }));
@@ -901,6 +904,14 @@
       Object.keys(s.stars).forEach(function (key) { total += s.stars[key] || 0; });
       s.totalStars = total;
       st.textContent = total;
+    }
+    var pc = A.$('pcLevel');
+    if (pc) pc.textContent = Math.min(D.maxLevel, s.unlocked);
+    var dg = A.$('dailyBtn');
+    if (dg) {
+      var today = new Date();
+      var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+      dg.classList.toggle('has-dot', s.dailyGift !== key);
     }
   };
 

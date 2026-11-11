@@ -101,26 +101,37 @@
         <span class="hearts" id="heartRow" aria-hidden="true"></span>
         <b id="livesVal">5</b>
         <i id="lifeTimer" class="life-timer"></i>
+        <button class="pill-plus" id="buyLifeBtn" type="button" aria-label="Can satın al" title="Can satın al">+</button>
       </span>
       <span class="wallet-pill coins" title="Saray altını">
-        <span class="w-icon">🪙</span><b id="coinsVal">250</b>
+        <span class="w-icon">🪙</span><b id="coinsVal">300</b>
+        <button class="pill-plus" id="buyCoinBtn" type="button" aria-label="Altın satın al" title="Altın satın al">+</button>
       </span>
       <span class="wallet-pill stars" title="Toplam yıldız">
         <span class="w-icon">★</span><b id="starsVal">0</b>
       </span>
     </div>
 
+    <div class="profile-chip" id="profileChip" title="Profil">
+      <span class="pc-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4.1" fill="currentColor"/><path d="M3.6 21c0-4.5 3.8-7 8.4-7s8.4 2.5 8.4 7z" fill="currentColor"/></svg>
+      </span>
+      <span class="pc-badge" id="pcLevel">1</span>
+    </div>
+
     <nav class="top-actions">
+      <button class="icon-btn has-dot" id="dailyBtn" type="button" aria-label="Günlük ödül" title="Günlük ödül">🎁<i class="dot"></i></button>
+      <button class="icon-btn" id="questsBtn" type="button" aria-label="Görevler" title="Görevler">📜</button>
       <button class="icon-btn" id="mapShopBtn" type="button" aria-label="Joker dükkânı" title="Dükkân">🛍</button>
-      <button class="icon-btn" id="mapHelpBtn" type="button" aria-label="Nasıl oynanır?" title="Yardım">?</button>
       <button class="icon-btn" id="voiceBtn" type="button" aria-label="Anlatıcı sesi" title="Anlatıcı sesi">🗣</button>
       <button class="icon-btn" id="soundBtn" type="button" aria-label="Sesi aç/kapat" title="Ses">♪</button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Ayarlar" title="Ayarlar">⚙</button>
     </nav>
   </header>
 
   <div class="map-head">
     <h2 class="map-title">Saray Haritası</h2>
-    <p class="map-sub">Beş bölge, 500 bölüm. Her biri bir ziyafet.</p>
+    <p class="map-sub">On diyar, 500 bölüm. Her biri bir ziyafet.</p>
   </div>
 
   <div class="map-scroll" id="mapPath"></div>

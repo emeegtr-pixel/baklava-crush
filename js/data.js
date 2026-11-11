@@ -48,37 +48,90 @@
     }
   ];
 
-  /* ------------------------------------------------------------------ bölge */
+  /* ---------------------------------------------------------- 10 dünya
+     Her dünya tam 50 bölüm. key: temel kimlik, index: 1..10,
+     sweetStart: o dünyada tahtaya giren ilk tatlı (palet kayması),
+     sky1/sky2: harita gökyüzü, land: zemin tonu, accent: vurgu rengi.   */
   var REGIONS = [
     {
-      key: 'bahce', from: 1, to: 50,
+      key: 'bahce', index: 1, from: 1, to: 50,
       name: 'Saray Bahçesi', subtitle: 'Eğitim ve giriş',
-      desc: 'Gül kokulu yollarda eşleştirmeyi öğren.',
-      mapStart: '#f8e0c4', mapEnd: '#f5c9a4', accent: '#b5734a'
+      desc: 'Mermer havuzlar, gül bahçeleri ve altın çeşmeler.',
+      sweetStart: 0,
+      sky1: '#cfeaf7', sky2: '#eaf7ef', land: '#a9cf9a', accent: '#2f8f6a',
+      mapStart: '#f8e0c4', mapEnd: '#f5c9a4'
     },
     {
-      key: 'serbet', from: 51, to: 120,
-      name: 'Şerbet Odası', subtitle: 'Orta zorluk',
-      desc: 'Pudra şekeri ve zincirler burada başlar.',
-      mapStart: '#fbe3cf', mapEnd: '#f0bfae', accent: '#b1614f'
+      key: 'baklava', index: 2, from: 51, to: 100,
+      name: 'Baklava Avlusu', subtitle: 'Fıstık ve şerbet',
+      desc: 'Baklava kuleleri, fıstık bahçeleri, şerbet çeşmeleri.',
+      sweetStart: 1,
+      sky1: '#fbe9c4', sky2: '#fdf4e0', land: '#d8bf86', accent: '#9a6a1e',
+      mapStart: '#fbe9c4', mapEnd: '#e8c88d'
     },
     {
-      key: 'atolye', from: 121, to: 220,
-      name: 'Baklava Atölyesi', subtitle: 'Ciddi mücadele',
-      desc: 'Karamel barikatlar ve malzeme düşürme.',
-      mapStart: '#f6e8c6', mapEnd: '#e6c98f', accent: '#9c7429'
+      key: 'kunefe', index: 3, from: 101, to: 150,
+      name: 'Künefe Bahçesi', subtitle: 'Kadayıf ve peynir',
+      desc: 'Künefe platformları, fıstık ağaçları, şerbet havuzları.',
+      sweetStart: 2,
+      sky1: '#ffe6c7', sky2: '#fff5e6', land: '#e0b884', accent: '#b46b21',
+      mapStart: '#ffe6c7', mapEnd: '#eec39a'
     },
     {
-      key: 'kervan', from: 221, to: 350,
-      name: 'Kervansaray Yolu', subtitle: 'İleri seviye',
-      desc: 'Çift katmanlı engeller, çoklu hedefler.',
-      mapStart: '#eee1cb', mapEnd: '#d4b995', accent: '#8a6842'
+      key: 'serbet', index: 4, from: 151, to: 200,
+      name: 'Şerbetli Tatlılar Çarşısı', subtitle: 'Geleneksel çarşı',
+      desc: 'Tulumba, şöbiyet, revani ve lokma tezgâhları.',
+      sweetStart: 3,
+      sky1: '#f7dfe8', sky2: '#fdf1f5', land: '#dcaec0', accent: '#8e3f61',
+      mapStart: '#f7dfe8', mapEnd: '#e7bccd'
     },
     {
-      key: 'sultan', from: 351, to: 500,
-      name: 'Sultanın Sofrası', subtitle: 'Ustalar için',
-      desc: 'Az hamle, agresif engeller, zamana karşı yarış.',
-      mapStart: '#f4dce4', mapEnd: '#d3a2b7', accent: '#8e3f61'
+      key: 'lokum', index: 5, from: 201, to: 250,
+      name: 'Lokum ve Helva Sarayı', subtitle: 'Renkli şekerler',
+      desc: 'Rengârenk lokum kuleleri, helva tepsileri, şeker bahçeleri.',
+      sweetStart: 4,
+      sky1: '#e5dcf6', sky2: '#f4effc', land: '#b9a8dd', accent: '#5b47a8',
+      mapStart: '#e5dcf6', mapEnd: '#c9b9e8'
+    },
+    {
+      key: 'sofra', index: 6, from: 251, to: 300,
+      name: 'Sultan Sofrası', subtitle: 'Büyük ziyafet',
+      desc: 'Altın tabaklar, tatlı tepsileri, saray mutfağı.',
+      sweetStart: 5,
+      sky1: '#ffe4c0', sky2: '#fff7e8', land: '#c9a05a', accent: '#8a5a13',
+      mapStart: '#ffe9c8', mapEnd: '#dfbd82'
+    },
+    {
+      key: 'istanbul', index: 7, from: 301, to: 350,
+      name: 'İstanbul Sarayları', subtitle: 'Boğaz kıyısı',
+      desc: 'Dolmabahçe esintisi, yalılar, köprüler ve deniz.',
+      sweetStart: 6,
+      sky1: '#cbe6f7', sky2: '#eef8fd', land: '#8fbcd4', accent: '#1f6f9c',
+      mapStart: '#d5eaf6', mapEnd: '#a9cfe3'
+    },
+    {
+      key: 'sekerleme', index: 8, from: 351, to: 400,
+      name: 'Şekerleme Diyarı', subtitle: 'Masalsı dünya',
+      desc: 'Şeker kuleleri, meyveli tatlılar, eğlenceli dekorlar.',
+      sweetStart: 0,
+      sky1: '#ffd9e8', sky2: '#fff0f6', land: '#e9a8c4', accent: '#b83d74',
+      mapStart: '#ffd9e8', mapEnd: '#f3b6cf'
+    },
+    {
+      key: 'harem', index: 9, from: 401, to: 450,
+      name: 'Harem Bahçeleri', subtitle: 'Lale ve çini',
+      desc: 'Çini süslemeleri, lale bahçeleri, altın kameriyeler.',
+      sweetStart: 2,
+      sky1: '#f0e2ee', sky2: '#fbf3fa', land: '#c2a6c4', accent: '#6c3f7a',
+      mapStart: '#f0e2ee', mapEnd: '#d3bcd6'
+    },
+    {
+      key: 'ulusaray', index: 10, from: 451, to: 500,
+      name: 'Büyük Sultan Sarayı', subtitle: 'Final dünyası',
+      desc: 'Altın kubbeler, mermer merdivenler, muhteşem ziyafet salonu.',
+      sweetStart: 4,
+      sky1: '#ffe8b8', sky2: '#fff9e6', land: '#d7b463', accent: '#8a6010',
+      mapStart: '#ffe9bf', mapEnd: '#dcb96f'
     }
   ];
 
@@ -249,15 +302,16 @@
     var hard = (n % HARD_EVERY === 0);
     var boss = (n === 500);
 
-    /* Tahta boyutu ve şekli */
-    var sizePool = n < 121 ? [8, 8, 9] : (n < 221 ? [8, 9, 9] : [9, 9, 10]);
+    /* Tahta boyutu ve şekli — dünya ilerledikçe büyür ve çetrefilleşir */
+    var w = region.index;
+    var sizePool = w <= 2 ? [8, 8, 9] : (w <= 6 ? [8, 9, 9] : [9, 9, 10]);
     var rows = sizePool[Math.floor(rnd() * sizePool.length)];
     var cols = rows;
     var shapePool;
     if (idx <= 2 && n > 50) shapePool = ['full', 'full', 'diamond', 'gates'];
-    else if (n < 121) shapePool = ['full', 'full', 'diamond', 'gates'];
-    else if (n < 221) shapePool = ['full', 'gates', 'diamond', 'hourglass', 'cross'];
-    else if (n < 351) shapePool = ['gates', 'diamond', 'hourglass', 'ring', 'towers', 'cross'];
+    else if (w <= 2) shapePool = ['full', 'full', 'diamond', 'gates'];
+    else if (w <= 4) shapePool = ['full', 'gates', 'diamond', 'hourglass', 'cross'];
+    else if (w <= 7) shapePool = ['gates', 'diamond', 'hourglass', 'ring', 'towers', 'cross'];
     else shapePool = ['hourglass', 'ring', 'towers', 'donut', 'gates', 'diamond'];
     var shape = shapePool[Math.floor(rnd() * shapePool.length)];
 
@@ -271,7 +325,7 @@
     var timed = n >= 351 && n % 7 === 0;
 
     /* Hedefler */
-    var types = n < 121 ? 5 : (n < 221 ? 6 : 7);
+    var types = w <= 2 ? 5 : (w <= 5 ? 6 : 7);
     var goals = {};
     var obstacles = {};
     var moves, target, seconds = 0;
@@ -445,20 +499,18 @@
     };
   }
 
-  /* Aynı bölge içinde hangi tatlılar kullanılır? (Bölgeye göre sıra kayar) */
+  /* Dunyaya gore hangi tatlılar kullanılır? (palet kayması) */
   function sweetsForLevel(cfg) {
-    var start = (cfg.region.key === 'bahce') ? 0
-      : (cfg.region.key === 'serbet') ? 1
-      : (cfg.region.key === 'atolye') ? 2
-      : (cfg.region.key === 'kervan') ? 3 : 4;
+    var region = cfg.region || regionOf(cfg.number || 1);
+    var start = (typeof region.sweetStart === 'number') ? region.sweetStart : 0;
     /* 7 tatlı var; tür sayısı 7'yi geçemez ve tekrar etmez */
     var n = Math.max(3, Math.min(cfg.types || 5, SWEETS.length));
     var out = [];
     for (var i = 0; i < n; i++) out.push((start + i) % SWEETS.length);
     /* aynı renk iki kez girmesin (modulo taşması olursa) */
     out = out.filter(function (v, i) { return out.indexOf(v) === i; });
-    /* ilk bölgede baklava ve fıstıklı lokum mutlaka bulunsun */
-    if (cfg.region.key === 'bahce') {
+    /* ilk dünyada baklava ve fıstıklı lokum mutlaka bulunsun */
+    if (region.index === 1) {
       if (out.indexOf(0) === -1) out[out.length - 1] = 0;
       if (out.indexOf(1) === -1) out[out.length - 2] = 1;
     }
