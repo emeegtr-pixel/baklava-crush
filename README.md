@@ -65,6 +65,13 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   Fıstık Havanı, Ekstra Hamle Kahvesi.
 - **Denge, veriyle:** tüm seviyeler otomatik oyuncu simülasyonuyla kalibre
   edildi (bkz. `DESIGN.md` §9).
+- **Gizli "Sultan Sevgisi" bonus bölümleri:** 50, 100, 200, 350 ve 500.
+  bölümü **3 yıldızla** bitirince açılan ödül bölümleri (bol hamle, cömert
+  yıldız, 120–240 altın).
+- **"Altın Sultanlık" etiketi:** 3 yıldızlı bölümler haritada altın madalyon
+  ve parlayan taç rozetiyle işaretlenir.
+- **10 dünyalı kıvrımlı Saray Haritası:** her dünyaya özgü mimari sahne,
+  altın mermer yol, sabit üst menü, bölüm başlangıç penceresi.
 
 ## Efektler ve ses
 
@@ -158,6 +165,9 @@ docs/          ekran görüntüleri
   **reklam mimarisi**, **efekt/ses kataloğu** ve simülasyon sonuçları.
 - **Dengeyi ölçmek için:** `node dev/sim.js 100 1 50 120 220 500`
 - **Şablon tablosunu üretmek için:** `node dev/gen-template-table.js`
+- **Seviye JSON'larını dışa aktarmak için:** `node dev/export-levels.js`
+  → `levels-1-50.json` (117 KB) ve `levels-500.json` (1.2 MB); her bölümün
+  tahta maskesi, hedefleri, engelleri, yıldız eşikleri ve tohumu.
 
 Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
 (`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve
