@@ -92,6 +92,12 @@
 
 /* ---------------------------------------------------------- harita başlığı */
 .map-head { padding-top: 8px; }
+.map-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.66rem);
+  letter-spacing: .04em;
+}
+.map-sub { margin-top: 2px; }
 
 .map-scroll {
   max-width: 860px;
