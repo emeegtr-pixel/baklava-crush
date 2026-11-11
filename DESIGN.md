@@ -230,22 +230,28 @@ korunur.
 
 1. **Üçlü doğuş yasağı** — kurulum sırasında her hücre, sol ve üst komşuları
    aynı renkse yeniden renklenir (`_createsMatch`, 40 deneme güvenliği).
-2. **Kümelenmiş engel yerleşimi** — jöle/zincir 'all'/'random' kipinde 1–2
+2. **Renk dengesi (`pickType`)** — her renk eşit pay almalı. Yeni taş
+   seçilirken renk sayacı tutulur; bir renk ortalamanın **%40 üstündeyse**
+   yeniden seçilir (en fazla 3 deneme). Ölçüm: 5–7 renkli tahtalarda
+   idealden sapma **en çok 7.5 puan** (bölüm 1), tipik 3–6 puan.
+   Bu, tasarım belgesindeki `weighted_random([12.5]*6)` kuralının
+   pratik karşılığıdır — sabit ağırlık yerine **canlı sayaca** dayanır,
+   böylece kaskad sonrası doğan taşlar da dengelenir.
+3. **Kümelenmiş engel yerleşimi** — jöle/zincir 'all'/'random' kipinde 1–2
    tohum noktası etrafında kümelenir. Dağınık hedeflerin "temizlik kuyruğu"
    (son birkaç hücreye eşleşme isabet etmemesi) oyunu imkânsızlaştırır;
    kümeler tek eşleşmeyle birlikte kırılır. 'center' bitişik merkez blok,
    'half' bitişik alt bant verir.
-3. **Segment bazlı yerçekimi** — her sütun, oynanabilir-olmayan hücreler ve
+4. **Segment bazlı yerçekimi** — her sütun, oynanabilir-olmayan hücreler ve
    sabit engellerle bölünür; her segment kendi içinde sıkışır, boşluğu
-   üstten yeni tatlı doldurur. Kaya/karamel üstteki taşların düşüşünü
-   engellemesin diye değil, bölgesel olarak doğru davransın diye.
-4. **Şerbet momentumu** — malzemenin hemen altı boşaldıysa bir kademe ekstra
+   üstten yeni tatlı doldurur.
+5. **Şerbet momentumu** — malzemenin hemen altı boşaldıysa bir kademe ekstra
    kayar (§2.3).
-5. **Ölü tahta garantisi** — hiç eşleşme kalmadıysa otomatik karıştırma
+6. **Ölü tahta garantisi** — hiç eşleşme kalmadıysa otomatik karıştırma
    (`shuffle`, 60 deneme); karıştırma hamle harcamaz, oyuncuya haber verilir.
-6. **İpucu sistemi** — 7 sn hareketsizlikte ilk geçerli hamle vurgulanır
+7. **İpucu sistemi** — 7 sn hareketsizlikte ilk geçerli hamle vurgulanır
    (`findHint`), 2.8 sn'de bir yenilenir.
-7. **Eşleşme tespiti** — satır/sütun taramasıyla "run" bulunur; 4'lü →
+8. **Eşleşme tespiti** — satır/sütun taramasıyla "run" bulunur; 4'lü →
    çizgili (yön eşleşmenin yönüne dik), L/T → bomba, 5'li → renk bombası.
    Özel taşın doğacağı hücre, oyuncunun dokunduğu hücre önceliklidir.
 
@@ -475,7 +481,55 @@ aynı çalışır, yazıyı istenen dile çevirmek yeterlidir.
 
 ---
 
-## 11. Dosya Mimarisi
+## 11. Gizli Bonus Bölümler ve Etiketler
+
+### 11.1 "Sultan Sevgisi" gizli bölümleri
+
+Her 50 bölümde bir, **o bölüm 3 yıldızla bitirilirse** açılan ödül bölümü.
+Haritada dünya kapısının altında altın madalyon olarak görünür.
+
+| Sonrası | Bonus kimliği | Ad |
+|---|---|---|
+| 50 | `b50` | Sultan Sevgisi · Gül Ziyafeti |
+| 100 | `b100` | Sultan Sevgisi · Fıstık Şöleni |
+| 200 | `b200` | Sultan Sevgisi · Şerbet Gecesi |
+| 350 | `b350` | Sultan Sevgisi · Boğaz Sofrası |
+| 500 | `b500` | Sultan Sevgisi · Ebedi Ziyafet |
+
+Kural (`generateBonus`):
+- Kaynak bölümün **tahtası ve engelleri** aynen kullanılır
+- **Yalnızca puan hedefi** (`goals: { score }`) — engel hedefi yok, ödül bölümü
+- `moves = kaynak + 4`, `target = kaynak × 1.22`
+- Yıldız eşikleri cömert: `[hedef, +%12, +%28]`
+- Ödül: **120 + yıldız × 40** saray altını (3 yıldızda 240)
+- Yıldızlar ayrı havuzda (`state.bonusStars[bonusId]`), normal ilerlemeyi etkilemez
+- Tekrar oynanabilir
+
+Kilit açma: `onWin` içinde `stars === 3 && D.bonusFor(cur)` ise
+`state.bonusUnlocked[bonusId] = true`, kazanma ekranında "Gizli bölüm açıldı"
+satırı ve doğrudan oynatma düğmesi belirir.
+
+### 11.2 "Altın Sultanlık" etiketi
+
+3 yıldızla tamamlanan bölümün düğümü `.golden` sınıfı alır:
+altın folyo arka plan, parlayan 🜲 taç rozeti, 2.6 sn'lik ışıltı animasyonu.
+Haritada tek bakışta "bu bölümü kusursuz bitirdim" bilgisini verir.
+
+### 11.3 Seviye JSON dışa aktarma
+
+```powershell
+node dev/export-levels.js          # levels-1-50.json + levels-500.json
+node dev/export-levels.js 120 140  # belirli aralık
+```
+
+Çıktı her bölüm için: numara, ad, dünya, zorluk etiketi, hamle/süre, hedef,
+yıldız eşikleri, **tahta maskesi**, tatlı paleti, hedefler, engeller ve tohum.
+Ayrıca `worlds`, `sweets`, `boosters`, `bonusLevels` bölümleri — tasarım
+dokümanı ve QA için tek dosyada tam tanım.
+
+---
+
+## 12. Dosya Mimarisi
 
 ```
 index.html            ekran iskeleti (harita + oyun + modal/toast)
