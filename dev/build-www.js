@@ -92,4 +92,21 @@ for (const d of DIRS) {
 
 const total = bytes(OUT);
 console.log('\n→ hazır: ' + copied + ' dosya, ' + (total / 1024 / 1024).toFixed(2) + ' MB');
+
+/* ---- service worker sürümünü içerikten türet ----------------------------
+   Böylece her yayında SW'nin önbelleği kendiliğinden yenilenir; eski
+   js/css servis edilmesi imkânsız hale gelir. */
+try {
+  const swPath = path.join(OUT, 'sw.js');
+  if (fs.existsSync(swPath)) {
+    let sw = fs.readFileSync(swPath, 'utf8');
+    const stamp = Date.now().toString(36).slice(-6);
+    sw = sw.replace(/const VERSION = '[^']*';/, "const VERSION = 'baklava-" + stamp + "';");
+    fs.writeFileSync(swPath, sw, 'utf8');
+    console.log('  ✓ sw.js sürümü: baklava-' + stamp);
+  }
+} catch (e) {
+  console.log('  ! sw.js sürümü güncellenemedi: ' + e.message);
+}
+
 console.log('  çıktı: ' + OUT);

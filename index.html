@@ -294,7 +294,10 @@
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* sessiz */ });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        /* her açılışta SW'yi ağdan doğrula — eski önbellek servis edilmesin */
+        if (reg && reg.update) reg.update().catch(function () {});
+      }).catch(function () { /* sessiz */ });
     });
   })();
 </script>
