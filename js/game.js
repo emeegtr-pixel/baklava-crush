@@ -33,8 +33,7 @@
   }
 
   /* ------------------------------------------------------------- başlatma */
-  A.startLevel = function (n) {
-    var s = A.state;
+  A.startLevel = function (n) {    var s = A.state;
     A.regenLives();
     if (s.lives <= 0) { showOutOfLives(n); return; }
 
@@ -80,8 +79,54 @@
     if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotGame'));
   };
 
-  function startTimer() {
+  /* Gizli "Sultan Sevgisi" bonus bölümünü başlat */
+  A.startBonus = function (after) {
     var s = A.state;
+    A.regenLives();
+    if (s.lives <= 0) { showOutOfLives(after); return; }
+
+    var cfg = D.generateBonus(after);
+    if (!cfg) return;
+
+    s.gen++;
+    s.bonusMode = cfg.bonusId;
+    s.level = after;
+    s.cfg = cfg;
+    s.score = 0;
+    s.moves = cfg.moves;
+    s.timeLeft = 0;
+    s.combo = 0;
+    s.busy = false;
+    s.selected = null;
+    s.boosterMode = null;
+    s.ingredientsLeft = 0;
+    s.ended = false;
+    s.startedAt = Date.now();
+    s.targetNotified = false;
+    s.turnCount = 0;
+    s.adMovesUsedFor = -1;
+
+    s.board = new A.Board(cfg, D.sweetsForLevel(cfg), cfg.seed);
+
+    kbCursor = null;
+    pendingBooster = null;
+    stopHint();
+    clearInterval(tickTimer);
+
+    A.closeModal();
+    A.showScreen('game');
+    A.measure();
+    A.rebuildTiles();
+    A.updateHUD();
+    A.renderBoosters();
+    A.setQuote();
+    A.setComboLabel('');
+    A.save();
+    startHint();
+    if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotGame'));
+  };
+
+  function startTimer() {    var s = A.state;
     clearInterval(tickTimer);
     var last = Date.now();
     tickTimer = setInterval(function () {
@@ -521,10 +566,53 @@
 
     var stars = starCount();
     var cur = s.level;
+    var isBonus = !!s.cfg.bonus;
+
+    if (isBonus) {
+      /* gizli bonus: yıldız ayrı havuzda, altın ödülü cömert */
+      s.bonusStars = s.bonusStars || {};
+      s.bonusStars[s.cfg.bonusId] = Math.max(s.bonusStars[s.cfg.bonusId] || 0, stars);
+      var bReward = 120 + stars * 40;
+      s.coins += bReward;
+      A.save();
+      A.updateChrome();
+      A.openModal(
+        '<div class="eyebrow">Sultan Sevgisi · Tamamlandı</div>' +
+        '<h2>' + (stars === 3 ? 'Sultan Seni Beğendi!' : 'İkram Kabul Edildi!') + '</h2>' +
+        '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
+        starsHTML(stars, true) +
+        '<div class="stat-grid">' +
+          '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
+          '<div class="stat"><span>Kazanç</span><strong>+' + bReward + ' 🪙</strong></div>' +
+          '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
+          '<div class="stat"><span>Ödül</span><strong>Gizli Bölüm</strong></div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn wide" id="bnAgain">Tekrar Oyna</button>' +
+          '<button class="btn soft wide" id="bnMap">Haritaya Dön</button>' +
+        '</div>', 'win bonus'
+      );
+      A.bindModal('bnAgain', function () { A.startBonus(cur); });
+      A.bindModal('bnMap', function () { A.closeModal(); s.bonusMode = null; A.Map.show(); });
+      return;
+    }
+
     s.best[cur] = Math.max(s.best[cur] || 0, s.score);
     s.stars[cur] = Math.max(s.stars[cur] || 0, stars);
     var reward = 30 + stars * 20 + (s.cfg.hard ? 25 : 0) + (s.cfg.boss ? 150 : 0);
     s.coins += reward;
+
+    /* 3 yıldız → gizli "Sultan Sevgisi" bonusunu aç */
+    var unlockedBonus = null;
+    var bonusMeta = D.bonusFor(cur);
+    if (bonusMeta && stars === 3) {
+      s.bonusUnlocked = s.bonusUnlocked || {};
+      if (!s.bonusUnlocked[bonusMeta.id]) {
+        s.bonusUnlocked[bonusMeta.id] = true;
+        unlockedBonus = bonusMeta;
+      }
+    }
+
     if (cur + 1 > s.unlocked) s.unlocked = Math.min(D.maxLevel, cur + 1);
     s.level = Math.min(D.maxLevel, cur + 1);
     A.save();
@@ -537,6 +625,9 @@
       '<h2>' + (last ? 'Sarayın Sultanı Sensin!' : 'Tatlılar Şahane!') + '</h2>' +
       '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
       starsHTML(stars, true) +
+      (unlockedBonus
+        ? '<p class="bonus-unlocked">✦ Gizli bölüm açıldı: <b>' + unlockedBonus.name + '</b></p>'
+        : '') +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
         '<div class="stat"><span>Kazanç</span><strong>+' + reward + ' 🪙</strong></div>' +
@@ -544,11 +635,16 @@
         '<div class="stat"><span>Bölge</span><strong>' + s.cfg.region.name + '</strong></div>' +
       '</div>' +
       '<div class="actions">' +
+        (unlockedBonus ? '<button class="btn reward wide" id="bnGo">✦ Gizli Bölümü Oyna</button>' : '') +
         (last ? '<button class="btn wide" id="toMap">Haritaya Dön</button>'
               : '<button class="btn wide" id="nextBtn">Sonraki Bölüm · ' + (cur + 1) + ' →</button>') +
         '<button class="btn soft wide" id="toMap2">Haritaya Dön</button>' +
       '</div>', 'win'
     );
+
+    if (unlockedBonus) {
+      A.bindModal('bnGo', function () { A.closeModal(); A.startBonus(cur); });
+    }
 
     A.bindModal('nextBtn', function () {
       var nx = cur + 1;

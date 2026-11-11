@@ -49,8 +49,33 @@
   Board.prototype.isCandy = function (cell) {
     return !!cell && !cell.fixed && !cell.ingredient && cell.type >= 0;
   };
+  /* Renk dengesi: aşırı baskın renk doğmasın (belgedeki spawn balancing).
+     Hafif müdahale: seçilen renk ortalamanın %40 üstündeyse bir kez yeniden seç. */
+  Board.prototype.pickType = function () {
+    var n = this.types.length;
+    if (!n) return 0;
+    if (!this.colorCount) this.colorCount = {};
+    var total = 0, i, t;
+    for (i = 0; i < n; i++) total += (this.colorCount[this.types[i]] || 0);
+    var mean = total / n;
+
+    var pick = this.types[Math.floor(this.rnd() * n)];
+    if (total > n * 6) {
+      var guard = 0;
+      while (guard++ < 3 && (this.colorCount[pick] || 0) > mean * 1.4) {
+        pick = this.types[Math.floor(this.rnd() * n)];
+      }
+    }
+    this.colorCount[pick] = (this.colorCount[pick] || 0) + 1;
+    return pick;
+  };
+
   Board.prototype.newCandy = function (type) {
-    var t = type == null ? this.types[Math.floor(this.rnd() * this.types.length)] : type;
+    var t = type == null ? this.pickType() : type;
+    if (type != null) {
+      if (!this.colorCount) this.colorCount = {};
+      this.colorCount[t] = (this.colorCount[t] || 0) + 1;
+    }
     return {
       id: 'c' + (++this.counter),
       type: t,
@@ -79,9 +104,10 @@
         if (!this.playable(r, c)) continue;
         var guard = 0;
         while (guard++ < 40 && this._createsMatch(r, c)) {
-          this.grid[r][c].type = this.types[Math.floor(this.rnd() * this.types.length)];
-        }
-      }
+          var old = this.grid[r][c].type;
+          if (this.colorCount && this.colorCount[old]) this.colorCount[old]--;
+          this.grid[r][c].type = this.pickType();
+        }      }
     }
 
     /* Jöle */

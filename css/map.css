@@ -730,3 +730,123 @@
 }
 .ls-goal.done { border-color: rgba(127, 168, 80, .6); background: linear-gradient(180deg, #f7fbef, #eaf5d8); }
 .ls-goal.done .ls-ico { color: #4f8a37; border-color: rgba(127, 168, 80, .55); }
+
+/* ---------------------------------------------------- Altin Sultanlik / bonus */
+.lvl.golden .lvl-btn {
+  background: linear-gradient(165deg, #fffbe8 0%, #ffe9a8 30%, #e9c25c 58%, #b8901f 100%);
+  box-shadow:
+    0 0 0 2px rgba(201, 162, 39, .95),
+    0 0 20px rgba(255, 226, 140, .85),
+    0 6px 0 rgba(138, 104, 18, .4),
+    inset 0 2px 0 #fff;
+}
+.lvl.golden .lvl-stars i.on { color: #7a5a06; }
+.lvl-badge.lvl-gold {
+  background: linear-gradient(160deg, #fff6d0, #e2c273 45%, #b08a34);
+  color: #4a3606;
+  width: 23px; height: 23px;
+  right: -13px; top: -12px;
+  animation: goldTwinkle 2.6s ease-in-out infinite;
+}
+@keyframes goldTwinkle {
+  0%, 100% { box-shadow: 0 2px 6px rgba(60,45,10,.35); }
+  50%      { box-shadow: 0 0 16px rgba(255, 226, 140, .95), 0 2px 6px rgba(60,45,10,.35); }
+}
+
+/* bonus dugumu */
+.bonus-node {
+  position: relative;
+  margin: 12px auto 0;
+  width: min(250px, 86%);
+  z-index: 3;
+  left: auto !important;
+  display: flex;
+  justify-content: center;
+}
+.bonus-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 99px;
+  cursor: pointer;
+  border: 2px solid #fffaf0;
+  background: linear-gradient(165deg, #fffbe8, #ffe9a8 40%, #e0bd62 72%, #b08a34);
+  box-shadow:
+    0 0 0 2px rgba(201, 162, 39, .85),
+    0 0 22px rgba(255, 226, 140, .7),
+    0 5px 12px rgba(120, 92, 30, .3),
+    inset 0 2px 0 rgba(255, 255, 255, .95);
+  transition: transform .16s ease;
+}
+.bonus-btn:hover { transform: translateY(-2px); }
+.bn-glyph {
+  width: 28px; height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fffdf2, #e2c273 70%, #a8822a);
+  color: #5b4408;
+  font-size: .9rem;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.bn-label {
+  flex: 1;
+  text-align: left;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #5b4408;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.bonus-node .lvl-stars {
+  position: static;
+  font-size: .58rem;
+  gap: 1px;
+  flex: 0 0 auto;
+}
+.bonus-node .lvl-stars i { color: rgba(90, 65, 10, .3); }
+.bonus-node .lvl-stars i.on { color: #7a5a06; }
+.bn-lock { font-size: .66rem; opacity: .7; }
+.bonus-node.locked .bonus-btn {
+  background: linear-gradient(165deg, #f6f8fc, #e2e8f1 55%, #c6cfdb);
+  box-shadow: 0 0 0 2px rgba(140, 152, 170, .5), 0 4px 10px rgba(110, 125, 145, .22), inset 0 1px 0 #fff;
+  cursor: not-allowed;
+}
+.bonus-node.locked .bn-label, .bonus-node.locked .bn-glyph { color: #7a8492; }
+
+/* kazanma ekrani bonus satiri */
+.bonus-unlocked {
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: .76rem;
+  color: #6b4c05;
+  background: linear-gradient(180deg, #fffbe8, #f5e5b4);
+  border: 1px dashed rgba(201, 162, 39, .8);
+  animation: bonusGlow 2.2s ease-in-out infinite;
+}
+.bonus-unlocked b { color: #8a6010; }
+@keyframes bonusGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 226, 140, 0); }
+  50%      { box-shadow: 0 0 18px rgba(255, 226, 140, .75); }
+}
+.bonus-medal {
+  background: linear-gradient(165deg, #fffbe8, #ffe9a8 35%, #d9b45c 75%, #a8822a) !important;
+  color: #5b4408 !important;
+  font-size: 1.5rem !important;
+  animation: goldTwinkle 2.6s ease-in-out infinite;
+}
+.bonus-note {
+  margin: 0 0 10px;
+  font-size: .74rem;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--font-display);
+}
+.modal.bonus .actions { margin-top: 12px; }

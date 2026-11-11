@@ -1,0 +1,7465 @@
+{
+  "game": "Baklava Crush",
+  "generatedAt": "2026-11-11T21:46:14.043Z",
+  "range": {
+    "from": 1,
+    "to": 50
+  },
+  "totalLevels": 500,
+  "worlds": [
+    {
+      "index": 1,
+      "key": "bahce",
+      "name": "Saray Bahçesi",
+      "from": 1,
+      "to": 50,
+      "subtitle": "Eğitim ve giriş",
+      "desc": "Mermer havuzlar, gül bahçeleri ve altın çeşmeler."
+    },
+    {
+      "index": 2,
+      "key": "baklava",
+      "name": "Baklava Avlusu",
+      "from": 51,
+      "to": 100,
+      "subtitle": "Fıstık ve şerbet",
+      "desc": "Baklava kuleleri, fıstık bahçeleri, şerbet çeşmeleri."
+    },
+    {
+      "index": 3,
+      "key": "kunefe",
+      "name": "Künefe Bahçesi",
+      "from": 101,
+      "to": 150,
+      "subtitle": "Kadayıf ve peynir",
+      "desc": "Künefe platformları, fıstık ağaçları, şerbet havuzları."
+    },
+    {
+      "index": 4,
+      "key": "serbet",
+      "name": "Şerbetli Tatlılar Çarşısı",
+      "from": 151,
+      "to": 200,
+      "subtitle": "Geleneksel çarşı",
+      "desc": "Tulumba, şöbiyet, revani ve lokma tezgâhları."
+    },
+    {
+      "index": 5,
+      "key": "lokum",
+      "name": "Lokum ve Helva Sarayı",
+      "from": 201,
+      "to": 250,
+      "subtitle": "Renkli şekerler",
+      "desc": "Rengârenk lokum kuleleri, helva tepsileri, şeker bahçeleri."
+    },
+    {
+      "index": 6,
+      "key": "sofra",
+      "name": "Sultan Sofrası",
+      "from": 251,
+      "to": 300,
+      "subtitle": "Büyük ziyafet",
+      "desc": "Altın tabaklar, tatlı tepsileri, saray mutfağı."
+    },
+    {
+      "index": 7,
+      "key": "istanbul",
+      "name": "İstanbul Sarayları",
+      "from": 301,
+      "to": 350,
+      "subtitle": "Boğaz kıyısı",
+      "desc": "Dolmabahçe esintisi, yalılar, köprüler ve deniz."
+    },
+    {
+      "index": 8,
+      "key": "sekerleme",
+      "name": "Şekerleme Diyarı",
+      "from": 351,
+      "to": 400,
+      "subtitle": "Masalsı dünya",
+      "desc": "Şeker kuleleri, meyveli tatlılar, eğlenceli dekorlar."
+    },
+    {
+      "index": 9,
+      "key": "harem",
+      "name": "Harem Bahçeleri",
+      "from": 401,
+      "to": 450,
+      "subtitle": "Lale ve çini",
+      "desc": "Çini süslemeleri, lale bahçeleri, altın kameriyeler."
+    },
+    {
+      "index": 10,
+      "key": "ulusaray",
+      "name": "Büyük Sultan Sarayı",
+      "from": 451,
+      "to": 500,
+      "subtitle": "Final dünyası",
+      "desc": "Altın kubbeler, mermer merdivenler, muhteşem ziyafet salonu."
+    }
+  ],
+  "sweets": [
+    {
+      "id": "baklava",
+      "name": "Baklava Dilimi",
+      "short": "Baklava",
+      "note": "Kırk kat yufka"
+    },
+    {
+      "id": "fistikLokum",
+      "name": "Fıstıklı Lokum",
+      "short": "Lokum",
+      "note": "Antep fıstığı"
+    },
+    {
+      "id": "fistikEzmesi",
+      "name": "Fıstık Ezmesi",
+      "short": "Ezme",
+      "note": "Rulo fıstıklı"
+    },
+    {
+      "id": "kunefe",
+      "name": "Künefe",
+      "short": "Künefe",
+      "note": "Peynirli künefe"
+    },
+    {
+      "id": "kestane",
+      "name": "Kestane Şekeri",
+      "short": "Kestane",
+      "note": "Karamel kahve"
+    },
+    {
+      "id": "tulumba",
+      "name": "Tulumba Tatlısı",
+      "short": "Tulumba",
+      "note": "Şerbetli halka"
+    },
+    {
+      "id": "revani",
+      "name": "Revani",
+      "short": "Revani",
+      "note": "Şerbetli irmik"
+    }
+  ],
+  "boosters": [
+    {
+      "id": "merdane",
+      "name": "Saray Merdanesi",
+      "desc": "Seçtiğin tek tatlıyı ya da engeli kırar.",
+      "cost": 90,
+      "uses": 1
+    },
+    {
+      "id": "kahve",
+      "name": "Közde Kahve",
+      "desc": "İki komşu tatlıyı hamle harcamadan yer değiştirir.",
+      "cost": 120,
+      "uses": 2
+    },
+    {
+      "id": "serbet",
+      "name": "Şerbet Yağmuru",
+      "desc": "Seçtiğin satır ya da sütunu temizler.",
+      "cost": 150,
+      "uses": 1
+    },
+    {
+      "id": "tepsi",
+      "name": "Altın Tepsi",
+      "desc": "Tahtaya bir renk bombası yerleştirir.",
+      "cost": 200,
+      "uses": 1
+    },
+    {
+      "id": "havan",
+      "name": "Fıstık Havanı",
+      "desc": "Seçtiğin 3×3 alanı patlatır.",
+      "cost": 170,
+      "uses": 1
+    },
+    {
+      "id": "kahve5",
+      "name": "Ekstra Hamle Kahvesi",
+      "desc": "Bitince 5 ekstra hamle verir.",
+      "cost": 110,
+      "uses": 1
+    }
+  ],
+  "bonusLevels": [
+    {
+      "bonusId": "b50",
+      "unlocksAfter": 50,
+      "name": "Sultan Sevgisi · Gül Ziyafeti",
+      "rewardLevel": true,
+      "moves": 44,
+      "target": 7600,
+      "starThresholds": [
+        7600,
+        8500,
+        9700
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "seed": 3872769170
+    }
+  ],
+  "levels": [
+    {
+      "number": 1,
+      "name": "Gül Kapısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 3000,
+      "starThresholds": [
+        3000,
+        3800,
+        4700
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 2654435761
+    },
+    {
+      "number": 2,
+      "name": "Fıstık Çarşısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 3200,
+      "starThresholds": [
+        3200,
+        4000,
+        5000
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 1013904226
+    },
+    {
+      "number": 3,
+      "name": "Kadayıf Köşkü",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 21,
+      "target": 3400,
+      "starThresholds": [
+        3400,
+        4300,
+        5300
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 3668339987
+    },
+    {
+      "number": 4,
+      "name": "Nazar Kulesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 21,
+      "target": 3600,
+      "starThresholds": [
+        3600,
+        4500,
+        5600
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 2027808452
+    },
+    {
+      "number": 5,
+      "name": "Boğaz Yalısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3800,
+      "starThresholds": [
+        3800,
+        4800,
+        5900
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 387276917
+    },
+    {
+      "number": 6,
+      "name": "Kapalıçarşı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 3041712678
+    },
+    {
+      "number": 7,
+      "name": "Sultan Sofrası",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 4200,
+      "starThresholds": [
+        4200,
+        5300,
+        6500
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "diamond",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 1401181143
+    },
+    {
+      "number": 8,
+      "name": "Tulumba Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 19,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 4055616904
+    },
+    {
+      "number": 9,
+      "name": "Kestane Hanı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 19,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 2415085369
+    },
+    {
+      "number": 10,
+      "name": "Revani Bahçesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 19,
+      "target": 4800,
+      "starThresholds": [
+        4800,
+        6000,
+        7400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {},
+      "goalList": [
+        {
+          "type": "score"
+        }
+      ],
+      "obstacles": {},
+      "seed": 774553834
+    },
+    {
+      "number": 11,
+      "name": "Şerbet Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3600,
+      "starThresholds": [
+        3600,
+        4500,
+        5600
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 10
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 10
+        }
+      ],
+      "obstacles": {
+        "jelly": "center"
+      },
+      "seed": 3428989595
+    },
+    {
+      "number": 12,
+      "name": "Baklava Sofrası",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3600,
+      "starThresholds": [
+        3600,
+        4500,
+        5600
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 11
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 11
+        }
+      ],
+      "obstacles": {
+        "jelly": "center"
+      },
+      "seed": 1788458060
+    },
+    {
+      "number": 13,
+      "name": "Künefe Ocağı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3800,
+      "starThresholds": [
+        3800,
+        4800,
+        5900
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 12
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 12
+        }
+      ],
+      "obstacles": {
+        "jelly": "half"
+      },
+      "seed": 147926525
+    },
+    {
+      "number": 14,
+      "name": "Gül Bahçesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3800,
+      "starThresholds": [
+        3800,
+        4800,
+        5900
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 13
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 13
+        }
+      ],
+      "obstacles": {
+        "jelly": "half"
+      },
+      "seed": 2802362286
+    },
+    {
+      "number": 15,
+      "name": "Saray Mutfağı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3800,
+      "starThresholds": [
+        3800,
+        4800,
+        5900
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "diamond",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 10
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 10
+        }
+      ],
+      "obstacles": {
+        "jelly": "center"
+      },
+      "seed": 1161830751
+    },
+    {
+      "number": 16,
+      "name": "Gül Kapısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 14
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 14
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 3816266512
+    },
+    {
+      "number": 17,
+      "name": "Fıstık Çarşısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 21,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 15
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 15
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 2175734977
+    },
+    {
+      "number": 18,
+      "name": "Kadayıf Köşkü · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 21,
+      "target": 4200,
+      "starThresholds": [
+        4200,
+        5300,
+        6500
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 16
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 16
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 535203442
+    },
+    {
+      "number": 19,
+      "name": "Nazar Kulesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 4200,
+      "starThresholds": [
+        4200,
+        5300,
+        6500
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "cross",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 10
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 10
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 3189639203
+    },
+    {
+      "number": 20,
+      "name": "Boğaz Yalısı · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 24,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "cross",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 12
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 12
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 1549107668
+    },
+    {
+      "number": 21,
+      "name": "Kapalıçarşı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 8,
+        "chain": 3
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        },
+        {
+          "type": "chain",
+          "count": 3
+        }
+      ],
+      "obstacles": {
+        "jelly": "center",
+        "chain": "random"
+      },
+      "seed": 4203543429
+    },
+    {
+      "number": 22,
+      "name": "Sultan Sofrası",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 9,
+        "chain": 3
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 9
+        },
+        {
+          "type": "chain",
+          "count": 3
+        }
+      ],
+      "obstacles": {
+        "jelly": "center",
+        "chain": "random"
+      },
+      "seed": 2563011894
+    },
+    {
+      "number": 23,
+      "name": "Tulumba Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 24,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 9,
+        "chain": 4
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 9
+        },
+        {
+          "type": "chain",
+          "count": 4
+        }
+      ],
+      "obstacles": {
+        "jelly": "half",
+        "chain": "rows"
+      },
+      "seed": 922480359
+    },
+    {
+      "number": 24,
+      "name": "Kestane Hanı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 24,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 10,
+        "chain": 4
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 10
+        },
+        {
+          "type": "chain",
+          "count": 4
+        }
+      ],
+      "obstacles": {
+        "jelly": "half",
+        "chain": "cols"
+      },
+      "seed": 3576916120
+    },
+    {
+      "number": 25,
+      "name": "Revani Bahçesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 32,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "cross",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 5,
+        "chain": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 5
+        },
+        {
+          "type": "chain",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "random"
+      },
+      "seed": 1936384585
+    },
+    {
+      "number": 26,
+      "name": "Şerbet Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "cross",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 5,
+        "chain": 3
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 5
+        },
+        {
+          "type": "chain",
+          "count": 3
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "rows"
+      },
+      "seed": 295853050
+    },
+    {
+      "number": 27,
+      "name": "Baklava Sofrası",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 26,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 11,
+        "chain": 5
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 11
+        },
+        {
+          "type": "chain",
+          "count": 5
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "random"
+      },
+      "seed": 2950288811
+    },
+    {
+      "number": 28,
+      "name": "Künefe Ocağı · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 26,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 11,
+        "chain": 5
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 11
+        },
+        {
+          "type": "chain",
+          "count": 5
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "rows"
+      },
+      "seed": 1309757276
+    },
+    {
+      "number": 29,
+      "name": "Gül Bahçesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "towers",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 5,
+        "chain": 3
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 5
+        },
+        {
+          "type": "chain",
+          "count": 3
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "random"
+      },
+      "seed": 3964193037
+    },
+    {
+      "number": 30,
+      "name": "Saray Mutfağı · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "towers",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 6,
+        "chain": 3
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 6
+        },
+        {
+          "type": "chain",
+          "count": 3
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "chain": "random"
+      },
+      "seed": 2323661502
+    },
+    {
+      "number": 31,
+      "name": "Gül Kapısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 26,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 8
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2
+      },
+      "seed": 683129967
+    },
+    {
+      "number": 32,
+      "name": "Fıstık Çarşısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 28,
+      "target": 5000,
+      "starThresholds": [
+        5000,
+        6300,
+        7800
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 8,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "corners"
+      },
+      "seed": 3337565728
+    },
+    {
+      "number": 33,
+      "name": "Kadayıf Köşkü",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 28,
+      "target": 5000,
+      "starThresholds": [
+        5000,
+        6300,
+        7800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 8,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 1697034193
+    },
+    {
+      "number": 34,
+      "name": "Nazar Kulesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 36,
+      "target": 5000,
+      "starThresholds": [
+        5000,
+        6300,
+        7800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "gates",
+        "mask": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 6,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 6
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 56502658
+    },
+    {
+      "number": 35,
+      "name": "Boğaz Yalısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 36,
+      "target": 5400,
+      "starThresholds": [
+        5400,
+        6800,
+        8400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "gates",
+        "mask": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 4,
+        "chain": 2,
+        "rock": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "rock",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "random",
+        "rock": "random"
+      },
+      "seed": 2710938419
+    },
+    {
+      "number": 36,
+      "name": "Kapalıçarşı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 30,
+      "target": 5400,
+      "starThresholds": [
+        5400,
+        6800,
+        8400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "diamond",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 8,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 1070406884
+    },
+    {
+      "number": 37,
+      "name": "Sultan Sofrası · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 30,
+      "target": 5400,
+      "starThresholds": [
+        5400,
+        6800,
+        8400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "diamond",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 8,
+        "chain": 4
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 8
+        },
+        {
+          "type": "chain",
+          "count": 4
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "random"
+      },
+      "seed": 3724842645
+    },
+    {
+      "number": 38,
+      "name": "Tulumba Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 36,
+      "target": 5400,
+      "starThresholds": [
+        5400,
+        6800,
+        8400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "hourglass",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 4,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 2084311110
+    },
+    {
+      "number": 39,
+      "name": "Kestane Hanı · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 38,
+      "target": 5800,
+      "starThresholds": [
+        5800,
+        7300,
+        9000
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "hourglass",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 4,
+        "chain": 2,
+        "rock": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "rock",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "rows",
+        "rock": "random"
+      },
+      "seed": 443779575
+    },
+    {
+      "number": 40,
+      "name": "Revani Bahçesi · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 32,
+      "target": 5800,
+      "starThresholds": [
+        5800,
+        7300,
+        9000
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 10,
+        "chain": 3,
+        "rock": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 10
+        },
+        {
+          "type": "chain",
+          "count": 3
+        },
+        {
+          "type": "rock",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "random",
+        "rock": "random"
+      },
+      "seed": 3098215336
+    },
+    {
+      "number": 41,
+      "name": "Şerbet Çeşmesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 20,
+      "target": 3600,
+      "starThresholds": [
+        3600,
+        4500,
+        5600
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 6,
+        "ingredient": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 6
+        },
+        {
+          "type": "ingredient",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "center"
+      },
+      "seed": 1457683801
+    },
+    {
+      "number": 42,
+      "name": "Baklava Sofrası",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 26,
+      "target": 3800,
+      "starThresholds": [
+        3800,
+        4800,
+        5900
+      ],
+      "board": {
+        "rows": 8,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 4,
+        "ingredient": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "ingredient",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "half"
+      },
+      "seed": 4112119562
+    },
+    {
+      "number": 43,
+      "name": "Künefe Ocağı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 22,
+      "target": 4000,
+      "starThresholds": [
+        4000,
+        5000,
+        6200
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 6,
+        "chain": 2,
+        "ingredient": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 6
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "half",
+        "chain": "random"
+      },
+      "seed": 2471588027
+    },
+    {
+      "number": 44,
+      "name": "Gül Bahçesi",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "normal",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 24,
+      "target": 4200,
+      "starThresholds": [
+        4200,
+        5300,
+        6500
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "gates",
+        "mask": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane"
+      ],
+      "goals": {
+        "jelly": 6,
+        "ingredient": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 6
+        },
+        {
+          "type": "ingredient",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all"
+      },
+      "seed": 831056492
+    },
+    {
+      "number": 45,
+      "name": "Saray Mutfağı · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 26,
+      "target": 4400,
+      "starThresholds": [
+        4400,
+        5500,
+        6800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 8,
+        "shape": "gates",
+        "mask": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 4,
+        "rock": 1,
+        "ingredient": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "count": 1
+        },
+        {
+          "type": "ingredient",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "rock": "random"
+      },
+      "seed": 3485492253
+    },
+    {
+      "number": 46,
+      "name": "Gül Kapısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 32,
+      "target": 4600,
+      "starThresholds": [
+        4600,
+        5800,
+        7100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "ring",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 4,
+        "chain": 2,
+        "ingredient": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "random"
+      },
+      "seed": 1844960718
+    },
+    {
+      "number": 47,
+      "name": "Fıstık Çarşısı",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "kolay",
+      "hard": false,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 4800,
+      "starThresholds": [
+        4800,
+        6000,
+        7400
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "ring",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 4,
+        "rock": 2,
+        "ingredient": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 204429183
+    },
+    {
+      "number": 48,
+      "name": "Kadayıf Köşkü · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 5000,
+      "starThresholds": [
+        5000,
+        6300,
+        7800
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 4,
+        "chain": 2,
+        "ingredient": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "rows"
+      },
+      "seed": 2858864944
+    },
+    {
+      "number": 49,
+      "name": "Nazar Kulesi · Kurukafa",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "zor",
+      "hard": true,
+      "boss": false,
+      "timed": false,
+      "moves": 34,
+      "target": 5200,
+      "starThresholds": [
+        5200,
+        6500,
+        8100
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "donut",
+        "mask": [
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba"
+      ],
+      "goals": {
+        "jelly": 4,
+        "rock": 2,
+        "ingredient": 1
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 1
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "rock": "random"
+      },
+      "seed": 1218333409
+    },
+    {
+      "number": 50,
+      "name": "Son Ziyafet",
+      "world": {
+        "index": 1,
+        "key": "bahce",
+        "name": "Saray Bahçesi",
+        "from": 1,
+        "to": 50
+      },
+      "difficulty": "efsanevi",
+      "hard": true,
+      "boss": true,
+      "timed": false,
+      "moves": 40,
+      "target": 6200,
+      "starThresholds": [
+        6200,
+        7800,
+        9600
+      ],
+      "board": {
+        "rows": 9,
+        "cols": 9,
+        "shape": "full",
+        "mask": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "sweetTypes": [
+        "baklava",
+        "fistikLokum",
+        "fistikEzmesi",
+        "kunefe",
+        "kestane",
+        "tulumba",
+        "revani"
+      ],
+      "goals": {
+        "jelly": 4,
+        "chain": 2,
+        "rock": 2,
+        "ingredient": 2
+      },
+      "goalList": [
+        {
+          "type": "jelly",
+          "count": 4
+        },
+        {
+          "type": "chain",
+          "count": 2
+        },
+        {
+          "type": "rock",
+          "count": 2
+        },
+        {
+          "type": "ingredient",
+          "count": 2
+        }
+      ],
+      "obstacles": {
+        "jelly": "all",
+        "jellyTier": 2,
+        "chain": "random",
+        "rock": "random"
+      },
+      "seed": 3872769170
+    }
+  ]
+}

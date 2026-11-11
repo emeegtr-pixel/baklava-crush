@@ -517,6 +517,47 @@
     return out;
   }
 
+  /* ------------------------------------------------- gizli "Sultan Sevgisi"
+     Belgedeki gizli bonus bölümleri: 50, 100, 200, 350 ve 500. bölüm
+     3 yıldızla bitirilirse açılır. Haritada altın madalyon olarak görünür. */
+  var BONUS_LEVELS = [
+    { id: 'b50', after: 50, name: 'Sultan Sevgisi · Gül Ziyafeti' },
+    { id: 'b100', after: 100, name: 'Sultan Sevgisi · Fıstık Şöleni' },
+    { id: 'b200', after: 200, name: 'Sultan Sevgisi · Şerbet Gecesi' },
+    { id: 'b350', after: 350, name: 'Sultan Sevgisi · Boğaz Sofrası' },
+    { id: 'b500', after: 500, name: 'Sultan Sevgisi · Ebedi Ziyafet' }
+  ];
+
+  function bonusFor(after) {
+    for (var i = 0; i < BONUS_LEVELS.length; i++) {
+      if (BONUS_LEVELS[i].after === after) return BONUS_LEVELS[i];
+    }
+    return null;
+  }
+
+  /* Bonus bölüm: kaynak bölümün tahtası, daha yüksek puan hedefi,
+     daha az hamle. Yıldızlar cömerttir (ödül bölümü).
+     Engeller tahtada kalır ama HEDEF yalnızca puandır — ödül bölümü. */
+  function generateBonus(after) {
+    var meta = bonusFor(after);
+    if (!meta) return null;
+    var base = generateLevel(after);
+    var cfg = {};
+    Object.keys(base).forEach(function (k) { cfg[k] = base[k]; });
+    cfg.number = after;
+    cfg.bonus = true;
+    cfg.bonusId = meta.id;
+    cfg.name = meta.name;
+    cfg.moves = Math.max(14, base.moves + 4);
+    cfg.target = Math.round(base.target * 1.22 / 100) * 100;
+    cfg.stars = [cfg.target, Math.round(cfg.target * 1.12 / 100) * 100, Math.round(cfg.target * 1.28 / 100) * 100];
+    /* yalnızca puan hedefi */
+    cfg.goals = { score: true };
+    cfg.goalList = [{ type: 'score' }];
+    cfg.timed = false;
+    cfg.seconds = 0;
+    return cfg;
+  }
   /* ------------------------------------------------------- metinler / övgüler */
   var PRAISES = [
     'MÜKEMMEL!', 'ŞERBETLİ!', 'SULTANLARA LAYIK!', 'ELHAMDÜLİLLAH!',
@@ -623,6 +664,9 @@
     winLines: WIN_LINES,
     loseLines: LOSE_LINES,
     boosters: BOOSTERS,
+    bonusLevels: BONUS_LEVELS,
+    bonusFor: bonusFor,
+    generateBonus: generateBonus,
     maxLevel: 500
   };
 })(window);

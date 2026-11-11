@@ -263,6 +263,7 @@
 
     var cls = 'lvl';
     if (st > 0) cls += ' done';
+    if (st === 3) cls += ' golden';       /* Altın Sultanlık */
     if (current) cls += ' current';
     if (!unlocked) cls += ' locked';
     if (cfg.hard) cls += ' hard';
@@ -271,6 +272,7 @@
 
     var badge = '';
     if (!unlocked) badge = '<span class="lvl-badge lvl-lock" aria-hidden="true">🔒</span>';
+    else if (st === 3) badge = '<span class="lvl-badge lvl-gold" aria-hidden="true">♛</span>';
     else if (cfg.boss) badge = '<span class="lvl-badge lvl-crown" aria-hidden="true">♛</span>';
     else if (cfg.hard) badge = '<span class="lvl-badge lvl-skull" aria-hidden="true">☠</span>';
 
@@ -282,6 +284,19 @@
         badge +
       '</button>' +
       (current ? '<span class="lvl-play">OYNA</span>' : '') +
+    '</div>';
+  }
+
+  /* Gizli "Sultan Sevgisi" bonus düğümü — dünyanın altında altın madalyon */
+  function bonusHtml(bonus, unlockedBonus, cx) {
+    var st = A.state.bonusStars && A.state.bonusStars[bonus.id] || 0;
+    var cls = 'bonus-node' + (unlockedBonus ? '' : ' locked') + (st ? ' done' : '');
+    return '<div class="' + cls + '" style="left:' + cx + '%" data-bonus="' + bonus.id + '" data-after="' + bonus.after + '">' +
+      '<button type="button" class="bonus-btn" aria-label="' + bonus.name + '">' +
+        '<span class="bn-glyph">✦</span>' +
+        '<span class="bn-label">' + (unlockedBonus ? bonus.name.replace('Sultan Sevgisi · ', '') : 'Gizli') + '</span>' +
+        (unlockedBonus ? starsHtml(st) : '<span class="bn-lock">🔒</span>') +
+      '</button>' +
     '</div>';
   }
 
@@ -345,11 +360,15 @@
         })() +
       '</div>';
 
-      /* ---- dünya sonu kapısı ---- */
+      /* ---- dünya sonu kapısı + gizli bonus ---- */
+      var bonus = D.bonusFor(region.to);
+      var bonusOpen = !!(bonus && s.bonusUnlocked && s.bonusUnlocked[bonus.id]);
+
       html += '<div class="world-gate' + (completed ? ' open' : '') + '">' +
         '<span class="gate-icon" aria-hidden="true">' + (completed ? '✦' : '⛩') + '</span>' +
         '<b>' + (completed ? 'Dünya tamamlandı!' : 'Dünya sonu') + '</b>' +
         '<i>' + (completed ? 'Sonraki diyara geçebilirsin.' : 'Tüm bölümleri bitir, kapı açılsın.') + '</i>' +
+        (bonus ? bonusHtml(bonus, bonusOpen, 50) : '') +
       '</div>';
 
       html += '</section>';
@@ -364,6 +383,16 @@
         var n = parseInt(host.dataset.level, 10);
         A.Sound.click();
         Map.openLevel(n);
+      });
+    });
+
+    /* bonus düğümleri */
+    Array.prototype.forEach.call(wrap.querySelectorAll('.bonus-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        var host = btn.parentNode;
+        var after = parseInt(host.dataset.after, 10);
+        A.Sound.click();
+        Map.openBonus(after);
       });
     });
 
@@ -456,8 +485,51 @@
     A.bindModal('lsClose', function () { A.closeModal(); });
   };
 
-  Map.shakeNode = function (n) {
-    var el = document.querySelector('.lvl[data-level="' + n + '"]');
+  /* ------------------------------------------------------ gizli bonus bölüm */
+  Map.openBonus = function (after) {
+    var s = A.state;
+    var bonus = D.bonusFor(after);
+    if (!bonus) return;
+
+    if (!(s.bonusUnlocked && s.bonusUnlocked[bonus.id])) {
+      A.toast('Gizli bölüm! ' + after + '. bölümü 3 yıldızla bitir.', 2600);
+      return;
+    }
+
+    var cfg = D.generateBonus(after);
+    var st = (s.bonusStars && s.bonusStars[bonus.id]) || 0;
+
+    A.openModal(
+      '<div class="level-sheet bonus-sheet">' +
+        '<div class="ls-head">' +
+          '<span class="ls-world">Gizli Bölüm · Sultan Sevgisi</span>' +
+          '<div class="ls-numrow">' +
+            '<span class="ls-num bonus-medal">✦</span>' +
+            '<div class="ls-title"><b>' + cfg.name + '</b>' +
+              '<span class="ls-diff diff-boss">Ödül Bölümü</span></div>' +
+          '</div>' +
+          '<div class="ls-stars">' + starsHtml(st) + '</div>' +
+        '</div>' +
+        '<div class="ls-body">' +
+          '<p class="bonus-note">Sultanın özel ikramı: bol hamle, cömert yıldızlar. ' +
+            'Her oynanışta saray altını kazandırır.</p>' +
+          '<div class="ls-row"><span>Hedef</span><span>Hamle: <b>' + cfg.moves + '</b></span></div>' +
+          '<ul class="ls-goals">' +
+            '<li class="ls-goal"><span class="ls-ico">★</span>' +
+              '<span class="ls-lbl">Puan hedefi</span><b>' + A.fmt(cfg.target) + '</b></li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="ls-actions">' +
+          '<button class="btn wide" id="bnStart">' + (st ? 'Yeniden Oyna' : 'Bonusu Oyna') + '</button>' +
+          '<button class="btn ghost wide" id="bnClose">Kapat</button>' +
+        '</div>' +
+      '</div>', 'level'
+    );
+    A.bindModal('bnStart', function () { A.closeModal(); A.startBonus(after); });
+    A.bindModal('bnClose', function () { A.closeModal(); });
+  };
+
+  Map.shakeNode = function (n) {    var el = document.querySelector('.lvl[data-level="' + n + '"]');
     if (!el) return;
     el.classList.remove('shake');
     void el.offsetWidth;

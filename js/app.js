@@ -42,6 +42,8 @@
     seenIntro: false,
     totalStars: 0,
     dailyGift: null,          /* 'YYYY-M-D' — günlük ödül alındı mı */
+    bonusUnlocked: {},        /* bonusId → true */
+    bonusStars: {},           /* bonusId → 0..3 */
     voice: true,              /* anlatıcı sesi */
     adDaily: null,            /* { date, used } ödüllü reklam kotası */
     adMovesUsedFor: -1        /* bu bölümde reklamla hamle alındı mı */
@@ -91,6 +93,8 @@
       if (typeof d.voice === 'boolean') s.voice = d.voice;
       if (d.adDaily) s.adDaily = d.adDaily;
       if (d.dailyGift) s.dailyGift = d.dailyGift;
+      if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
+      if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (d.seenIntro) s.seenIntro = true;
       if (d.unlocked) s.unlocked = Math.max(d.unlocked, d.level || 1);
       s.unlocked = Math.min(500, Math.max(s.unlocked, s.level));
@@ -115,6 +119,8 @@
         voice: s.voice,
         adDaily: s.adDaily,
         dailyGift: s.dailyGift,
+        bonusUnlocked: s.bonusUnlocked,
+        bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
         totalStars: s.totalStars
       }));
