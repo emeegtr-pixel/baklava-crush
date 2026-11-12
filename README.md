@@ -136,11 +136,50 @@ Yayından önce **tek bir dosyayı** düzenle: `js/adsense-config.js` (yayıncı
 node dev/preflight.js
 ```
 
+**Bulut kayıt için** (isteğe bağlı, oyun hafızası): Upstash Redis kurup
+`UPSTASH_REDIS_REST_URL` ve `UPSTASH_REDIS_REST_TOKEN` ortam değişkenlerini
+Vercel'e ekle — ayrıntı `ACCOUNT.md`. Eklenmezse oyun yerel kayda düşer.
+
 AdSense onayına kadar `enabled: false` bırakılır; bu sırada oyun kendi
 "saray reklamı" sahnesini oynatır. Onay gelince `enabled: true` +
 `testMode: false` yapıp yeniden yayınla.
 
 Ayrıntılı adım adım kılavuz: [`DEPLOY.md`](DEPLOY.md).
+
+## Hesap ve bulut kayıt
+
+Oyun hafızası üç katmanlıdır — en alt katman her zaman çalışır:
+
+| Katman | Nerede | Ne zaman |
+|---|---|---|
+| **Yerel** | `localStorage` | Her zaman, çevrimdışı |
+| **Bulut** | `/api/save` + Upstash Redis | Hesap açıldıysa |
+| **Game Center** | iOS: iCloud anahtar-değer deposu | Apple kimliğiyle giriş |
+
+**Kullanım:** sağ üstteki profil rozetine dokun → *Bulut Kaydı Başlat* → ad gir
+→ 8 haneli **oyun kodu** al. Yeni cihazda *Kod ile Bağlan* → ilerleme geri gelir.
+
+**Çakışma çözümü:** iki cihaz farklı ilerlemedeyse hiçbiri ezilmez; seviye,
+yıldız, altın, joker ve bonuslar **maksimumla birleştirilir**.
+
+**İnternet gerekmez:** *Kayıt Kodu ile Taşı* uzun bir metin kodu üretir,
+yeni cihazda yapıştırınca aynı ilerleme yüklenir.
+
+### Bulut sunucusunu açmak (ücretsiz)
+
+1. [upstash.com](https://upstash.com) → Redis → Create Database (ücretsiz katman)
+2. REST API sekmesinden iki değeri kopyala
+3. Vercel → Settings → Environment Variables:
+   ```
+   UPSTASH_REDIS_REST_URL   = https://xxx.upstash.io
+   UPSTASH_REDIS_REST_TOKEN = AXxx...
+   ```
+4. Yeniden yayınla → `npx vercel --prod`
+
+Değişkenler yoksa `/api/save` 503 döner ve oyun yerel kayda düşer —
+hiçbir şey bozulmaz.
+
+Ayrıntılar: [`ACCOUNT.md`](ACCOUNT.md)
 
 ## Nasıl oynanır
 
