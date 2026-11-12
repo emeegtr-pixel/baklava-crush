@@ -618,6 +618,12 @@
     A.save();
     A.updateChrome();
 
+    /* Game Center: toplam puanı lider tablosuna gönder (varsa) */
+    if (global.BaklavaGameCenter && global.BaklavaGameCenter.submitScore) {
+      var total = (s.totalStars || 0) * 1000 + s.unlocked * 100 + Math.round(s.score / 10);
+      global.BaklavaGameCenter.submitScore(total).catch(function () {});
+    }
+
     var last = cur >= D.maxLevel;
 
     A.openModal(
@@ -1219,6 +1225,7 @@
       '</div>' +
       '<p class="set-note">İlerlemen bu cihazda saklanır. Canların 30 dakikada bir yenilenir.</p>' +
       '<div class="actions">' +
+        '<button class="btn soft wide" id="setAccount">Hesap ve Bulut Kayıt</button>' +
         '<button class="btn soft wide" id="setPrivacy">Gizlilik Politikası</button>' +
         '<button class="btn ghost wide" id="setReset">İlerlemeyi Sıfırla</button>' +
         '<button class="btn wide" id="setClose">Kapat</button>' +
@@ -1235,6 +1242,7 @@
       if (s.voice) { A.Sound.unlock(); A.Nida.say('hello'); } else A.Nida.stop();
     });
     A.bindModal('setPrivacy', function () { window.open('privacy.html', '_blank'); });
+    A.bindModal('setAccount', function () { A.closeModal(); openAccount(); });
     A.bindModal('setReset', function () {
       if (!window.confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) return;
       try { localStorage.removeItem('baklavaCrash.v2'); } catch (e) {}
@@ -1292,6 +1300,250 @@
       else { A.addCoins(40); A.toast('+40 altın eklendi.', 1600); }
     });
     A.bindModal('bcClose', function () { A.closeModal(); });
+  }
+
+  /* ------------------------------------------------------------ hesap / bulut */
+  function syncBadge(state) {
+    var map = {
+      ok: { label: 'Eşitlendi', cls: 'ok' },
+      idle: { label: 'Bekliyor', cls: 'idle' },
+      pulling: { label: 'Alınıyor…', cls: 'busy' },
+      pushing: { label: 'Gönderiliyor…', cls: 'busy' },
+      signing: { label: 'Hesap açılıyor…', cls: 'busy' },
+      syncing: { label: 'Eşitleniyor…', cls: 'busy' },
+      offline: { label: 'Çevrimdışı', cls: 'warn' },
+      off: { label: 'Kapalı', cls: 'idle' }
+    };
+    var m = map[state] || map.idle;
+    return '<i class="sync-dot ' + m.cls + '"></i>' + m.label;
+  }
+
+  function openAccount() {
+    var SM = global.BaklavaSave;
+    var GC = global.BaklavaGameCenter;
+    var s = A.state;
+    if (!SM) { A.toast('Kayıt modülü yüklenmedi.', 1800); return; }
+
+    var st = SM.status();
+    var gcAvailable = !!(GC && GC.available && GC.available());
+    var gcUser = GC && GC.user ? GC.user() : null;
+    var native = !!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform());
+
+    var html = '<div class="account-sheet">' +
+      '<div class="eyebrow">Hesap</div>' +
+      '<h2>' + (st.signedIn ? 'Bulut Kaydın Açık' : 'İlerlemeni Koru') + '</h2>' +
+      '<p class="lede">' +
+        (st.signedIn
+          ? 'Bu hesap cihazlar arasında eşitlenir. Oyun kodun ile yeni bir cihazdan aynı ilerlemeye dönebilirsin.'
+          : 'Hesap açmadan da oynayabilirsin. Hesap açarsan ilerlemen buluta yedeklenir ve cihaz değiştirdiğinde kaybolmaz.') +
+      '</p>';
+
+    /* --- durum kartı --- */
+    html += '<div class="acc-card">' +
+      '<div class="acc-row"><span>Bölüm</span><b>' + s.unlocked + ' / 500</b></div>' +
+      '<div class="acc-row"><span>Yıldız</span><b>' + (s.totalStars || 0) + ' ★</b></div>' +
+      '<div class="acc-row"><span>Bulut</span><b>' + syncBadge(st.cloud) + '</b></div>';
+
+    if (gcAvailable) {
+      html += '<div class="acc-row"><span>Game Center</span><b>' +
+        (gcUser ? syncBadge('ok') + ' · ' + gcUser.displayName : syncBadge('idle') + ' · bağlı değil') +
+        '</b></div>';
+    }
+    if (st.lastSyncAt) {
+      var d = new Date(st.lastSyncAt);
+      html += '<div class="acc-row"><span>Son eşitleme</span><b>' +
+        ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</b></div>';
+    }
+    html += '</div>';
+
+    /* --- hesap kodu --- */
+    if (st.signedIn) {
+      html += '<div class="acc-codebox">' +
+        '<span class="acc-codelabel">Oyun kodun</span>' +
+        '<b class="acc-code">' + (st.code || '····-····').replace(/^(.{4})(.{4})$/, '$1-$2') + '</b>' +
+        '<i>Bu kodu yeni cihazda "Kod ile bağlan" alanına gir.</i>' +
+      '</div>';
+    }
+
+    /* --- butonlar --- */
+    html += '<div class="actions">';
+
+    if (!st.signedIn) {
+      if (st.cloudConfigured) {
+        html += '<button class="btn wide" id="accCreate">Bulut Kaydı Başlat</button>';
+      } else {
+        html += '<button class="btn soft wide" id="accUnavailable" disabled>Bulut sunucusu yapılandırılmadı</button>';
+      }
+      html += '<button class="btn soft wide" id="accLink">Kod ile Bağlan</button>';
+      html += '<button class="btn ghost wide" id="accTransfer">Kayıt Kodu ile Taşı</button>';
+    } else {
+      html += '<button class="btn wide" id="accSync">Şimdi Eşitle</button>';
+      html += '<button class="btn soft wide" id="accLink">Başka Cihazdan Bağlan</button>';
+      html += '<button class="btn ghost wide" id="accTransfer">Kayıt Kodu ile Taşı</button>';
+      html += '<button class="btn ghost wide" id="accSignOut">Bu Cihazdan Çık</button>';
+    }
+
+    if (gcAvailable) {
+      html += '<button class="btn soft wide" id="accGC">' +
+        (gcUser ? 'Lider Tablosunu Aç' : 'Game Center’a Bağlan') + '</button>';
+    }
+
+    html += '<button class="btn ghost wide" id="accClose">Kapat</button>' +
+      '</div>';
+
+    if (st.error) {
+      html += '<p class="acc-err">' + st.error.slice(0, 140) + '</p>';
+    }
+
+    html += '</div>';
+
+    A.openModal(html, 'account');
+
+    /* -- eylemler -- */
+    A.bindModal('accClose', function () { A.closeModal(); });
+
+    A.bindModal('accCreate', function () {
+      A.closeModal();
+      askName('Bulut kaydı başlatılıyor…');
+    });
+
+    A.bindModal('accLink', function () { openLinkCode(); });
+
+    A.bindModal('accTransfer', function () { openTransfer(); });
+
+    A.bindModal('accSync', function () {
+      var btn = A.el.modal.querySelector('#accSync');
+      if (btn) { btn.disabled = true; btn.textContent = 'Eşitleniyor…'; }
+      SM.sync().then(function (r) {
+        A.Sound.reward();
+        A.toast(r && r.provider === 'gamecenter' ? 'Game Center ile eşitlendi.' : 'Bulut kaydı eşitlendi.', 1800);
+        if (A.Map) A.Map.render();
+        openAccount();
+      }).catch(function (e) {
+        A.toast('Eşitleme başarısız: ' + String(e && e.message || e).slice(0, 60), 2600);
+        openAccount();
+      });
+    });
+
+    A.bindModal('accSignOut', function () {
+      if (!global.confirm('Bu cihazdan çıkılsın mı? Yerel ilerlemen silinmez, sadece bulut bağlantısı kesilir.')) return;
+      try { localStorage.removeItem('baklavaCrash.account'); } catch (e) {}
+      A.closeModal();
+      A.toast('Bulut bağlantısı kesildi. Yerel ilerleme duruyor.', 2200);
+      setTimeout(function () { location.reload(); }, 900);
+    });
+
+    A.bindModal('accGC', function () {
+      if (gcUser) {
+        GC.showLeaderboard().catch(function () {});
+        return;
+      }
+      GC.authenticate().then(function (u) {
+        if (u) {
+          A.Sound.reward();
+          A.toast('Game Center: ' + u.displayName, 2000);
+          SM.syncGameCenter().catch(function () {}).then(openAccount);
+        } else {
+          A.toast('Game Center oturumu açılamadı.', 2200);
+        }
+      });
+    });
+  }
+
+  function askName(title) {
+    A.openModal(
+      '<div class="eyebrow">Hesap</div>' +
+      '<h2>Adın Ne?</h2>' +
+      '<p class="lede">Lider tablosunda ve hesabında görünecek. İstediğin zaman değiştirebilirsin.</p>' +
+      '<input class="acc-input" id="accName" maxlength="24" placeholder="Tatlı Dostu" autocomplete="nickname">' +
+      '<div class="actions">' +
+        '<button class="btn wide" id="accNameOk">Hesabı Aç</button>' +
+        '<button class="btn ghost wide" id="accNameCancel">Vazgeç</button>' +
+      '</div>', 'account'
+    );
+    A.bindModal('accNameCancel', function () { A.closeModal(); });
+    A.bindModal('accNameOk', function () {
+      var el = A.el.modal.querySelector('#accName');
+      var name = (el && el.value || '').trim() || 'Tatlı Dostu';
+      A.closeModal();
+      A.toast(title || 'Hesap açılıyor…', 1600);
+      global.BaklavaSave.createAccount(name).then(function (acc) {
+        A.Sound.reward();
+        A.toast('Hesap açıldı! Oyun kodun: ' + (acc.code || '…'), 2800);
+        openAccount();
+      }).catch(function () { openAccount(); });
+    });
+    var inp = A.el.modal.querySelector('#accName');
+    if (inp) setTimeout(function () { inp.focus(); }, 120);
+  }
+
+  function openLinkCode() {
+    A.openModal(
+      '<div class="eyebrow">Hesap</div>' +
+      '<h2>Kod ile Bağlan</h2>' +
+      '<p class="lede">Diğer cihazındaki 8 haneli oyun kodunu gir. İlerlemen bu cihaza indirilir.</p>' +
+      '<input class="acc-input acc-input-code" id="accCode" maxlength="12" placeholder="ABCD-2345" autocomplete="off" spellcheck="false">' +
+      '<div class="actions">' +
+        '<button class="btn wide" id="accCodeOk">Bağlan</button>' +
+        '<button class="btn ghost wide" id="accCodeCancel">Vazgeç</button>' +
+      '</div>', 'account'
+    );
+    A.bindModal('accCodeCancel', function () { A.closeModal(); });
+    A.bindModal('accCodeOk', function () {
+      var el = A.el.modal.querySelector('#accCode');
+      var code = (el && el.value || '').trim();
+      if (!code) return;
+      A.closeModal();
+      A.toast('Bağlanıyor…', 1600);
+      global.BaklavaSave.linkByCode(code).then(function () {
+        A.Sound.reward();
+        A.toast('Hesaba bağlandı, ilerleme indirildi.', 2200);
+        setTimeout(function () { location.reload(); }, 700);
+      }).catch(function (e) {
+        A.toast('Kod bulunamadı veya sunucu kapalı.', 2400);
+        openAccount();
+      });
+    });
+    var inp = A.el.modal.querySelector('#accCode');
+    if (inp) setTimeout(function () { inp.focus(); }, 120);
+  }
+
+  function openTransfer() {
+    var SM = global.BaklavaSave;
+    A.openModal(
+      '<div class="eyebrow">Hesap</div>' +
+      '<h2>Kayıt Kodu ile Taşı</h2>' +
+      '<p class="lede">İnternet gerekmez. Kodu kopyala, yeni cihazda yapıştır.</p>' +
+      '<div class="actions">' +
+        '<button class="btn soft wide" id="trExport">Kodu Göster ve Kopyala</button>' +
+        '<button class="btn soft wide" id="trImport">Kodu Yapıştır ve Yükle</button>' +
+        '<button class="btn ghost wide" id="trClose">Kapat</button>' +
+      '</div>' +
+      '<textarea class="acc-textarea" id="trArea" rows="6" placeholder="Kayıt kodu buraya gelir…" spellcheck="false"></textarea>', 'account'
+    );
+    A.bindModal('trClose', function () { A.closeModal(); });
+    A.bindModal('trExport', function () {
+      var area = A.el.modal.querySelector('#trArea');
+      if (!area) return;
+      area.value = SM.exportCode();
+      area.focus(); area.select();
+      try { document.execCommand('copy'); A.toast('Kod kopyalandı.', 1600); }
+      catch (e) { A.toast('Kodu elle kopyala.', 1800); }
+    });
+    A.bindModal('trImport', function () {
+      var area = A.el.modal.querySelector('#trArea');
+      var txt = (area && area.value || '').trim();
+      if (!txt) { A.toast('Önce kodu yapıştır.', 1600); return; }
+      try {
+        SM.importCode(txt);
+        A.Sound.reward();
+        A.closeModal();
+        A.toast('Kayıt yüklendi.', 1800);
+        setTimeout(function () { location.reload(); }, 700);
+      } catch (e) {
+        A.toast('Kod geçersiz.', 1800);
+      }
+    });
   }
 
   function bindChrome() {
@@ -1367,7 +1619,7 @@
     if (buyCoinBtn) buyCoinBtn.addEventListener('click', function (e) { e.stopPropagation(); A.Sound.click(); openBuyCoins(); });
 
     var profileChip = A.$('profileChip');
-    if (profileChip) profileChip.addEventListener('click', function () { A.Sound.click(); openQuests(); });
+    if (profileChip) profileChip.addEventListener('click', function () { A.Sound.click(); openAccount(); });
 
     var mapHelp = A.$('mapHelpBtn');
     if (mapHelp) mapHelp.addEventListener('click', function () { A.Sound.click(); showHelp(); });
@@ -1449,6 +1701,9 @@
     A.initPetals();
     updateSoundUI();
     A.Nida.warm();
+
+    /* hesap / bulut kayıt: yerel kayıt yüklendikten SONRA başlat */
+    if (global.BaklavaSave) global.BaklavaSave.init();
 
     bindInput();
     bindChrome();

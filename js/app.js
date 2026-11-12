@@ -122,9 +122,15 @@
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
-        totalStars: s.totalStars
+        totalStars: s.totalStars,
+        savedAt: Date.now()
       }));
     } catch (e) { /* yoksay */ }
+
+    /* bulut kayıt varsa sessizce kuyruğa al */
+    if (global.BaklavaSave && global.BaklavaSave.schedulePush) {
+      global.BaklavaSave.schedulePush();
+    }
   };
 
   /* Can yenilenmesi: 30 dk'da 1 */
@@ -913,6 +919,17 @@
     }
     var pc = A.$('pcLevel');
     if (pc) pc.textContent = Math.min(D.maxLevel, s.unlocked);
+
+    /* hesap/senkron durumu profil rozetinde */
+    var chip = A.$('profileChip');
+    if (chip && global.BaklavaSave) {
+      var st = global.BaklavaSave.status();
+      chip.classList.toggle('has-sync', !!st.signedIn);
+      chip.classList.toggle('offline', st.cloud === 'offline');
+      chip.title = st.signedIn
+        ? 'Hesap: ' + (st.code || 'bağlı') + ' · ' + (st.cloud === 'ok' ? 'eşitlendi' : 'bekliyor')
+        : 'Hesap aç / giriş yap';
+    }
     var dg = A.$('dailyBtn');
     if (dg) {
       var today = new Date();

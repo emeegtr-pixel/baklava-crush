@@ -246,6 +246,47 @@ if (!ogMeta.length) {
   });
 }
 
+/* ---- hesap / bulut kayıt ---- */
+head('9) Hesap ve bulut kayıt');
+[
+  ['js/save-config.js', 'kayıt yapılandırması'],
+  ['js/save.js', 'SaveManager (birleştirme + eşitleme)'],
+  ['js/gamecenter.js', 'Game Center köprüsü'],
+  ['api/save.js', 'bulut kayıt ucu (Vercel Function)'],
+  ['dev/server.js', 'yerel dev sunucu + /api/save taklidi']
+].forEach(([f, label]) => exists(f) ? ok(label) : bad('eksik: ' + f));
+
+if (exists('api/save.js')) {
+  const api = read('api/save.js');
+  if (/UPSTASH_REDIS_REST_URL/.test(api)) ok('Redis ortam değişkenleri okunuyor');
+  else warn('api/save.js Redis yapılandırması tanımlı değil');
+  if (/503/.test(api)) ok('yapılandırma yoksa 503 + yerel kayda düşüş');
+  else warn('sunucu kapalıyken davranış tanımsız');
+}
+
+if (exists('js/save.js')) {
+  const sv = read('js/save.js');
+  if (/S.merge/.test(sv) && /maxMap/.test(sv)) ok('çakışma birleştirme (maks) tanımlı');
+  else bad('save.js birleştirme mantığı eksik');
+  if (/exportCode|importCode/.test(sv)) ok('çevrimdışı kayıt kodu var');
+  else warn('kayıt kodu (export/import) yok');
+}
+
+/* Xcode projesine Game Center dosyaları ekli mi? */
+head('9b) iOS Game Center dosyaları');
+const gcFiles = [
+  ['ios/App/App/GameCenterPlugin.swift', 'Swift eklentisi'],
+  ['ios/App/App/GameCenterPlugin.m', 'Objective-C köprüsü'],
+  ['ios/App/App/App.entitlements', 'Game Center + iCloud yetkileri']
+];
+gcFiles.forEach(([f, label]) => exists(f) ? ok(label) : warn('eksik: ' + f));
+
+if (exists('ios/App/App/xcprivacy') === false && exists('ios/App/App/PrivacyInfo.xcprivacy')) {
+  const pv = read('ios/App/App/PrivacyInfo.xcprivacy');
+  if (/NSPrivacyCollectedDataTypeGameplayContent/.test(pv)) ok('gizlilik: oyun içeriği beyanı');
+  else warn('gizlilik bildiriminde Game Center verisi beyan edilmeli (App Store formu)');
+}
+
 /* --------------------------------------------------------------- özet */
 console.log('\n' + '─'.repeat(52));
 if (errors) {

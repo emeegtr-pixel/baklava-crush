@@ -529,7 +529,72 @@ dokümanı ve QA için tek dosyada tam tanım.
 
 ---
 
-## 12. Dosya Mimarisi
+## 12. Hesap, Bulut Kayıt ve Game Center
+
+### 12.1 Üç katmanlı kayıt
+```
+1) YEREL        localStorage  → her cihazda, çevrimdışı, her zaman
+2) BULUT        /api/save + Redis → 8 haneli oyun kodu ile cihazlar arası
+3) GAME CENTER  GKLocalPlayer + iCloud KV → Apple kimliğiyle otomatik
+```
+Alt katman her zaman çalışır; üst katmanlar opsiyoneldir. Bulut kapalıysa
+oyun yerel kayda düşer, hiçbir şey bozulmaz.
+
+### 12.2 Çakışma çözümü — "daha çok ilerleme kazanır"
+İki cihaz farklı ilerlemedeyse hiçbiri ezilmez:
+
+| Alan | Kural |
+|---|---|
+| level, unlocked, coins | **maks** |
+| stars, best, bonusStars | seviye bazında **maks** (birleşim) |
+| inventory | joker bazında **maks** |
+| bonusUnlocked | **birleşim** |
+| lives, lastLifeAt, adDaily, dailyGift, ses | **en yeni** kayıttan |
+
+Örnek: A cihazı 40. bölüm 20 yıldız, B cihazı 60. bölüm 8 yıldız →
+sonuç 60. bölüm + 28 yıldız.
+
+### 12.3 Eşitleme tetikleyicileri
+- `A.save()` sonrası 2.5 sn gecikmeli sessiz itme
+- 60 sn'de bir tam eşitleme (pull → merge → push), sekme görünürken
+- Sekme gizlenince son itme
+- Profil rozetinde durum noktası: yeşil/sarı/kırmızı
+
+### 12.4 Çevrimdışı taşıma
+Hesap açmadan da cihaz taşınabilir: `exportCode()` base64 metin üretir,
+`importCode()` aynı kodu çözer ve **birleştirir** (ezmez).
+
+### 12.5 Game Center / iCloud (iOS)
+Native eklenti `ios/App/App/GameCenterPlugin.swift`:
+`authenticate`, `load`, `save`, `submitScore`, `showBoard`, `isAuthenticated`.
+Kayıt `NSUbiquitousKeyValueStore` üzerinde (1 MB, Apple'ın önerdiği yol).
+Puan formülü: `toplamYıldız×1000 + açılanBölüm×100 + puan/10`.
+
+Gerekli Xcode yetkileri `App.entitlements` içinde hazır:
+`com.apple.developer.game-center` ve `com.apple.developer.ubiquity-kvstore-identifier`.
+
+### 12.6 Gizlilik
+Sunucuya yalnızca **oyun ilerlemesi** ve **görünen ad** gider; e-posta/parola
+yok. Kimlik istemcide üretilen 32 haneli rastgele anahtardır. Tam ayrıntı ve
+App Store beyan tablosu `ACCOUNT.md` içinde.
+
+---
+
+## 13. Bulut kayıtta gizlilik
+
+Hesap açıldığında sunucuya yalnızca **oyun ilerlemesi** ve **görünen ad**
+gider — e-posta, telefon, parola istenmez. Kimlik, istemcide üretilen
+32 haneli rastgele anahtardır; şifre yoktur, bu yüzden ele geçirilmesi
+hâlinde yalnızca o oyun kaydına erişilebilir (ödeme bilgisi yok).
+
+Silme: hesap penceresinden "Bu Cihazdan Çık" yerel bağlantıyı keser;
+tam silme için `DELETE /api/save?id=<playerId>` ucu (opsiyonel) veya
+destek e-postası kullanılır. Game Center verisi Apple tarafından yönetilir,
+bizim sunucumuza kopyalanmaz.
+
+---
+
+## 14. Dosya Mimarisi
 
 ```
 index.html            ekran iskeleti (harita + oyun + modal/toast)

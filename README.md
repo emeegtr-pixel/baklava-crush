@@ -91,6 +91,12 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   Cüzdandaki 🗣 düğmesiyle açılıp kapanır. Tek tek dinlemek için
   `dev/nida.html` laboratuvarını aç.
 
+- **Hesap ve bulut kayıt:** profil rozetinden hesap aç → 8 haneli oyun kodu →
+  yeni cihazda kod ile aynı ilerlemeye dön. Çakışmada **hiçbir ilerleme
+  kaybolmaz** (seviye/yıldız/joker maksimumla birleşir). Ayrıntı: `ACCOUNT.md`
+- **Game Center (iOS):** Apple kimliğiyle otomatik eşitleme (iCloud
+  anahtar-değer deposu) + lider tablosu. Xcode yetkileri hazır.
+
 ## Mobil (App Store / AdMob)
 
 Oyun iOS ve Android kabuğunda çalışacak şekilde hazırlanmıştır:
