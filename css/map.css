@@ -652,7 +652,7 @@
   .icon-btn { width: 34px; height: 34px; font-size: .9rem; }
 
   .world { border-radius: 20px; margin-bottom: 22px; }
-  .world-hero { height: 210px; }
+  .world-hero { height: 224px; }
   .world-banner { width: 94%; padding: 7px 11px 8px; bottom: 8px; }
   .world-banner p { display: none; }
   .world-banner h2 { font-size: 1.06rem; }
@@ -676,7 +676,7 @@
   .lvl-stars { display: none; }
   .world-banner h2 { font-size: 1rem; }
   .world-progress { font-size: .58rem; }
-  .world-hero { height: 190px; }
+  .world-hero { height: 206px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

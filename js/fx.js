@@ -797,8 +797,21 @@
 
   function kick() {
     if (running) return;
+    if (global.document && global.document.hidden) return;   /* sekme gizliyse boşuna çalışma */
     running = true; lastT = 0;
     global.requestAnimationFrame(frame);
+  }
+
+  /* Sekme gizlenince döngüyü durdur, geri gelince kaldığı yerden sürdür */
+  if (global.document && global.document.addEventListener) {
+    global.document.addEventListener('visibilitychange', function () {
+      if (global.document.hidden) {
+        running = false;
+        lastT = 0;
+      } else if (parts.length || rings.length || beams.length) {
+        kick();
+      }
+    });
   }
 
   ['burst', 'line', 'boom', 'celebrate', 'bless', 'chainBreak', 'powder'].forEach(function (name) {

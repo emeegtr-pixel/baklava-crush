@@ -7,7 +7,19 @@
 (function (global) {
   'use strict';
 
-  var S = 176;
+  /* ------------------------------------------------------------- ölçek (LOD)
+     Ekran yoğunluğuna göre sprite çözünürlüğü seçilir. 3× üretim yapılmaz;
+     yalnızca aktif yoğunluk üretilir (PERF.md §2). */
+  var BASE = 176;
+  var LOD = (function () {
+    var dpr = 1;
+    try { dpr = Math.min(3, Math.max(1, global.devicePixelRatio || 1)); } catch (e) {}
+    /* 1x → 128, 2x → 176, 3x → 220 */
+    var size = dpr >= 2.5 ? 220 : (dpr >= 1.5 ? BASE : 128);
+    return { dpr: dpr, size: size };
+  })();
+
+  var S = LOD.size;
   var M = S / 2;
   var cache = {};
   var images = {};
@@ -71,6 +83,7 @@
   function drawStripe(ctx, vertical) {
     ctx.save();
     ctx.translate(M, M);
+    ctx.scale(S / 176, S / 176);
     if (vertical) ctx.rotate(Math.PI / 2);
     var g = ctx.createLinearGradient(-74, 0, 74, 0);
     g.addColorStop(0, 'rgba(255, 214, 120, 0)');
@@ -99,6 +112,7 @@
   function drawBurst(ctx) {
     ctx.save();
     ctx.translate(M, M);
+    ctx.scale(S / 176, S / 176);
     ctx.strokeStyle = 'rgba(255, 232, 160, .92)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
@@ -129,6 +143,7 @@
   function drawColorBomb(ctx) {
     ctx.save();
     ctx.translate(M, M);
+    ctx.scale(S / 176, S / 176);
     ctx.globalCompositeOperation = 'screen';
 
     var rg = ctx.createRadialGradient(0, 0, 8, 0, 0, 84);
@@ -208,6 +223,7 @@
     preload: preload,
     whenReady: whenReady,
     clearCache: clearCache,
+    lod: LOD,
     isReady: function () { return ready; }
   };
 })(window);

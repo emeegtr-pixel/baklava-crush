@@ -1,0 +1,93 @@
+{
+  "$schema": "baklava-crush/prompt-pack-v1",
+  "source": "VISION.md §7",
+  "model": "openrouter/google/gemini-nano-banana-2.1",
+  "altModel": "openrouter/bytedance-seed/seedream-5-5",
+  "constraints": {
+    "noSweets": "Rehber §1/1 — tatlı asla prompt'a girmez; tatlı görselleri kullanıcının 7 PNG'sidir.",
+    "lighting": "single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows",
+    "style": "soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes",
+    "negative": "no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look",
+    "aspect": { "panorama": "21:9", "world": "16:9", "ornament": "1:1" }
+  },
+  "assets": [
+    {
+      "id": "map-panorama",
+      "use": "Harita arka planı (map-scroll zemini)",
+      "aspect": "21:9",
+      "prompt": "sweeping ottoman palace garden panorama with white marble terraces cascading down to a turquoise reflecting pool, cypress trees and rose beds scattered along stepped marble paths, distant imperial palace with one large dome and two slender minarets on the upper left horizon, arched arcade and small gold gazebo mid-ground, very wide establishing shot with the path leading from bottom center toward the palace, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #fdf8ec #efe4cb #c9a227 #6fbfb0 #8fae7a, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-01-bahce",
+      "use": "Dünya 1 — Saray Bahçesi fonu",
+      "aspect": "16:9",
+      "prompt": "sultan's garden courtyard with a low white marble fountain in the right third, symmetrical rose beds and two tall cypress trees framing the left edge, pointed ottoman arched arcade running along the back wall, small gold lantern posts, wide establishing shot, eye level slightly above the fountain, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #fdf8ec #efe4cb #6fbfb0 #8fae7a #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-02-baklava",
+      "use": "Dünya 2 — Baklava Avlusu fonu",
+      "aspect": "16:9",
+      "prompt": "pistachio grove courtyard with a marble syrup fountain in the right third, thin water streams catching warm light, arched arcade framing the left edge, low marble basins, scattered fallen green leaves on pale stone, wide establishing shot, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #9db85e #d9a441 #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-03-kunefe",
+      "use": "Dünya 3 — Künefe Bahçesi fonu",
+      "aspect": "16:9",
+      "prompt": "terracotta terrace garden with shallow syrup pools between pale stone steps, low copper bowl basins on marble ledges, warm orange tiled domes in the background, thin arches with turquoise tile inserts, wide establishing shot centered on a shallow reflecting basin, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #d97e3f #f3e4c8 #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-04-carşi",
+      "use": "Dünya 4 — Şerbetli Tatlılar Çarşısı fonu",
+      "aspect": "16:9",
+      "prompt": "traditional ottoman covered bazaar street with pointed stone arches receding into the distance, hanging brass trays and empty copper pots above wooden stalls, warm lantern light pools on worn stone floor, small courtyard opening at the far end, wide establishing shot down the street, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #d99a8f #c9822e #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-05-lokum",
+      "use": "Dünya 5 — Lokum ve Helva Sarayı fonu",
+      "aspect": "16:9",
+      "prompt": "pastel palace hall with tall glass display cabinets along the walls, empty translucent glass jars in soft pink and lilac, marble floor with inlaid gold star pattern, slender columns with pointed arches, wide establishing shot centered on a marble pedestal, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #e8b4c8 #b4a4d4 #a4c8ae #fdf8ec #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-06-sofra",
+      "use": "Dünya 6 — Sultan Sofrası fonu",
+      "aspect": "16:9",
+      "prompt": "grand imperial banquet hall with a long low marble table, empty gold plates and covered golden serving domes, tall arched windows with sheer curtains on both sides, deep bordeaux drapes, chandelier of small oil lamps above, wide establishing shot down the table toward a throne-like seat, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #c9a227 #7c2a35 #fdf8ec #efe4cb #b7c0cc, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-07-istanbul",
+      "use": "Dünya 7 — İstanbul Sarayları fonu",
+      "aspect": "16:9",
+      "prompt": "bosphorus waterfront palace garden at golden hour, white marble palace facade with a large dome and two minarets on the left, wooden yali house on stilts on the right, gentle turquoise water in the foreground with a low stone bridge arching across the middle right, distant hills and a faint city silhouette, wide establishing shot from the water edge, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #2c4a6e #5fb8c9 #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-08-sekerleme",
+      "use": "Dünya 8 — Şekerleme Diyarı fonu",
+      "aspect": "16:9",
+      "prompt": "fairytale candy-colored palace courtyard with rounded pastel towers in pink and mint, soft swirl ornament on the tower caps, marble path winding between gumdrop-shaped shrubs, glittering pale stone, small gazebo with scalloped roof, wide establishing shot centered on the path, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #f2b8c6 #a8ddd0 #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-09-harem",
+      "use": "Dünya 9 — Harem Bahçeleri fonu",
+      "aspect": "16:9",
+      "prompt": "tulip garden courtyard in front of an iznik tiled pavilion, red and white tulip beds in tidy rows, turquoise and cobalt tile panels on the pavilion wall, slim gold gazebo with pointed roof on the right, marble channel of still water in the foreground, wide establishing shot centered on the pavilion entrance, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #c9374a #45b5bf #fdf8ec #efe4cb #c9a227, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "world-10-ulusaray",
+      "use": "Dünya 10 — Büyük Sultan Sarayı fonu",
+      "aspect": "16:9",
+      "prompt": "grand imperial palace facade with one enormous central dome and four slender minarets, wide white marble staircase leading up to the main gate, symmetrical smaller domes flanking the center, ivory and gold ornament, thin crescent finials catching light, wide establishing shot from the bottom of the stairs, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #c9a227 #f2ecdc #fdf8ec #efe4cb #b7c0cc, soft painterly mobile game background, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "ornament-corner",
+      "use": "UI köşe işlemesi (harita kartı)",
+      "aspect": "1:1",
+      "prompt": "single ottoman corner ornament in polished gold filigree, closed corner bracket shape occupying the lower left of the frame, symmetrical scrollwork with a small central rosette, isolated on flat warm white background, top-down flat lay, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #c9a227 #e8c766 #8a6812 #f7e9bb #fdf8ec, soft painterly mobile game ui ornament, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    },
+    {
+      "id": "texture-marble",
+      "use": "Mermer doku (karo zemini, panel)",
+      "aspect": "1:1",
+      "prompt": "seamless white marble slab texture with very soft warm grey veins, subtle ivory tone shifts, no pattern repetition visible, evenly lit flat surface facing camera, single warm key light from top-left at 135°, color (255,246,214), soft ambient shadows, palette #fdf8ec #efe4cb #d9c8a6 #f7e9fb #ffffff, soft painterly mobile game texture, ottoman palace architecture, white marble, gold and silver accents, pastel colors, clean readable silhouettes, no text, no watermark, no logo, no sweet, no dessert, no food close-up, no harsh shadows, no neon, not oversaturated, no plastic 3d render look"
+    }
+  ]
+}
