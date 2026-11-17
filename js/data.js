@@ -59,7 +59,8 @@
       desc: 'Mermer havuzlar, gül bahçeleri ve altın çeşmeler.',
       sweetStart: 0,
       sky1: '#cfeaf7', sky2: '#eaf7ef', land: '#a9cf9a', accent: '#2f8f6a',
-      mapStart: '#f8e0c4', mapEnd: '#f5c9a4'
+      mapStart: '#f8e0c4', mapEnd: '#f5c9a4',
+      bgImage: 'assets/map/world-01.png'
     },
     {
       key: 'baklava', index: 2, from: 51, to: 100,
@@ -67,7 +68,8 @@
       desc: 'Baklava kuleleri, fıstık bahçeleri, şerbet çeşmeleri.',
       sweetStart: 1,
       sky1: '#fbe9c4', sky2: '#fdf4e0', land: '#d8bf86', accent: '#9a6a1e',
-      mapStart: '#fbe9c4', mapEnd: '#e8c88d'
+      mapStart: '#fbe9c4', mapEnd: '#e8c88d',
+      bgImage: 'assets/map/world-02.png'
     },
     {
       key: 'kunefe', index: 3, from: 101, to: 150,
@@ -75,7 +77,8 @@
       desc: 'Künefe platformları, fıstık ağaçları, şerbet havuzları.',
       sweetStart: 2,
       sky1: '#ffe6c7', sky2: '#fff5e6', land: '#e0b884', accent: '#b46b21',
-      mapStart: '#ffe6c7', mapEnd: '#eec39a'
+      mapStart: '#ffe6c7', mapEnd: '#eec39a',
+      bgImage: 'assets/map/world-03.png'
     },
     {
       key: 'serbet', index: 4, from: 151, to: 200,
@@ -83,7 +86,8 @@
       desc: 'Tulumba, şöbiyet, revani ve lokma tezgâhları.',
       sweetStart: 3,
       sky1: '#f7dfe8', sky2: '#fdf1f5', land: '#dcaec0', accent: '#8e3f61',
-      mapStart: '#f7dfe8', mapEnd: '#e7bccd'
+      mapStart: '#f7dfe8', mapEnd: '#e7bccd',
+      bgImage: 'assets/map/world-04.png'
     },
     {
       key: 'lokum', index: 5, from: 201, to: 250,
@@ -91,7 +95,8 @@
       desc: 'Rengârenk lokum kuleleri, helva tepsileri, şeker bahçeleri.',
       sweetStart: 4,
       sky1: '#e5dcf6', sky2: '#f4effc', land: '#b9a8dd', accent: '#5b47a8',
-      mapStart: '#e5dcf6', mapEnd: '#c9b9e8'
+      mapStart: '#e5dcf6', mapEnd: '#c9b9e8',
+      bgImage: 'assets/map/world-05.png'
     },
     {
       key: 'sofra', index: 6, from: 251, to: 300,
@@ -99,7 +104,8 @@
       desc: 'Altın tabaklar, tatlı tepsileri, saray mutfağı.',
       sweetStart: 5,
       sky1: '#ffe4c0', sky2: '#fff7e8', land: '#c9a05a', accent: '#8a5a13',
-      mapStart: '#ffe9c8', mapEnd: '#dfbd82'
+      mapStart: '#ffe9c8', mapEnd: '#dfbd82',
+      bgImage: 'assets/map/world-06.png'
     },
     {
       key: 'istanbul', index: 7, from: 301, to: 350,
@@ -107,7 +113,8 @@
       desc: 'Dolmabahçe esintisi, yalılar, köprüler ve deniz.',
       sweetStart: 6,
       sky1: '#cbe6f7', sky2: '#eef8fd', land: '#8fbcd4', accent: '#1f6f9c',
-      mapStart: '#d5eaf6', mapEnd: '#a9cfe3'
+      mapStart: '#d5eaf6', mapEnd: '#a9cfe3',
+      bgImage: 'assets/map/world-07.png'
     },
     {
       key: 'sekerleme', index: 8, from: 351, to: 400,
@@ -115,7 +122,8 @@
       desc: 'Şeker kuleleri, meyveli tatlılar, eğlenceli dekorlar.',
       sweetStart: 0,
       sky1: '#ffd9e8', sky2: '#fff0f6', land: '#e9a8c4', accent: '#b83d74',
-      mapStart: '#ffd9e8', mapEnd: '#f3b6cf'
+      mapStart: '#ffd9e8', mapEnd: '#f3b6cf',
+      bgImage: 'assets/map/world-08.png'
     },
     {
       key: 'harem', index: 9, from: 401, to: 450,
@@ -123,7 +131,8 @@
       desc: 'Çini süslemeleri, lale bahçeleri, altın kameriyeler.',
       sweetStart: 2,
       sky1: '#f0e2ee', sky2: '#fbf3fa', land: '#c2a6c4', accent: '#6c3f7a',
-      mapStart: '#f0e2ee', mapEnd: '#d3bcd6'
+      mapStart: '#f0e2ee', mapEnd: '#d3bcd6',
+      bgImage: 'assets/map/world-09.png'
     },
     {
       key: 'ulusaray', index: 10, from: 451, to: 500,
@@ -131,7 +140,8 @@
       desc: 'Altın kubbeler, mermer merdivenler, muhteşem ziyafet salonu.',
       sweetStart: 4,
       sky1: '#ffe8b8', sky2: '#fff9e6', land: '#d7b463', accent: '#8a6010',
-      mapStart: '#ffe9bf', mapEnd: '#dcb96f'
+      mapStart: '#ffe9bf', mapEnd: '#dcb96f',
+      bgImage: 'assets/map/world-10.png'
     }
   ];
 

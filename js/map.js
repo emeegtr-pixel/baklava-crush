@@ -328,7 +328,9 @@
         '" data-world="' + region.index + '" data-region="' + region.key + '">';
 
       /* ---- dünya giriş sahnesi ---- */
-      html += '<div class="world-hero">' + heroSvg(region) +
+      html += '<div class="world-hero' + (region.bgImage ? ' has-bg' : '') + '">' +
+        (region.bgImage ? '<div class="world-hero-bg" style="background-image:url(' + region.bgImage + ')"></div>' : '') +
+        heroSvg(region) +
         '<div class="world-banner">' +
           '<span class="world-kicker">Dünya ' + region.index + ' · ' + region.from + '–' + region.to + '</span>' +
           '<h2>' + region.name + '</h2>' +
@@ -375,6 +377,23 @@
     });
 
     wrap.innerHTML = html;
+
+    /* raster fon: yalnızca gerçekten yüklenirse boya.
+       Görsel henüz yoksa siluet katmanı tam opaklıkta kalır (tasarım bozulmaz) */
+    Array.prototype.forEach.call(wrap.querySelectorAll('.world-hero.has-bg'), function (hero) {
+      var bg = hero.querySelector('.world-hero-bg');
+      if (!bg) { hero.classList.remove('has-bg'); return; }
+      var url = (bg.style.backgroundImage || '').replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+      if (!url) { hero.classList.remove('has-bg'); return; }
+      bg.style.backgroundImage = 'none';   /* sonda kadar gizli */
+      var probe = new Image();
+      probe.onload = function () { bg.style.backgroundImage = 'url(' + url + ')'; };
+      probe.onerror = function () {
+        hero.classList.remove('has-bg');
+        bg.style.display = 'none';
+      };
+      probe.src = url;
+    });
 
     /* tıklama */
     Array.prototype.forEach.call(wrap.querySelectorAll('.lvl-btn'), function (btn) {
