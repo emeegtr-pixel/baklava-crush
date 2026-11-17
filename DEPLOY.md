@@ -1,8 +1,27 @@
 # Yayın Kılavuzu — Vercel + AdSense
 
+## ✅ DURUM
+
+| Adım | Durum |
+|---|---|
+| Alan adı bağlama (`www.baklavacrush.com`) | ✅ tamam |
+| SSL sertifikası | ✅ otomatik (Vercel) |
+| Gizlilik politikası + gerçek e-posta | ✅ tamam |
+| Google Search Console + sitemap | ✅ doğrulandı, "Başarılı" |
+| Google AdSense başvurusu | ⏳ **sırada — 2 tıklama sizin** |
+| AdSense pub ID + ads.txt | ⏳ onaydan sonra |
+
+Yayın adresi: **https://www.baklavacrush.com**
+
+---
+
+# Yayın Kılavuzu — Vercel + AdSense
+
 Bu dosya, Baklava Crush'u Vercel hesabından yayına almak ve Google AdSense
-başvurusunu geçirmek için adım adım yolu verir. Kod tarafı hazırdır; sadece
-**3 değer** girmen gerekir.
+başvurusunu geçirmek için adım adım yolu verir.
+
+> **Güncel durum:** Vercel + alan adı + SSL + Search Console tamamlandı.
+> Kalan tek adım AdSense başvurusu (aşağıda §4) ve onay sonrası pub ID girişi.
 
 ---
 
@@ -109,21 +128,55 @@ Hatalı bir şey varsa kırmızı satır yazar ve çıkış kodu 1 olur.
 
 ## 4. AdSense başvurusu
 
-AdSense, sitenin **canlı ve içerikli** olmasını ister. Bu oyun bunu karşılar
-ama sırayı doğru kurmak önemlidir:
+AdSense, sitenin **canlı ve içerikli** olmasını ister. Bu oyun bunu karşılıyor:
+site yayında, SSL var, gizlilik politikası gerçek e-postayla güncel,
+Search Console doğrulanmış.
 
-1. **Siteyi yayına al** (yukarıdaki `npx vercel --prod`).
-2. AdSense → **Siteler** → *Site ekle* → `baklava-crush.vercel.app` (veya alan adın).
-3. AdSense sana bir **doğrulama** yöntemi verir:
-   - **ads.txt yöntemi** (önerilen): `ads.txt` zaten hazır; yayında
-     `https://alan-adin/ads.txt` açılıp `google.com, pub-..., DIRECT, f08c47fec0942fa0`
-     satırını gösteriyorsa doğrulama birkaç saat içinde geçer.
-   - **Meta etiketi / HTML dosyası yöntemi** seçilirse AdSense'in verdiği kodu
-     `index.html` `<head>` bölümüne ekle.
-4. **İnceleme** 1–14 gün sürer. Onay e-postası gelince:
-   - `js/adsense-config.js` → `enabled: true`, `testMode: false`
-   - istersen `slots.banner` numarasını gir
-   - `npx vercel --prod` ile yeniden yayınla
+### 4.1 Başvuru (sizin yapmanız gereken 2 tıklama)
+
+Google'ın hesap seçici ekranı otomasyona kapalı olduğu için bu adımı
+sizin yapmanız gerekiyor:
+
+1. https://adsense.google.com/start → **Kaydolun**
+2. `enesgemci@gmail.com` hesabını seç
+3. Ülke: **Türkiye**
+4. Site adresi: **`www.baklavacrush.com`**
+5. Ödeme bilgileri + adres formunu doldur
+6. **"Sitenizi AdSense'e ekleyin"** adımında `www.baklavacrush.com` yaz
+   (alt alan adı değil, tam alan adı)
+
+### 4.2 Doğrulama
+
+AdSense iki yol sunar:
+
+- **ads.txt yöntemi (önerilen)**: `https://www.baklavacrush.com/ads.txt`
+  zaten yayında. Başvurudan sonra AdSense'in verdiği `pub-...` numarasını
+  `ads.txt` + `js/adsense-config.js` içine yaz, `npx vercel --prod`.
+- **Meta etiketi**: AdSense'in verdiği `<meta name="google-adsense-account" ...>`
+  satırını `index.html` `<head>` bölümüne ekle.
+
+### 4.3 Onay sonrası (5 dakika)
+
+Onay e-postası gelince şu 3 değeri girin:
+
+```js
+// js/adsense-config.js
+window.BAKLAVA_ADS = {
+  client: 'ca-pub-XXXXXXXXXXXXXXXX',  // AdSense → Hesap → Ayarlar
+  enabled: true,                       // ← aç
+  testMode: false,                     // ← kapat
+  frequencyHint: '45s',
+  useOnPageSlots: true,
+  slots: { banner: '1234567890' }      // Reklam birimi oluşturunca
+};
+```
+
+```
+# ads.txt  (ca- öneki YOK)
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+```
+
+Sonra: `npm run preflight` → hata yok → `npx vercel --prod`
 
 Onaya kadar `enabled: false` kalması **bilinçli**: Google, onaylanmamış bir
 sitede reklam isteğini ihlal sayar. Kapalıyken oyun kendi "saray reklamı"
@@ -131,10 +184,13 @@ sahnesini oynatır, hiçbir şey bozulmaz.
 
 ### Onay şansını artıran noktalar
 
-- ✅ `privacy.html` var (AdSense şartı)
+- ✅ Kendi alan adı (`www.baklavacrush.com`) — `*.vercel.app`'e göre belirgin avantaj
+- ✅ SSL aktif (HTTPS)
+- ✅ `privacy.html` var, gerçek e-posta (`enesgemci@gmail.com`)
 - ✅ `ads.txt` var
+- ✅ `robots.txt` + `sitemap.xml` + Search Console doğrulanmış
 - ✅ Ödüllü reklamın ödülü gerçekten veriliyor, ödül ekranı var
-- ✅ İçerik özgün (oyun + tasarım dokümanı), kopya değil
+- ✅ İçerik özgün (500 bölüm oyun + tasarım dokümanı), kopya değil
 - ⚠️ **Trafik**: başvurudan önce siteye birkaç gerçek ziyaretçi gelmesi iyi olur
   (sosyal medya, arkadaş çevresi). Sıfır trafikli siteler sık reddedilir.
 - ⚠️ **Alan adı**: `*.vercel.app` alt alanıyla onay almak zordur; kendi alan
