@@ -7,6 +7,7 @@
     "build": "node dev/build-www.js",
     "serve": "node dev/build-www.js && npx serve www -l 8765",
     "preflight": "node dev/preflight.js",
+    "domain:check": "node dev/check-domain.js",
     "lan": "node dev/serve-lan.js",
     "lan:https": "node dev/serve-lan.js --https",
     "icons": "node dev/make-android-icons.js",

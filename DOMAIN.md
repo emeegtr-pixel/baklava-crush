@@ -9,7 +9,8 @@ Vercel'e eklendi, **tek eksik DNS kayıtları**.
 
 Panel → **Alan Adları** → `baklavacrush.com` → **DNS Yönetimi**.
 
-Mevcut `A` kaydını (`31.186.11.254`) **sil**, yerine şunları gir:
+Mevcut `A` kaydını (`31.186.11.5`) **sil**, yerine şunları gir.
+`www` CNAME'i şu an `baklavacrush.com`'a bakıyor; onu da değiştir:
 
 | Tür | Ad / Host | Değer | TTL |
 |---|---|---|---|
@@ -17,32 +18,35 @@ Mevcut `A` kaydını (`31.186.11.254`) **sil**, yerine şunları gir:
 | A | `@` (boş bırakılabilir) | `64.29.17.1` | 3600 |
 | CNAME | `www` | `af6b00eb82bc2338.vercel-dns-017.com` | 3600 |
 
-> **`www` için CNAME'i silmeyin/karıştırmayın.** Şu an `www` → `baklavacrush.com`
-> CNAME'i var; onu yukarıdaki Vercel hedefiyle değiştirin.
+> Değerler Vercel API'den okundu (`/v6/domains/<domain>/config`), rank-1 öneriler.
+> Yedek değerler: A → `76.76.21.21`, CNAME → `cname.vercel-dns.com`.
+>
+> **`www` CNAME'ini "baklavacrush.com" olarak bırakmayın** — o durumda www,
+> apex'e zincirlenir ve apex yanlış IP'ye gittiği sürece ikisi de açılmaz.
 >
 > **SPF kaydına dokunmayın** (`v=spf1 include:_spf.turkticaret.net ~all`).
 > E-posta kullanmıyorsanız da kalsın, zararı yok.
 
-Kaydettikten sonra yayılma genelde **5–30 dakika** (en fazla 24 saat).
+Kaydettikten sonra yayılma genellikle **5–30 dakika** (en fazla 24 saat).
 
 ---
 
-## 2. Vercel panelinde yapılacak (2 tık — önerilir)
+## 2. Vercel paneli — ✅ TAMAMLANDI
 
-Vercel → proje **baklava-crush** → **Settings → Domains**.
+Vercel API ile ayarlandı (elle tıklamaya gerek yok):
 
-`www.baklavacrush.com`'u **birincil** yapmak için:
+| Domain | Durum |
+|---|---|
+| `www.baklavacrush.com` | **birincil** (yönlendirme yok) |
+| `baklavacrush.com` | → `www.baklavacrush.com` **(308)** |
+| `baklava-crush.vercel.app` | yönlendirme yok |
 
-1. `baklavacrush.com` satırında **Edit** → **Redirect to** → `www.baklavacrush.com` → **Save**
-2. `www.baklavacrush.com` satırında **Edit** → **Redirect to** → *(boş / No redirect)* → **Save**
+Kontrol:
 
-Böylece:
-- `baklavacrush.com` → `https://www.baklavacrush.com` (308)
-- `www.baklavacrush.com` → siteyi doğrudan sunar
-- SSL sertifikaları Vercel tarafından otomatik verilir
-
-> Bu adım atlanırsa Vercel yine otomatik yönlendirme denemeye çalışır, ancak
-> yönü garanti edilmez. Yukarıdaki ayar kesin sonucu verir.
+```powershell
+npx vercel domains verify www.baklavacrush.com
+npx vercel domains verify baklavacrush.com
+```
 
 ---
 
