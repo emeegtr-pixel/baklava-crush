@@ -1,45 +1,75 @@
 # Alan Adı Kurulumu — www.baklavacrush.com
 
-Domain TurkTicaret'te kayıtlı, ad sunucuları `ns1/ns2/ns3.turkticaret.net`.
-Vercel'e eklendi, **tek eksik DNS kayıtları**.
+## ✅ DURUM: TAMAMLANDI
+
+| Kontrol | Durum |
+|---|---|
+| `A @` → `216.198.79.1` + `64.29.17.1` | ✅ TurkTicaret'te ayarlandı |
+| `CNAME www` → `af6b00eb82bc2338.vercel-dns-017.com` | ✅ ayarlandı |
+| Vercel: `www` birincil, apex → www (308) | ✅ API ile ayarlandı |
+| Vercel `misconfigured` | ✅ `false` (her iki domain) |
+| SSL sertifikası | ⏳ Vercel üretiyor (birkaç dakika) |
+| MX / mail / SPF kayıtları | ✅ dokunulmadı, e-posta çalışıyor |
+
+DNS anında yayıldı (TTL 3600 olmasına rağmen TurkTicaret değişikliği
+hemen servis etti). SSL için 5–15 dakika beklemek normaldir.
+
+Doğrulama:
+
+```powershell
+npm run domain:check
+```
 
 ---
 
-## 1. TurkTicaret panelinde yapılacak (5 dakika)
+## Kayıtların tam listesi (mevcut durum)
 
-Panel → **Alan Adları** → `baklavacrush.com` → **DNS Yönetimi**.
-
-Mevcut `A` kaydını (`31.186.11.5`) **sil**, yerine şunları gir.
-`www` CNAME'i şu an `baklavacrush.com`'a bakıyor; onu da değiştir:
-
-| Tür | Ad / Host | Değer | TTL |
+| Tür | Ad | Değer | Not |
 |---|---|---|---|
-| A | `@` (boş bırakılabilir) | `216.198.79.1` | 3600 |
-| A | `@` (boş bırakılabilir) | `64.29.17.1` | 3600 |
-| CNAME | `www` | `af6b00eb82bc2338.vercel-dns-017.com` | 3600 |
+| A | `@` | `216.198.79.1` | Vercel |
+| A | `@` | `64.29.17.1` | Vercel |
+| CNAME | `www` | `af6b00eb82bc2338.vercel-dns-017.com` | Vercel |
+| CNAME | `autodiscover` | `autodiscover.turkticaret.net` | e-posta, korundu |
+| CNAME | `autoconfig` | `autoconfig.turkticaret.net` | e-posta, korundu |
+| CNAME | `mail` | `webmail.turkticaret.net` | e-posta, korundu |
+| MX | `@` | `mx.turkticaret.net` (10) | e-posta, korundu |
+| SRV | `_autodiscover._tcp` | `10 443 autodiscover.turkticaret.net` | korundu |
+| TXT | `@` | `v=spf1 include:_spf.turkticaret.net ~all` | SPF, korundu |
 
-> Değerler Vercel API'den okundu (`/v6/domains/<domain>/config`), rank-1 öneriler.
-> Yedek değerler: A → `76.76.21.21`, CNAME → `cname.vercel-dns.com`.
->
-> **`www` CNAME'ini "baklavacrush.com" olarak bırakmayın** — o durumda www,
-> apex'e zincirlenir ve apex yanlış IP'ye gittiği sürece ikisi de açılmaz.
->
-> **SPF kaydına dokunmayın** (`v=spf1 include:_spf.turkticaret.net ~all`).
-> E-posta kullanmıyorsanız da kalsın, zararı yok.
-
-Kaydettikten sonra yayılma genellikle **5–30 dakika** (en fazla 24 saat).
+> Not: Bu domaine e-posta kullanmıyorsanız autodiscover/autoconfig/mail/MX
+> kayıtlarını silebilirsiniz; site etkilenmez.
 
 ---
 
-## 2. Vercel paneli — ✅ TAMAMLANDI
+## Yapılan adımlar (kayıt için)
 
-Vercel API ile ayarlandı (elle tıklamaya gerek yok):
+### 1. TurkTicaret DNS — ✅ tamamlandı
+
+Panel → **Domain Yönetimi** → `baklavacrush.com` → **DNS Yönetimi**.
+
+Yapılan değişiklikler:
+
+| İşlem | Önce | Sonra |
+|---|---|---|
+| A kaydı düzenle | `31.186.11.5` | `216.198.79.1` |
+| A kaydı ekle | — | `64.29.17.1` |
+| CNAME `www` düzenle | `baklavacrush.com` | `af6b00eb82bc2338.vercel-dns-017.com` |
+
+Dokunulmayanlar: MX, autodiscover/autoconfig/mail CNAME, SRV, SPF TXT.
+
+### 2. Vercel — ✅ tamamlandı
 
 | Domain | Durum |
 |---|---|
 | `www.baklavacrush.com` | **birincil** (yönlendirme yok) |
 | `baklavacrush.com` | → `www.baklavacrush.com` **(308)** |
 | `baklava-crush.vercel.app` | yönlendirme yok |
+
+### 3. SSL
+
+Vercel sertifikayı otomatik üretir (5–15 dk). Kontrol: `npm run domain:check`
+
+---
 
 Kontrol:
 
@@ -52,31 +82,27 @@ npx vercel domains verify baklavacrush.com
 
 ## 3. Doğrulama
 
-DNS yayıldıktan sonra:
+```powershell
+npm run domain:check
+```
+
+Bu komut A/CNAME, HTTPS, apex→www yönlendirmesi, canonical ve sayfa
+içeriğini birlikte denetler.
+
+Tek tek kontrol:
 
 ```powershell
-# A kayıtları Vercel'e bakıyor mu?
 Resolve-DnsName baklavacrush.com -Type A
 # Beklenen: 216.198.79.1 ve 64.29.17.1
 
-# www CNAME doğru mu?
 Resolve-DnsName www.baklavacrush.com -Type CNAME
 # Beklenen: af6b00eb82bc2338.vercel-dns-017.com
 
-# Yönlendirme çalışıyor mu?
 curl.exe -sSI https://baklavacrush.com/ | Select-String "HTTP/|location:"
 # Beklenen: 308 + location: https://www.baklavacrush.com/
 
-# Site açılıyor mu?
 curl.exe -sSI https://www.baklavacrush.com/ | Select-String "HTTP/"
 # Beklenen: 200
-```
-
-Vercel tarafında durum:
-
-```powershell
-npx vercel domains verify www.baklavacrush.com
-npx vercel domains verify baklavacrush.com
 ```
 
 `"misconfigured": false` ve `"verified": true` görünce iş tamamdır.
