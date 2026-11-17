@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Yayına aldıktan sonra alan adını kendi Vercel adresinle değiştir. -->
+<!-- Yayın alan adı: https://www.baklavacrush.com -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://baklava-crush.vercel.app/</loc>
+    <loc>https://www.baklavacrush.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://baklava-crush.vercel.app/privacy</loc>
+    <loc>https://www.baklavacrush.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

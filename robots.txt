@@ -3,4 +3,4 @@ Allow: /
 Disallow: /dev/
 Disallow: /docs/
 
-Sitemap: https://baklava-crush.vercel.app/sitemap.xml
+Sitemap: https://www.baklavacrush.com/sitemap.xml

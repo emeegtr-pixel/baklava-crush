@@ -1,17 +1,49 @@
 {
-  "name": "Baklava Crush",
-  "short_name": "Baklava",
+  "name": "Baklava Crush — Sarayın Büyülü Lezzetleri",
+  "short_name": "Baklava Crush",
   "description": "Sarayın Büyülü Lezzetleri — 500 bölümlük Türk tatlıları match-3 oyunu.",
   "lang": "tr",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/?src=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#fcfcfe",
-  "theme_color": "#fcfcfe",
-  "categories": ["games", "puzzle"],
+  "background_color": "#fdf6ec",
+  "theme_color": "#fdf6ec",
+  "categories": ["games", "puzzle", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "assets/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "apple-touch-icon.png",
       "sizes": "180x180",
@@ -19,16 +51,19 @@
       "purpose": "any"
     },
     {
-      "src": "assets/app-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
       "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Devam et",
+      "short_name": "Devam",
+      "description": "Kaldığın bölümden devam et",
+      "url": "/?src=shortcut",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

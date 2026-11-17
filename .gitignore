@@ -7,6 +7,9 @@ Thumbs.db
 # Capacitor derleme çıktısı (npm run build ile üretilir)
 www/
 
+# LAN test sunucusunun ürettiği kendinden imzalı sertifika
+dev/.certs/
+
 # iOS derleme artıkları (ios/ klasörü Xcode ile oluşturulur, tutulur;
 # ancak build çıktıları ve Pods hariç)
 ios/App/build/

@@ -11,7 +11,7 @@
   "server": {
     "iosScheme": "capacitor",
     "allowNavigation": [
-      "baklava-crush.vercel.app"
+      "www.baklavacrush.com"
     ]
   },
   "plugins": {

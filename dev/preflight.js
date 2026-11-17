@@ -71,12 +71,27 @@ head('3) Şablon / örnek değer artıkları');
 const templates = [
   ['privacy.html', 'ornek-alan.com', 'iletişim e-postası örnek'],
   ['privacy.html', 'example-domain.com', 'iletişim e-postası örnek (EN)'],
-  ['robots.txt', 'baklava-crush.vercel.app', 'sitemap alan adı'],
-  ['sitemap.xml', 'baklava-crush.vercel.app', 'sitemap alan adı']
+  ['robots.txt', 'baklava-crush.vercel.app', 'eski Vercel adresi'],
+  ['sitemap.xml', 'baklava-crush.vercel.app', 'eski Vercel adresi'],
+  ['index.html', 'baklava-crush.vercel.app', 'eski Vercel adresi']
 ];
 templates.forEach(([f, needle, label]) => {
   if (read(f).includes(needle)) warn(f + ' → ' + label + ' ("' + needle + '") hâlâ duruyor');
-  else ok(f + ' → ' + label + ' güncellenmiş');
+  else ok(f + ' → ' + label + ' temiz');
+});
+
+/* alan adı tutarlılığı: canonical / sitemap / robots aynı host'u göstermeli */
+const SITE = 'www.baklavacrush.com';
+const hostChecks = [
+  ['index.html', /<link rel="canonical" href="https:\/\/([^\/"]+)/, 'canonical'],
+  ['robots.txt', /Sitemap:\s*https:\/\/([^\/\s]+)/, 'sitemap'],
+  ['sitemap.xml', /<loc>https:\/\/([^\/<]+)/, 'loc']
+];
+hostChecks.forEach(([f, re, label]) => {
+  const m = read(f).match(re);
+  if (!m) warn(f + ' → ' + label + ' alan adı okunamadı');
+  else if (m[1] === SITE) ok(f + ' → ' + label + ' = ' + SITE);
+  else warn(f + ' → ' + label + ' = ' + m[1] + ' (' + SITE + ' olmalı)');
 });
 
 /* ------------------------------------------------------- 4. JS sözdizimi */
