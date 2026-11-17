@@ -532,6 +532,28 @@ button { font-family: inherit; }
 /* ==========================================================================
    OYUN EKRANI
    ========================================================================== */
+/* ==========================================================================
+   OYUN EKRANI — dikey akış (mobil)
+   ========================================================================== */
+/* Oyun ekranı tam yüksekliği kullanır: tahta ortada, joker çubuğu altta
+   sabitlenir. Böylece ekranın altında boş alan kalmaz ve tahta olabildiğince
+   büyük görünür (tahta genişlikle sınırlı olduğu için dikey alan tahtaya
+   değil, çevresine yarar). */
+.game-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.game-screen[hidden] { display: none; }
+/* KRİTİK: flex sütunda `margin: 0 auto` öğeyi içeriğe göre büzer ve 1fr
+   tahta sütunu 0'a çöker — genişliği açıkça veriyoruz. */
+.game-screen .play-area {
+  flex: 1 1 auto;
+  width: 100%;
+  align-content: center;   /* dikeyde ortala: alt/üst boşluk dengelenir */
+}
+.game-screen > .booster-bar { flex: 0 0 auto; align-self: stretch; }
+
 .gamebar {
   padding: 12px 18px 6px;
   gap: 10px;
@@ -657,7 +679,10 @@ button { font-family: inherit; }
 /* Gümüş taban · altın işleme çerçeve */
 .board-frame {
   position: relative;
-  width: min(100%, 540px);
+  /* Tahta kare olduğu için genişlik = yükseklik. Hem sütun genişliğine hem
+     de kalan ekran yüksekliğine göre sınırlanır; hangisi küçükse o geçerli.
+     290px = üst bar + HUD şeridi + hedefler satırı + joker çubuğu + boşluk */
+  width: min(100%, 540px, calc(100dvh - 290px));
   padding: 15px;
   border-radius: 28px;
   background:
@@ -1546,24 +1571,53 @@ button { font-family: inherit; }
   .wallet-pill { padding: 6px 10px; font-size: .78rem; }
   .icon-btn { width: 36px; height: 36px; }
 
-  .gamebar { padding: 10px 12px 4px; }
+  .gamebar { padding: 8px 8px 2px; }
   .gb-name { font-size: .88rem; }
-  .play-area { padding: 2px 10px 0; gap: 8px; }
-  .board-frame { padding: 8px; border-radius: 20px; }
-  .board-shine { inset: 8px; }
-  .frame-corner { width: 18px; height: 18px; }
-  .board-caption { height: 24px; margin-top: 2px; }
+  /* mobilde tahta kenara kadar: 8 sütun için maksimum karo boyutu */
+  .play-area { padding: 0 2px; gap: 6px; }
+  .board-frame { padding: 5px; border-radius: 16px; }
+  .board-shine { inset: 5px; }
+  .frame-corner { width: 16px; height: 16px; }
+  .board-caption { height: 16px; margin-top: 0; }
   .combo-label { font-size: .84rem; }
 
-  .hud-card { padding: 7px 9px 6px; border-radius: 11px; }
-  .hud-value { font-size: 1.14rem; }
-  .hud-sub { font-size: .58rem; }
-  .hud-label { font-size: .52rem; }
+  /* hedefler + yeniden başlat tek satırda: tahtaya dikey yer açılır */
+  .goals-rail {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .goals-rail .goal-list { flex-direction: row; flex: 1 1 auto; gap: 5px; }
+  .goals-rail .goal { flex: 0 1 auto; min-width: 0; }
+  .goals-rail .goal-body { min-width: 0; }
+  .goals-rail .goal-body b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .goals-rail .btn.small { flex: 0 0 auto; white-space: nowrap; }
 
-  .booster-bar { gap: 5px; padding: 6px 8px; margin: 8px 10px 16px; border-radius: 14px; }
-  .booster { width: 58px; padding: 5px 2px 4px; border-radius: 11px; }
-  .booster-icon { font-size: 1.1rem; }
-  .booster-name { font-size: .5rem; }
+  .hud-card { padding: 5px 8px 4px; border-radius: 10px; }
+  .hud-value { font-size: 1.06rem; }
+  .hud-sub { font-size: .55rem; }
+  .hud-label { font-size: .5rem; letter-spacing: .12em; }
+
+  /* mobilde alt paneller ince şerit: tahtaya yer açılır */
+  .play-area { padding: 0 5px; gap: 5px; }
+  .goals-rail { padding-top: 0; gap: 5px; }
+  .goal { padding: 4px 7px; gap: 6px; border-radius: 10px; }
+  .goal-icon { width: 22px; height: 22px; font-size: .7rem; }
+  .goal-body b { font-size: .62rem; }
+  .goal-count { font-size: .56rem; }
+  .goals-rail .rail-quote { display: none; }        /* mobilde yer kaplamasın */
+  .goals-rail .btn.small { min-height: 30px; padding: 0 10px; font-size: .68rem; }
+
+  .booster-bar {
+    gap: 4px;
+    padding: 4px 6px;
+    margin: 4px 6px 8px;
+    border-radius: 12px;
+  }
+  .booster { width: 52px; padding: 3px 2px 2px; border-radius: 10px; }
+  .booster-icon { font-size: 1rem; }
+  .booster-name { font-size: .46rem; }
 
   .goal { padding: 6px 8px; gap: 7px; }
   .goal-icon { width: 26px; height: 26px; font-size: .78rem; }

@@ -254,7 +254,7 @@ body.baklava-map-page {
    Referansta yan ikonlar vardı; mobilde başparmak erişimi için alta alındı.
    Böylece sahne görselinin üzeri hiç kapanmıyor.
    ========================================================================== */
-.hud-rail {
+.map-rail {
   position: fixed;
   z-index: 55;
   left: 50%;
@@ -937,7 +937,7 @@ body.baklava-map-page {
   /* geniş ekranda sahne kolonu büyür (temel kuraldan sonra gelmeli) */
   .map-screen .map-scroll,
   .map-screen .hud { max-width: 720px; }
-  .hud-rail { border-radius: 18px; }
+  .map-rail { border-radius: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

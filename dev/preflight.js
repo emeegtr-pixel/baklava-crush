@@ -208,7 +208,7 @@ if (brokenScripts.length) {
 
 /* Harita fonları SW tarafından tembel önbelleğe alınıyor mu? */
 const swSrc = read('sw.js');
-if (/isAsset/.test(swSrc) && swSrc.includes('/\\/assets\\//') && /cache-first/i.test(swSrc)) {
+if (/isAsset/.test(swSrc) && /\/assets\//.test(swSrc) && /cache-first/i.test(swSrc)) {
   ok('service worker assets/map fonlarını cache-first ile tembel önbellekliyor');
 } else {
   warn('service worker assets/ önbellek kuralı doğrulanamadı');

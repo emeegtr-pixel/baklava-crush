@@ -47,11 +47,11 @@ girdilerinde hazırdır.
 
 ## Yeniden üretim
 
-Kaynak SVG'ler `art/gen/` altında tutulur. Tüm fonları yeniden üretmek için:
-
-```powershell
-npm run assets:map
-```
+Fonlar `art/prompts.json` içindeki `world-01-…` / `world-10-…` promptlarından,
+aynı seri görünümü korunarak (aynı model + önceki dünyanın görseli referans
+verilerek) üretilir. Yeni bir dünya üretirken mevcut bir fonu referans görsel
+olarak vermek, kıvrımlı altın yolun ve paletin seri boyunca tutarlı kalmasını
+sağlar.
 
 ## Yeni dosya ekledikten sonra
 
