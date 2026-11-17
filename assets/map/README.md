@@ -6,18 +6,18 @@ gerekmez.
 
 ## Beklenen dosyalar
 
-| Dosya | Dünya | Bölüm |
-|---|---|---|
-| `world-01.jpg` ✅ | Saray Bahçesi | 1–50 |
-| `world-02.jpg` ✅ | Baklava Avlusu | 51–100 |
-| `world-03.jpg` ✅ | Künefe Bahçesi | 101–150 |
-| `world-04.jpg` ✅ | Şerbetli Tatlılar Çarşısı | 151–200 |
-| `world-05.png` | Lokum ve Helva Sarayı | 201–250 |
-| `world-06.png` | Sultan Sofrası | 251–300 |
-| `world-07.png` | İstanbul Sarayları | 301–350 |
-| `world-08.png` | Şekerleme Diyarı | 351–400 |
-| `world-09.png` | Harem Bahçeleri | 401–450 |
-| `world-10.png` | Büyük Sultan Sarayı | 451–500 |
+| Dosya | Dünya | Bölüm | Durum |
+|---|---|---|---|
+| `world-01.jpg` | Saray Bahçesi | 1–50 | ✅ hazır |
+| `world-02.jpg` | Baklava Avlusu | 51–100 | ✅ hazır |
+| `world-03.jpg` | Künefe Bahçesi | 101–150 | ✅ hazır |
+| `world-04.jpg` | Şerbetli Tatlılar Çarşısı | 151–200 | ✅ hazır |
+| `world-05.jpg` | Lokum ve Helva Sarayı | 201–250 | bekliyor |
+| `world-06.jpg` | Sultan Sofrası | 251–300 | bekliyor |
+| `world-07.jpg` | İstanbul Sarayları | 301–350 | bekliyor |
+| `world-08.jpg` | Şekerleme Diyarı | 351–400 | bekliyor |
+| `world-09.jpg` | Harem Bahçeleri | 401–450 | bekliyor |
+| `world-10.jpg` | Büyük Sultan Sarayı | 451–500 | bekliyor |
 
 Uzantı toleransı vardır: yol `.jpg` ise ve dosya yoksa `.png` denenir (tersi de).
 Yani aynı dünyaya PNG koyarsan yolu değiştirmen gerekmez.
@@ -41,17 +41,20 @@ girdilerinde hazırdır.
   `.has-bg` sınıfını kaldırır ve sahne tam opaklıkta SVG siluetiyle görünür.
   Hiçbir görsel bozulma olmaz; konsolda yalnızca bir 404 kaydı kalır.
 - Service worker tarafında 10 fonun ayrıca `CORE` listesine eklenmesi gerekmez:
-  `sw.js` içindeki `isAsset()` kuralı `assets/` altındaki bu PNG'leri ilk
+  `sw.js` içindeki `isAsset()` kuralı `assets/` altındaki bu görselleri ilk
   kullanıldıklarında `ASSET_CACHE` içine alır. Böylece kurulumda bütün 10 büyük
   dosya indirilmez; ziyaret edilen dünya çevrimdışı sonrasında da hazır olur.
 
 ## Yeniden üretim
 
 Fonlar `art/prompts.json` içindeki `world-01-…` / `world-10-…` promptlarından,
-aynı seri görünümü korunarak (aynı model + önceki dünyanın görseli referans
-verilerek) üretilir. Yeni bir dünya üretirken mevcut bir fonu referans görsel
-olarak vermek, kıvrımlı altın yolun ve paletin seri boyunca tutarlı kalmasını
-sağlar.
+aynı seri görünümü korunarak üretilir. Yeni bir dünya üretirken mevcut bir fonu
+referans görsel olarak vermek, kıvrımlı altın yolun ve paletin seri boyunca
+tutarlı kalmasını sağlar.
+
+`js/data.js` yolu `.jpg` yazsa da `.png` dosya konursa otomatik denenir
+(`js/map.js` içindeki uzantı toleransı), bu yüzden format değişince yolu
+düzenlemek zorunlu değildir.
 
 ## Yeni dosya ekledikten sonra
 

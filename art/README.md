@@ -56,15 +56,36 @@ PALETTE → STYLE → NEGATIVE. Işık ve negatif blok asla değişmez.
 
 Hedef modeller: `google/gemini-nano-banana-2.1`, `bytedance-seed/seedream-5-5`.
 
-**Bu oturumda üretim yapılamadı:** image API `Missing Authentication header`
-döndürdü (oturum yetkisi yok). Prompt paketi hazır; yetki verildiğinde
-tek komutla üretilebilir.
+**Durum (bu oturum):** Görsel üretimi hâlâ yapılamıyor. Denenen tüm yollar
+aynı hatayı verdi:
+
+| Yol | Sonuç |
+|---|---|
+| `opencode/grok-imagine-image-2.0` | `Invalid credential` |
+| `openrouter/google/gemini-nano-banana-2.1` | `Missing Authentication header` |
+| `openrouter/bytedance-seed/seedream-5-5` | `Missing Authentication header` |
+| `openrouter/minimax/minimax-h3-image` | `Missing Authentication header` |
+| `openrouter/black-forest-labs/flux-3-image` | `Missing Authentication header` |
+| `openrouter/tencent/hy-world-2.1-panorama` (varsayılan) | `Missing Authentication header` |
+
+Anonim `image.pollinations.ai` uç noktası ise promptu yok sayıp ilgisiz ve
+filigranlı görseller döndürdü; kullanılmadı.
+
+**Sonuç:** `assets/map/world-01…04.jpg` kullanıcının kendi ürettiği hazır
+dosyalardır (git `1c05ea0`). `world-05…10` için görsel yok; harita bu
+dünyalarda SVG siluetiyle çalışır (zarif geri düşüş, oyun bozulmaz).
+
+Alternatif olarak deterministik SVG→PNG bir üreteç denendi (`@resvg/resvg-js`),
+ancak çıktı mevcut kartpostal kalitesinin altında kaldığı için geri alındı;
+bağımlılık ve script kaldırıldı.
 
 Üretim komutu (yetki geldiğinde):
 ```
 art/prompts.json içindeki her varlık için:
   experimental_image_generate({ prompt, model, path: art/gen/<id>.png })
 ```
+Seri tutarlılığı için her çağrıda önceki dünyanın fonunu `images` referansı
+olarak vermek gerekir.
 
 ---
 

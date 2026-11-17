@@ -45,7 +45,10 @@ const adsMatch = adsTxt.match(/google\.com,\s*(pub-\d{16})/);
 const pubNum = adsMatch ? adsMatch[1] : null;
 
 if (clientOk) ok('client biçimi geçerli: ' + client);
-else bad('client geçersiz veya şablon: ' + (client || '(boş)') + ' — js/adsense-config.js');
+else if (/^ca-pub-0{16}$/.test(client)) {
+  warn('AdSense yayıncı kimliği henüz girilmedi (ca-pub-000…0) — ' +
+    'başvuru onaylanınca js/adsense-config.js + ads.txt güncelle');
+} else bad('client geçersiz: ' + (client || '(boş)') + ' — js/adsense-config.js');
 
 if (!pubNum) bad('ads.txt içinde "google.com, pub-XXXXXXXXXXXX, DIRECT, ..." satırı yok');
 else if (/^pub-0{16}$/.test(pubNum)) warn('ads.txt hâlâ şablon değerde: ' + pubNum);
