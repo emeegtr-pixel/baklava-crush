@@ -111,6 +111,94 @@ const extra = fs.readdirSync(path.join(ROOT, 'assets', 'sweets'))
   .filter(f => photos.indexOf(f.replace('.png', '')) === -1);
 if (extra.length) warn('kullanılmayan görsel: ' + extra.join(', '));
 
+/* ------------------------------------------------------ 5b. dünya fonları */
+head('5b) Dünya haritası fonları (10 raster)');
+
+/* data.js'teki gerçek yollar (jpg veya png olabilir) */
+const bgPath = {};
+[...dataSrc.matchAll(/bgImage:\s*'assets\/map\/(world-(\d{2})\.(?:png|jpe?g|webp))'/g)]
+  .forEach(m => { bgPath[m[2]] = 'assets/map/' + m[1]; });
+
+/* PNG başlığından boyut */
+function pngSize(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const h = Buffer.alloc(24);
+    if (fs.readSync(fd, h, 0, 24, 0) !== 24) return null;
+    if (h.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+    return { width: h.readUInt32BE(16), height: h.readUInt32BE(20) };
+  } finally { fs.closeSync(fd); }
+}
+
+/* JPEG başlığından boyut (SOF0/SOF2 segmenti) */
+function jpegSize(file) {
+  const b = fs.readFileSync(file);
+  if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+  let i = 2;
+  while (i < b.length - 9) {
+    if (b[i] !== 0xFF) { i++; continue; }
+    const marker = b[i + 1];
+    const len = b.readUInt16BE(i + 2);
+    if (marker >= 0xC0 && marker <= 0xCF &&
+        marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+      return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+
+let found = 0;
+for (let n = 1; n <= 10; n++) {
+  const key = String(n).padStart(2, '0');
+  const rel = bgPath[key];
+  if (!rel) { warn('data.js içinde dünya ' + n + ' için bgImage tanımsız'); continue; }
+
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) {
+    warn('henüz yok: ' + rel + ' — bu dünya SVG siluetiyle görünür');
+    continue;
+  }
+
+  const size = /\.png$/i.test(rel) ? pngSize(abs) : jpegSize(abs);
+  if (!size) { bad('okunamayan görsel: ' + rel); continue; }
+
+  const ratio = size.width / size.height;
+  const kb = Math.round(fs.statSync(abs).size / 1024);
+  const okRatio = Math.abs(ratio - 16 / 9) < 0.02;
+  const okSize = size.width >= 1280 && kb <= 600;
+
+  if (okRatio && okSize) {
+    found++;
+    ok(rel + ' → ' + size.width + '×' + size.height + ' · ' + kb + ' KB');
+  } else if (!okRatio) {
+    bad(rel + ' → oran ' + ratio.toFixed(2) + ' (16:9 olmalı)');
+  } else {
+    bad(rel + ' → ' + size.width + '×' + size.height + ' · ' + kb + ' KB (en az 1280px genişlik, en çok 600 KB)');
+  }
+}
+if (found === 10) ok('10 dünya fonu eksiksiz ve optimize');
+else warn(found + '/10 dünya fonu hazır — kalanlar SVG siluetiyle görünür');
+
+/* npm script'leri var olan dosyaları mı gösteriyor? */
+const pkg = JSON.parse(read('package.json'));
+const brokenScripts = Object.entries(pkg.scripts || {})
+  .map(([k, v]) => [k, (String(v).match(/node\s+(dev\/[\w.-]+\.js)/) || [])[1]])
+  .filter(([, f]) => f && !exists(f));
+if (brokenScripts.length) {
+  bad('package.json script hedefi yok: ' + brokenScripts.map(([k, f]) => k + ' → ' + f).join(', '));
+} else {
+  ok('package.json script hedefleri mevcut');
+}
+
+/* Harita fonları SW tarafından tembel önbelleğe alınıyor mu? */
+const swSrc = read('sw.js');
+if (/isAsset/.test(swSrc) && swSrc.includes('/\\/assets\\//') && /cache-first/i.test(swSrc)) {
+  ok('service worker assets/map fonlarını cache-first ile tembel önbellekliyor');
+} else {
+  warn('service worker assets/ önbellek kuralı doğrulanamadı');
+}
+
 /* ----------------------------------------------------------- 6. robots */
 head('6) robots.txt');
 const robots = read('robots.txt');

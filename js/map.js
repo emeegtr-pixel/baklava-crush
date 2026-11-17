@@ -11,40 +11,11 @@
 
   var A = global.BaklavaApp;
   var D = global.BaklavaData;
+  var L = global.BaklavaMapLayout;
   var Map = {};
-
-  var SPACING = 74;      /* dikey düğüm aralığı (px) */
-  var TOP_PAD = 84;      /* ilk düğümün üstündeki boşluk */
-  var BOTTOM_PAD = 96;
-  var SWING = 31;        /* yatay salınım (%) */
 
   /* ------------------------------------------------------------ yardımcı */
   function esc(s) { return String(s == null ? '' : s); }
-
-  function nodeX(i, worldIdx) {
-    /* sinüs + dünya fazı: her dünya farklı yerden kıvrılır */
-    return 50 + SWING * Math.sin(i * 0.72 + worldIdx * 1.15);
-  }
-
-  /* Catmull-Rom → kübik bezier: yumuşak yol */
-  function smoothPath(pts) {
-    if (pts.length < 2) return '';
-    var d = 'M' + pts[0].x.toFixed(2) + ',' + pts[0].y.toFixed(1);
-    for (var i = 0; i < pts.length - 1; i++) {
-      var p0 = pts[i - 1] || pts[i];
-      var p1 = pts[i];
-      var p2 = pts[i + 1];
-      var p3 = pts[i + 2] || p2;
-      var c1x = p1.x + (p2.x - p0.x) / 6;
-      var c1y = p1.y + (p2.y - p0.y) / 6;
-      var c2x = p2.x - (p3.x - p1.x) / 6;
-      var c2y = p2.y - (p3.y - p1.y) / 6;
-      d += ' C' + c1x.toFixed(2) + ',' + c1y.toFixed(1) +
-        ' ' + c2x.toFixed(2) + ',' + c2y.toFixed(1) +
-        ' ' + p2.x.toFixed(2) + ',' + p2.y.toFixed(1);
-    }
-    return d;
-  }
 
   /* --------------------------------------------------------- sahne çizimi */
   /* Sivri Osmanlı kubbesi */
@@ -188,7 +159,7 @@
     var sweet = (D.sweets[region.sweetStart] || D.sweets[0]);
     var sweetImg = sweet.photo ? 'assets/sweets/' + sweet.photo + '.png' : '';
 
-    return '<svg class="hero-svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    return '<svg class="hero-svg sc-hero-svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
       '<defs>' +
         '<linearGradient id="sky-' + k + '" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0" stop-color="' + region.sky1 + '"/>' +
@@ -253,7 +224,7 @@
     return '<span class="lvl-stars">' + out + '</span>';
   }
 
-  function nodeHtml(n, region, x, y, worldIdx) {
+  function nodeHtml(n, region, x, y) {
     var s = A.state;
     var st = s.stars[n] || 0;
     var unlocked = n <= s.unlocked;
@@ -271,27 +242,25 @@
     cls += ' ' + diff.cls;
 
     var badge = '';
-    if (!unlocked) badge = '<span class="lvl-badge lvl-lock" aria-hidden="true">🔒</span>';
-    else if (st === 3) badge = '<span class="lvl-badge lvl-gold" aria-hidden="true">♛</span>';
-    else if (cfg.boss) badge = '<span class="lvl-badge lvl-crown" aria-hidden="true">♛</span>';
-    else if (cfg.hard) badge = '<span class="lvl-badge lvl-skull" aria-hidden="true">☠</span>';
+    if (!unlocked) badge = '<span class="sc-badge lock" aria-hidden="true">🔒</span>';
+    else if (cfg.boss || st === 3) badge = '<span class="sc-badge boss" aria-hidden="true">♛</span>';
 
-    return '<div class="' + cls + '" style="left:' + x.toFixed(2) + '%;top:' + y + 'px" data-level="' + n + '">' +
+    return '<div class="' + cls + '" style="left:' + x.toFixed(2) + '%;top:' + Math.round(y) + 'px" data-level="' + n + '">' +
+      (current ? '<span class="sc-play">OYNA</span><span class="sc-crown" aria-hidden="true"></span>' : '') +
       '<button type="button" class="lvl-btn" ' + (unlocked ? '' : 'aria-disabled="true"') +
         ' aria-label="Bölüm ' + n + ' — ' + cfg.name + (unlocked ? '' : ' (kilitli)') + '">' +
         '<span class="lvl-num">' + n + '</span>' +
         (unlocked ? starsHtml(st) : '') +
         badge +
       '</button>' +
-      (current ? '<span class="lvl-play">OYNA</span>' : '') +
     '</div>';
   }
 
   /* Gizli "Sultan Sevgisi" bonus düğümü — dünyanın altında altın madalyon */
-  function bonusHtml(bonus, unlockedBonus, cx) {
+  function bonusHtml(bonus, unlockedBonus) {
     var st = A.state.bonusStars && A.state.bonusStars[bonus.id] || 0;
-    var cls = 'bonus-node' + (unlockedBonus ? '' : ' locked') + (st ? ' done' : '');
-    return '<div class="' + cls + '" style="left:' + cx + '%" data-bonus="' + bonus.id + '" data-after="' + bonus.after + '">' +
+    var cls = 'sc-bonus' + (unlockedBonus ? '' : ' locked') + (st ? ' done' : '');
+    return '<div class="' + cls + '" data-bonus="' + bonus.id + '" data-after="' + bonus.after + '">' +
       '<button type="button" class="bonus-btn" aria-label="' + bonus.name + '">' +
         '<span class="bn-glyph">✦</span>' +
         '<span class="bn-label">' + (unlockedBonus ? bonus.name.replace('Sultan Sevgisi · ', '') : 'Gizli') + '</span>' +
@@ -301,13 +270,104 @@
   }
 
   /* --------------------------------------------------------------- çizim */
-  Map.render = function () {
+  var lastWidth = 0;
+
+  function roadSvg(d, h) {
+    return '<svg class="sc-road" viewBox="0 0 100 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="rd-shadow" d="' + d + '"/>' +
+      '<path class="rd-rim" d="' + d + '"/>' +
+      '<path class="rd-rail" d="' + d + '"/>' +
+      '<path class="rd-baluster" d="' + d + '"/>' +
+      '<path class="rd-rail-hi" d="' + d + '"/>' +
+      '<path class="rd-marble" d="' + d + '"/>' +
+      '<path class="rd-stitch" d="' + d + '"/>' +
+    '</svg>';
+  }
+
+  function plaqueHtml(region, done, levels, stars, locked) {
+    return '<div class="sc-plaque">' +
+      '<span class="sp-kicker">Dünya ' + region.index + '</span>' +
+      '<h2>' + region.name + '</h2>' +
+      '<span class="sp-meta">Bölüm ' + region.from + '–' + region.to + ' · ★ ' + stars + '</span>' +
+      '<i class="sp-bar"><i style="width:' + Math.round(done / levels * 100) + '%"></i></i>' +
+      (locked ? '<span class="sc-lock">🔒 Bölüm ' + region.from + ' ile açılır</span>' : '') +
+    '</div>';
+  }
+
+  function propHtml(region) {
+    var sweet = D.sweets[region.sweetStart] || D.sweets[0];
+    if (!sweet || !sweet.photo) return '';
+    return '<div class="sc-prop" aria-hidden="true">' +
+      '<img src="assets/sweets/' + sweet.photo + '.png" alt="" loading="lazy" decoding="async">' +
+    '</div>';
+  }
+
+  /* Yolun iki yanını dolduran bahçe süsleri: fener, çalı, servi.
+     Her 3 düğümde bir, yolun ters tarafına yerleşir. Düğüm başına tek SVG. */
+  var DECO_SPRITES = {
+    lamp: '<svg viewBox="0 0 40 76" aria-hidden="true">' +
+      '<rect x="17.5" y="34" width="5" height="42" rx="2.4" fill="#b08a34"/>' +
+      '<rect x="13" y="72" width="14" height="4" rx="2" fill="#9a7a2c"/>' +
+      '<circle cx="20" cy="30" r="14" fill="#ffe1a0" opacity=".45"/>' +
+      '<path d="M20 8 L30 24 H10 Z" fill="#ffdf8e"/>' +
+      '<path d="M20 8 L30 24 H10 Z" fill="none" stroke="#c9962c" stroke-width="2"/>' +
+      '<circle cx="20" cy="6" r="3" fill="#e8c766"/></svg>',
+    bush: '<svg viewBox="0 0 64 40" aria-hidden="true">' +
+      '<ellipse cx="32" cy="34" rx="28" ry="7" fill="#8a6a2c" opacity=".18"/>' +
+      '<circle cx="20" cy="24" r="12" fill="#7fae6a"/>' +
+      '<circle cx="36" cy="20" r="15" fill="#8fbe78"/>' +
+      '<circle cx="48" cy="26" r="10" fill="#77a463"/>' +
+      '<circle cx="27" cy="17" r="4" fill="#f6b8c8"/>' +
+      '<circle cx="43" cy="22" r="3.4" fill="#f6b8c8"/></svg>',
+    cypress: '<svg viewBox="0 0 36 84" aria-hidden="true">' +
+      '<path d="M18 84 C4 62 8 30 18 4 C28 30 32 62 18 84 Z" fill="#5f8f63"/>' +
+      '<path d="M18 84 C11 62 13 34 18 12" fill="none" stroke="#4f7d53" stroke-width="1.6" opacity=".7"/></svg>'
+  };
+
+  var DECO_W = { lamp: 34, bush: 62, cypress: 32 };
+
+  /* Süsler yolu takip eder: düğümün iki yanına, yolun dışına yerleşir.
+     Sıra: çalı, servi, fener → referanstaki bahçe ritmi. */
+  function decorHtml(points) {
+    var out = '';
+    var order = ['bush', 'cypress', 'lamp', 'cypress', 'bush'];
+    var lastRight = null;
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      var sprite = order[i % order.length];
+
+      /* düğümün konumuna göre dışa doğru: yol sağdaysa süs sağa */
+      var side = p.x > 50 ? 'right' : 'left';
+      /* aynı tarafa üst üste yığmayı önle: iki düğümde bir taraf değişsin */
+      if (lastRight === (side === 'right') && sprite !== 'lamp') {
+        side = side === 'right' ? 'left' : 'right';
+      }
+      lastRight = side === 'right';
+
+      out += decoSprite(sprite, side, p);
+    }
+    return out;
+  }
+
+  function decoSprite(sprite, side, p) {
+    /* yolun yarı genişliği %11 kabul edilir; süs onun dışında durur */
+    var off = sprite === 'bush' ? 15 : 13;
+    var x = side === 'right' ? p.x + off : p.x - off;
+    x = Math.max(5, Math.min(95, x));
+    return '<span class="sc-deco sc-deco-' + sprite + ' is-' + side + '"' +
+      ' style="left:' + x.toFixed(1) + '%;top:' + Math.round(p.y) + 'px;width:' +
+      DECO_W[sprite] + 'px">' + DECO_SPRITES[sprite] + '</span>';
+  }
+
+  Map.render = function (opts) {
     var wrap = A.el.mapPath;
     if (!wrap) return;
     var s = A.state;
+    var width = wrap.clientWidth || L.band.maxWidth;
+    lastWidth = width;
     var html = '';
 
-    D.regions.forEach(function (region, wi) {
+    D.regions.forEach(function (region) {
       var levels = region.to - region.from + 1;
       var done = 0, stars = 0;
       for (var n = region.from; n <= region.to; n++) {
@@ -317,91 +377,85 @@
       var lockedWorld = s.unlocked < region.from;
       var completed = done === levels;
 
-      var pts = [];
-      for (var i = 0; i < levels; i++) {
-        pts.push({ x: nodeX(i, wi), y: TOP_PAD + i * SPACING });
+      var geo = L.bandPoints(region, width);
+      var d = L.smoothPath(geo.path);
+      var decor = L.decor(region.index);
+
+      var heroH = geo.hero;
+      var bgMode = region.bgMode || (region.bgImage ? 'hero' : 'svg');
+
+      var nodes = '';
+      for (var j = 0; j < levels; j++) {
+        nodes += nodeHtml(region.from + j, region, geo.points[j].x, geo.points[j].y);
       }
-      var pathH = TOP_PAD + (levels - 1) * SPACING + BOTTOM_PAD;
-      var d = smoothPath(pts);
 
-      html += '<section class="world' + (lockedWorld ? ' is-locked' : '') + (completed ? ' is-complete' : '') +
-        '" data-world="' + region.index + '" data-region="' + region.key + '">';
-
-      /* ---- dünya giriş sahnesi ---- */
-      html += '<div class="world-hero' + (region.bgImage ? ' has-bg' : '') + '">' +
-        (region.bgImage ? '<div class="world-hero-bg" style="background-image:url(' + region.bgImage + ')"></div>' : '') +
-        heroSvg(region) +
-        '<div class="world-banner">' +
-          '<span class="world-kicker">Dünya ' + region.index + ' · ' + region.from + '–' + region.to + '</span>' +
-          '<h2>' + region.name + '</h2>' +
-          '<p>' + region.desc + '</p>' +
-          '<div class="world-progress">' +
-            '<span class="wp-stars">★ ' + stars + '</span>' +
-            '<i class="wp-bar"><span style="width:' + Math.round(done / levels * 100) + '%"></span></i>' +
-            '<span class="wp-count">' + done + '/' + levels + '</span>' +
-          '</div>' +
-        '</div>' +
-        (lockedWorld ? '<div class="world-lock"><span>🔒</span><b>Kilitli</b><i>Bölüm ' + region.from + ' için ' +
-          (region.from - 1) + '. bölümü tamamla</i></div>' : '') +
-      '</div>';
-
-      /* ---- yol ---- */
-      html += '<div class="world-path" style="height:' + pathH + 'px">' +        '<svg class="road-svg" viewBox="0 0 100 ' + pathH + '" preserveAspectRatio="none" aria-hidden="true">' +
-          '<path class="road-edge" d="' + d + '"/>' +
-          '<path class="road-gold" d="' + d + '"/>' +
-          '<path class="road-marble" d="' + d + '"/>' +
-          '<path class="road-stitch" d="' + d + '"/>' +
-        '</svg>' +
-        '<div class="world-deco" aria-hidden="true"></div>' +
-        (function () {
-          var h = '';
-          for (var j = 0; j < levels; j++) {
-            h += nodeHtml(region.from + j, region, pts[j].x, pts[j].y, wi);
-          }
-          return h;
-        })() +
-      '</div>';
-
-      /* ---- dünya sonu kapısı + gizli bonus ---- */
       var bonus = D.bonusFor(region.to);
       var bonusOpen = !!(bonus && s.bonusUnlocked && s.bonusUnlocked[bonus.id]);
 
-      html += '<div class="world-gate' + (completed ? ' open' : '') + '">' +
-        '<span class="gate-icon" aria-hidden="true">' + (completed ? '✦' : '⛩') + '</span>' +
-        '<b>' + (completed ? 'Dünya tamamlandı!' : 'Dünya sonu') + '</b>' +
-        '<i>' + (completed ? 'Sonraki diyara geçebilirsin.' : 'Tüm bölümleri bitir, kapı açılsın.') + '</i>' +
-        (bonus ? bonusHtml(bonus, bonusOpen, 50) : '') +
+      var styleVars = '--hero:' + heroH + 'px;--ground:' + decor.ground +
+        ';--sky:' + (region.sky2 || '#eaf4fb');
+      if (region.bgImage) styleVars += ';--tex:url(' + region.bgImage + ')';
+
+      html += '<section class="sc-band bg-' + bgMode +
+        (region.bgImage ? ' has-img' : '') +
+        (lockedWorld ? ' is-locked' : '') + (completed ? ' is-complete' : '') +
+        ' side-' + decor.side +
+        '" data-world="' + region.index + '" data-region="' + region.key + '"' +
+        ' style="' + styleVars + '">';
+
+      /* zemin her zaman: uzun dünya boyunca doku sürer */
+      html += '<div class="sc-ground" aria-hidden="true"></div>';
+
+      /* sahne vitrini: SVG siluet her zaman yedek katman olarak basılır.
+         Raster görsel varsa üstüne biner; yoksa/404 ise SVG sahneyi taşır. */
+      html += '<div class="sc-visual" aria-hidden="true">' +
+        heroSvg(region) +
+        (region.bgImage
+          ? '<div class="sc-visual-img" data-src="' + region.bgImage + '"></div>'
+          : '') +
+        '</div>';
+
+      html += plaqueHtml(region, done, levels, stars, lockedWorld);
+      html += propHtml(region);
+
+      html += '<div class="sc-stage" style="height:' + geo.height + 'px">' +
+        roadSvg(d, geo.height) + decorHtml(geo.points) + nodes +
       '</div>';
+
+      html += '<div class="sc-gate' + (completed ? ' open' : '') + '">' +
+        '<span class="gt-icon" aria-hidden="true">' + (completed ? '✦' : '⛩') + '</span>' +
+        '<b>' + (completed ? 'Dünya tamamlandı!' : 'Dünya sonu') + '</b>' +
+        '<i>' + (completed ? 'Sonraki diyara geçebilirsin.' : 'Tüm bölümleri tamamla, kapı açılsın.') + '</i>' +
+      '</div>';
+
+      if (bonus) html += bonusHtml(bonus, bonusOpen);
 
       html += '</section>';
     });
 
     wrap.innerHTML = html;
 
-    /* raster fon: yalnızca gerçekten yüklenirse boya.
-       Görsel henüz yoksa siluet katmanı tam opaklıkta kalır (tasarım bozulmaz).
-       Uzantı toleransı: .jpg → .png → pes et */
-    Array.prototype.forEach.call(wrap.querySelectorAll('.world-hero.has-bg'), function (hero) {
-      var bg = hero.querySelector('.world-hero-bg');
-      if (!bg) { hero.classList.remove('has-bg'); return; }
-      var url = (bg.style.backgroundImage || '').replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
-      if (!url) { hero.classList.remove('has-bg'); return; }
+    /* Raster sahne: gerçekten yüklenirse SVG'nin üstüne biner.
+       Yoksa/bozuksa hiç dokunulmaz → SVG sahne görünür (zarif geri düşüş).
+       Uzantı toleransı: data.js .jpg diyorsa .png de denenir. */
+    Array.prototype.forEach.call(wrap.querySelectorAll('.sc-visual-img'), function (el) {
+      var url = el.dataset.src;
+      var band = el.closest('.sc-band');
+      if (!url) { el.remove(); if (band) band.classList.add('no-img'); return; }
 
       var candidates = [url];
-      var alt = /\.jpe?g$/i.test(url)
-        ? url.replace(/\.jpe?g$/i, '.png')
+      var alt = /\.jpe?g$/i.test(url) ? url.replace(/\.jpe?g$/i, '.png')
         : url.replace(/\.png$/i, '.jpg');
       if (alt !== url) candidates.push(alt);
 
-      bg.style.backgroundImage = 'none';
       (function tryNext(i) {
         if (i >= candidates.length) {
-          hero.classList.remove('has-bg');
-          bg.style.display = 'none';
+          el.remove();
+          if (band) band.classList.add('no-img');   /* SVG yedeği öne çıkar */
           return;
         }
         var probe = new Image();
-        probe.onload = function () { bg.style.backgroundImage = 'url(' + candidates[i] + ')'; };
+        probe.onload = function () { el.style.backgroundImage = 'url(' + candidates[i] + ')'; };
         probe.onerror = function () { tryNext(i + 1); };
         probe.src = candidates[i];
       })(0);
@@ -428,14 +482,37 @@
     });
 
     A.updateChrome();
-    Map.scrollToCurrent();
+    if (!opts || opts.scroll !== false) Map.scrollToCurrent();
     if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotMap'));
   };
 
+  /* Genişlik değişince sahneyi yeniden ölç: düğüm aralığı ve hero yüksekliği
+     px'e bağlı olduğu için yeniden çizim gerekir. Kaydırma oranı korunur. */
+  var rzTimer = null;
+  global.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      var wrap = A.el.mapPath;
+      if (!wrap) return;
+      var w = wrap.clientWidth;
+      if (!w || Math.abs(w - lastWidth) < 24) return;
+
+      var before = lastWidth || 1;
+      var docH = document.documentElement.scrollHeight || 1;
+      var ratio = (global.scrollY || 0) / docH;
+
+      Map.render({ scroll: false });
+
+      var after = document.documentElement.scrollHeight || 1;
+      global.scrollTo(0, Math.round(ratio * after));
+      lastWidth = w;
+    }, 200);
+  });
+
   /* Mevcut bölümü görünür alana getir */
   Map.scrollToCurrent = function () {
-    var el = document.querySelector('.map-scroll .lvl.current') ||
-      document.querySelector('.map-scroll .lvl');
+    var el = document.querySelector('.sc-scene .lvl.current') ||
+      document.querySelector('.sc-scene .lvl');
     if (!el) return;
     setTimeout(function () {
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -591,7 +668,7 @@
       if (typeof onGo === 'function') { onGo(); return; }
       A.Map.show();
       setTimeout(function () {
-        var w = document.querySelector('.world[data-world="' + r.index + '"]');
+        var w = document.querySelector('.sc-band[data-world="' + r.index + '"]');
         if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }, 120);
     });

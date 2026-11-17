@@ -1107,6 +1107,8 @@
     if (A.el.mapScreen) A.el.mapScreen.hidden = name !== 'map';
     if (A.el.gameScreen) A.el.gameScreen.hidden = name !== 'game';
     document.body.classList.toggle('in-game', name === 'game');
+    document.body.classList.toggle('baklava-map-page', name === 'map');
+    document.documentElement.classList.toggle('baklava-map-page', name === 'map');
   };
 
   A.redrawMap = function () {

@@ -9,6 +9,9 @@
      • HTML belgeleri  → network-first (güncel kalsın), çevrimdışıysa önbellek
      • css/js          → stale-while-revalidate
      • assets/ görseller → cache-first (değişmez, uzun ömürlü)
+     • assets/map/world-*.png → CORE listesine gerek yok; isAsset() kuralı
+       bunları ilk kullanıldıklarında tembel biçimde ASSET_CACHE'e alır.
+       Böylece kurulumda 10 büyük fonun tamamı indirilmez.
    ========================================================================== */
 'use strict';
 

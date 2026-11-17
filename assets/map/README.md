@@ -40,6 +40,18 @@ girdilerinde hazırdır.
 - Görsel **yoksa veya bozuksa**: `js/map.js` içindeki yükleme denetimi
   `.has-bg` sınıfını kaldırır ve sahne tam opaklıkta SVG siluetiyle görünür.
   Hiçbir görsel bozulma olmaz; konsolda yalnızca bir 404 kaydı kalır.
+- Service worker tarafında 10 fonun ayrıca `CORE` listesine eklenmesi gerekmez:
+  `sw.js` içindeki `isAsset()` kuralı `assets/` altındaki bu PNG'leri ilk
+  kullanıldıklarında `ASSET_CACHE` içine alır. Böylece kurulumda bütün 10 büyük
+  dosya indirilmez; ziyaret edilen dünya çevrimdışı sonrasında da hazır olur.
+
+## Yeniden üretim
+
+Kaynak SVG'ler `art/gen/` altında tutulur. Tüm fonları yeniden üretmek için:
+
+```powershell
+npm run assets:map
+```
 
 ## Yeni dosya ekledikten sonra
 

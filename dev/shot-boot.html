@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>shot boot</title>
+<script>
+  /* Ekran görüntüsü alırken giriş modalını atlamak için tek seferlik tohum.
+     Yalnızca dev/ altında; .vercelignore ile yayına girmiyor. */
+  var q = new URLSearchParams(location.search);
+  var lv = parseInt(q.get('level') || '1', 10);
+  var coins = parseInt(q.get('coins') || '300', 10);
+  var stars = {};
+  for (var i = 1; i < lv; i++) stars[i] = (i % 3 === 0) ? 3 : (i % 2 ? 2 : 1);
+  localStorage.setItem('baklavaCrash.v2', JSON.stringify({
+    level: lv, unlocked: lv, stars: stars, best: {},
+    coins: coins, lives: 5, lastLifeAt: Date.now(), inventory: {},
+    sound: false, voice: false, seenIntro: true
+  }));
+  location.replace('/' + (q.get('hash') ? '#' + q.get('hash') : ''));
+</script>
