@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Baklava Crush â€” oyun verisi
    TatlÄ±lar, bÃ¶lge haritasÄ±, 500 bÃ¶lÃ¼mÃ¼n Ã¼reteci ve ilk 50 bÃ¶lÃ¼mÃ¼n ÅŸablonlarÄ±.
    Her ÅŸey tohumdan (seed) deterministik Ã¼retilir; aynÄ± bÃ¶lÃ¼m her aÃ§Ä±lÄ±ÅŸta aynÄ±dÄ±r.
