@@ -379,20 +379,32 @@
     wrap.innerHTML = html;
 
     /* raster fon: yalnızca gerçekten yüklenirse boya.
-       Görsel henüz yoksa siluet katmanı tam opaklıkta kalır (tasarım bozulmaz) */
+       Görsel henüz yoksa siluet katmanı tam opaklıkta kalır (tasarım bozulmaz).
+       Uzantı toleransı: .jpg → .png → pes et */
     Array.prototype.forEach.call(wrap.querySelectorAll('.world-hero.has-bg'), function (hero) {
       var bg = hero.querySelector('.world-hero-bg');
       if (!bg) { hero.classList.remove('has-bg'); return; }
       var url = (bg.style.backgroundImage || '').replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
       if (!url) { hero.classList.remove('has-bg'); return; }
-      bg.style.backgroundImage = 'none';   /* sonda kadar gizli */
-      var probe = new Image();
-      probe.onload = function () { bg.style.backgroundImage = 'url(' + url + ')'; };
-      probe.onerror = function () {
-        hero.classList.remove('has-bg');
-        bg.style.display = 'none';
-      };
-      probe.src = url;
+
+      var candidates = [url];
+      var alt = /\.jpe?g$/i.test(url)
+        ? url.replace(/\.jpe?g$/i, '.png')
+        : url.replace(/\.png$/i, '.jpg');
+      if (alt !== url) candidates.push(alt);
+
+      bg.style.backgroundImage = 'none';
+      (function tryNext(i) {
+        if (i >= candidates.length) {
+          hero.classList.remove('has-bg');
+          bg.style.display = 'none';
+          return;
+        }
+        var probe = new Image();
+        probe.onload = function () { bg.style.backgroundImage = 'url(' + candidates[i] + ')'; };
+        probe.onerror = function () { tryNext(i + 1); };
+        probe.src = candidates[i];
+      })(0);
     });
 
     /* tıklama */

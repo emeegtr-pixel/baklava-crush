@@ -8,10 +8,10 @@ gerekmez.
 
 | Dosya | Dünya | Bölüm |
 |---|---|---|
-| `world-01.png` | Saray Bahçesi | 1–50 |
-| `world-02.png` | Baklava Avlusu | 51–100 |
-| `world-03.png` | Künefe Bahçesi | 101–150 |
-| `world-04.png` | Şerbetli Tatlılar Çarşısı | 151–200 |
+| `world-01.jpg` ✅ | Saray Bahçesi | 1–50 |
+| `world-02.jpg` ✅ | Baklava Avlusu | 51–100 |
+| `world-03.jpg` ✅ | Künefe Bahçesi | 101–150 |
+| `world-04.jpg` ✅ | Şerbetli Tatlılar Çarşısı | 151–200 |
 | `world-05.png` | Lokum ve Helva Sarayı | 201–250 |
 | `world-06.png` | Sultan Sofrası | 251–300 |
 | `world-07.png` | İstanbul Sarayları | 301–350 |
@@ -19,10 +19,14 @@ gerekmez.
 | `world-09.png` | Harem Bahçeleri | 401–450 |
 | `world-10.png` | Büyük Sultan Sarayı | 451–500 |
 
+Uzantı toleransı vardır: yol `.jpg` ise ve dosya yoksa `.png` denenir (tersi de).
+Yani aynı dünyaya PNG koyarsan yolu değiştirmen gerekmez.
+
 ## Teknik gereksinimler
 
-- **Oran** 16:9, **çözünürlük** 1600×900 (@1x) veya 3200×1800 (@2x)
-- Format: PNG (veya `.jpg` / `.webp` — uzantı `js/data.js` içinde güncellenmeli)
+- **Oran** 16:9, **çözünürlük** 1600×900 (yayına giren dosyalar bu boyutta,
+  ~250 KB). Kaynak 2752×1536 gelirse 1600×900 + JPEG kalite 82'ye indirilir.
+- Format: JPG veya PNG (`.webp` de çalışır; yolu `js/data.js` içinde belirt)
 - Tek ışık kaynağı: sol üst 135°, `#fff6d6`; gölgede saf siyah yok
 - Tatlı görseli **içermez** (VISION.md §1/1)
 

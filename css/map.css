@@ -135,8 +135,7 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transform: scale(1.02);
-  filter: brightness(0.95) saturate(1.05);
+  filter: saturate(1.04);
   z-index: 1;
 }
 .hero-svg {
@@ -147,12 +146,57 @@
   display: block;
   z-index: 2;
 }
-/* raster fon varsa siluet katmanı hafif bir "boyama" dokusu olarak karışır */
-.world-hero.has-bg .hero-svg {
-  opacity: .55;
-  mix-blend-mode: multiply;
+
+/* --- raster fon yüklendiğinde: sahne tam genişlik "kartpostal" olur ----- */
+.world-hero.has-bg {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #fdf8ec;
 }
+.world-hero.has-bg .hero-svg { display: none; }
+.world-hero.has-bg .world-hero-bg {
+  background-position: center bottom;
+  animation: heroPan 26s ease-in-out infinite alternate;
+}
+@keyframes heroPan {
+  0%   { transform: scale(1) translateX(0); }
+  100% { transform: scale(1.045) translateX(-1.2%); }
+}
+/* levha okunurluğu için alt yumuşak perde */
+.world-hero.has-bg::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 46%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(253, 248, 236, 0) 0%,
+    rgba(253, 248, 236, .35) 46%,
+    rgba(253, 248, 236, .82) 78%,
+    rgba(253, 248, 236, .96) 100%);
+}
+
 .world.is-locked .world-hero { filter: saturate(.35) brightness(1.02); }
+
+/* raster fonlu sahnede levha sol alta "asılı tabela" gibi yerleşir,
+   yolun ve altın disklerin önünü kapatmaz (referans tasarım) */
+.world-hero.has-bg .world-banner {
+  left: 14px;
+  bottom: 12px;
+  transform: none;
+  width: min(58%, 300px);
+  text-align: left;
+  padding: 9px 13px 10px;
+}
+.world-hero.has-bg .world-banner h2 { font-size: clamp(.98rem, 2.6vw, 1.24rem); }
+.world-hero.has-bg .world-banner p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
 
 /* sahne renk sınıfları */
 .hero-svg .h-dome { fill: #ffffff; opacity: .97; }
@@ -669,6 +713,20 @@
 
   .world { border-radius: 20px; margin-bottom: 22px; }
   .world-hero { height: 224px; }
+  .world-hero.has-bg {
+    height: auto;
+    aspect-ratio: 4 / 3;           /* mobilde yol bölgesi daha görünür */
+  }
+  .world-hero.has-bg .world-hero-bg {
+    background-position: center bottom;
+  }
+  .world-hero.has-bg .world-banner {
+    left: 8px;
+    bottom: 8px;
+    width: min(66%, 240px);
+    padding: 7px 10px 8px;
+  }
+  .world-hero.has-bg .world-banner p { display: none; }
   .world-banner { width: 94%; padding: 7px 11px 8px; bottom: 8px; }
   .world-banner p { display: none; }
   .world-banner h2 { font-size: 1.06rem; }

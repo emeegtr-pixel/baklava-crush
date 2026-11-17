@@ -1,98 +1,98 @@
-/* ==========================================================================
-   Baklava Crush — oyun verisi
-   Tatlılar, bölge haritası, 500 bölümün üreteci ve ilk 50 bölümün şablonları.
-   Her şey tohumdan (seed) deterministik üretilir; aynı bölüm her açılışta aynıdır.
+﻿/* ==========================================================================
+   Baklava Crush â€” oyun verisi
+   TatlÄ±lar, bÃ¶lge haritasÄ±, 500 bÃ¶lÃ¼mÃ¼n Ã¼reteci ve ilk 50 bÃ¶lÃ¼mÃ¼n ÅŸablonlarÄ±.
+   Her ÅŸey tohumdan (seed) deterministik Ã¼retilir; aynÄ± bÃ¶lÃ¼m her aÃ§Ä±lÄ±ÅŸta aynÄ±dÄ±r.
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  /* ---------------------------------------------------------------- tatlılar
-     SADECE kullanıcının Tatlı klasöründeki 7 render kullanılır (1–7).
-     photo: assets/sweets içindeki şeffaf PNG (başka hiçbir taş yoktur)
-     fx: patlama parçacığının rengi / dokusu                              */
+  /* ---------------------------------------------------------------- tatlÄ±lar
+     SADECE kullanÄ±cÄ±nÄ±n TatlÄ± klasÃ¶rÃ¼ndeki 7 render kullanÄ±lÄ±r (1â€“7).
+     photo: assets/sweets iÃ§indeki ÅŸeffaf PNG (baÅŸka hiÃ§bir taÅŸ yoktur)
+     fx: patlama parÃ§acÄ±ÄŸÄ±nÄ±n rengi / dokusu                              */
   var SWEETS = [
     {
-      id: 'baklava', name: 'Baklava Dilimi', short: 'Baklava', note: 'Kırk kat yufka',
+      id: 'baklava', name: 'Baklava Dilimi', short: 'Baklava', note: 'KÄ±rk kat yufka',
       photo: 'baklava', fx: '#ffca72', fx2: '#fff0c4', shard: 'flake',
-      special: 'Baklava Yağması'
+      special: 'Baklava YaÄŸmasÄ±'
     },
     {
-      id: 'fistikLokum', name: 'Fıstıklı Lokum', short: 'Lokum', note: 'Antep fıstığı',
+      id: 'fistikLokum', name: 'FÄ±stÄ±klÄ± Lokum', short: 'Lokum', note: 'Antep fÄ±stÄ±ÄŸÄ±',
       photo: 'fistikLokum', fx: '#b7dc82', fx2: '#e9f9c6', shard: 'pistachio',
-      special: 'Fıstık Patlaması'
+      special: 'FÄ±stÄ±k PatlamasÄ±'
     },
     {
-      id: 'fistikEzmesi', name: 'Fıstık Ezmesi', short: 'Ezme', note: 'Rulo fıstıklı',
+      id: 'fistikEzmesi', name: 'FÄ±stÄ±k Ezmesi', short: 'Ezme', note: 'Rulo fÄ±stÄ±klÄ±',
       photo: 'fistikEzmesi', fx: '#a9cd6c', fx2: '#e6f7c0', shard: 'pistachio',
-      special: 'Ezme Sağanağı'
+      special: 'Ezme SaÄŸanaÄŸÄ±'
     },
     {
-      id: 'kunefe', name: 'Künefe', short: 'Künefe', note: 'Peynirli künefe',
+      id: 'kunefe', name: 'KÃ¼nefe', short: 'KÃ¼nefe', note: 'Peynirli kÃ¼nefe',
       photo: 'kunefe', fx: '#ffc873', fx2: '#fff0c8', shard: 'thread',
-      special: 'Künefe Kasırgası'
+      special: 'KÃ¼nefe KasÄ±rgasÄ±'
     },
     {
-      id: 'kestane', name: 'Kestane Şekeri', short: 'Kestane', note: 'Karamel kahve',
+      id: 'kestane', name: 'Kestane Åekeri', short: 'Kestane', note: 'Karamel kahve',
       photo: 'kestane', fx: '#c98a52', fx2: '#f0d3ae', shard: 'crumb',
-      special: 'Kestane Kasırgası'
+      special: 'Kestane KasÄ±rgasÄ±'
     },
     {
-      id: 'tulumba', name: 'Tulumba Tatlısı', short: 'Tulumba', note: 'Şerbetli halka',
+      id: 'tulumba', name: 'Tulumba TatlÄ±sÄ±', short: 'Tulumba', note: 'Åerbetli halka',
       photo: 'tulumba', fx: '#e8a95f', fx2: '#ffe0b4', shard: 'gloss',
-      special: 'Tulumba Fırtınası'
+      special: 'Tulumba FÄ±rtÄ±nasÄ±'
     },
     {
-      id: 'revani', name: 'Revani', short: 'Revani', note: 'Şerbetli irmik',
+      id: 'revani', name: 'Revani', short: 'Revani', note: 'Åerbetli irmik',
       photo: 'revani', fx: '#ffd27a', fx2: '#fff3cf', shard: 'crumb',
-      special: 'Revani Rüzgârı'
+      special: 'Revani RÃ¼zgÃ¢rÄ±'
     }
   ];
 
-  /* ---------------------------------------------------------- 10 dünya
-     Her dünya tam 50 bölüm. key: temel kimlik, index: 1..10,
-     sweetStart: o dünyada tahtaya giren ilk tatlı (palet kayması),
-     sky1/sky2: harita gökyüzü, land: zemin tonu, accent: vurgu rengi.   */
+  /* ---------------------------------------------------------- 10 dÃ¼nya
+     Her dÃ¼nya tam 50 bÃ¶lÃ¼m. key: temel kimlik, index: 1..10,
+     sweetStart: o dÃ¼nyada tahtaya giren ilk tatlÄ± (palet kaymasÄ±),
+     sky1/sky2: harita gÃ¶kyÃ¼zÃ¼, land: zemin tonu, accent: vurgu rengi.   */
   var REGIONS = [
     {
       key: 'bahce', index: 1, from: 1, to: 50,
-      name: 'Saray Bahçesi', subtitle: 'Eğitim ve giriş',
-      desc: 'Mermer havuzlar, gül bahçeleri ve altın çeşmeler.',
+      name: 'Saray BahÃ§esi', subtitle: 'EÄŸitim ve giriÅŸ',
+      desc: 'Mermer havuzlar, gÃ¼l bahÃ§eleri ve altÄ±n Ã§eÅŸmeler.',
       sweetStart: 0,
       sky1: '#cfeaf7', sky2: '#eaf7ef', land: '#a9cf9a', accent: '#2f8f6a',
       mapStart: '#f8e0c4', mapEnd: '#f5c9a4',
-      bgImage: 'assets/map/world-01.png'
+      bgImage: 'assets/map/world-01.jpg'
     },
     {
       key: 'baklava', index: 2, from: 51, to: 100,
-      name: 'Baklava Avlusu', subtitle: 'Fıstık ve şerbet',
-      desc: 'Baklava kuleleri, fıstık bahçeleri, şerbet çeşmeleri.',
+      name: 'Baklava Avlusu', subtitle: 'FÄ±stÄ±k ve ÅŸerbet',
+      desc: 'Baklava kuleleri, fÄ±stÄ±k bahÃ§eleri, ÅŸerbet Ã§eÅŸmeleri.',
       sweetStart: 1,
       sky1: '#fbe9c4', sky2: '#fdf4e0', land: '#d8bf86', accent: '#9a6a1e',
       mapStart: '#fbe9c4', mapEnd: '#e8c88d',
-      bgImage: 'assets/map/world-02.png'
+      bgImage: 'assets/map/world-02.jpg'
     },
     {
       key: 'kunefe', index: 3, from: 101, to: 150,
-      name: 'Künefe Bahçesi', subtitle: 'Kadayıf ve peynir',
-      desc: 'Künefe platformları, fıstık ağaçları, şerbet havuzları.',
+      name: 'KÃ¼nefe BahÃ§esi', subtitle: 'KadayÄ±f ve peynir',
+      desc: 'KÃ¼nefe platformlarÄ±, fÄ±stÄ±k aÄŸaÃ§larÄ±, ÅŸerbet havuzlarÄ±.',
       sweetStart: 2,
       sky1: '#ffe6c7', sky2: '#fff5e6', land: '#e0b884', accent: '#b46b21',
       mapStart: '#ffe6c7', mapEnd: '#eec39a',
-      bgImage: 'assets/map/world-03.png'
+      bgImage: 'assets/map/world-03.jpg'
     },
     {
       key: 'serbet', index: 4, from: 151, to: 200,
-      name: 'Şerbetli Tatlılar Çarşısı', subtitle: 'Geleneksel çarşı',
-      desc: 'Tulumba, şöbiyet, revani ve lokma tezgâhları.',
+      name: 'Åerbetli TatlÄ±lar Ã‡arÅŸÄ±sÄ±', subtitle: 'Geleneksel Ã§arÅŸÄ±',
+      desc: 'Tulumba, ÅŸÃ¶biyet, revani ve lokma tezgÃ¢hlarÄ±.',
       sweetStart: 3,
       sky1: '#f7dfe8', sky2: '#fdf1f5', land: '#dcaec0', accent: '#8e3f61',
       mapStart: '#f7dfe8', mapEnd: '#e7bccd',
-      bgImage: 'assets/map/world-04.png'
+      bgImage: 'assets/map/world-04.jpg'
     },
     {
       key: 'lokum', index: 5, from: 201, to: 250,
-      name: 'Lokum ve Helva Sarayı', subtitle: 'Renkli şekerler',
-      desc: 'Rengârenk lokum kuleleri, helva tepsileri, şeker bahçeleri.',
+      name: 'Lokum ve Helva SarayÄ±', subtitle: 'Renkli ÅŸekerler',
+      desc: 'RengÃ¢renk lokum kuleleri, helva tepsileri, ÅŸeker bahÃ§eleri.',
       sweetStart: 4,
       sky1: '#e5dcf6', sky2: '#f4effc', land: '#b9a8dd', accent: '#5b47a8',
       mapStart: '#e5dcf6', mapEnd: '#c9b9e8',
@@ -100,8 +100,8 @@
     },
     {
       key: 'sofra', index: 6, from: 251, to: 300,
-      name: 'Sultan Sofrası', subtitle: 'Büyük ziyafet',
-      desc: 'Altın tabaklar, tatlı tepsileri, saray mutfağı.',
+      name: 'Sultan SofrasÄ±', subtitle: 'BÃ¼yÃ¼k ziyafet',
+      desc: 'AltÄ±n tabaklar, tatlÄ± tepsileri, saray mutfaÄŸÄ±.',
       sweetStart: 5,
       sky1: '#ffe4c0', sky2: '#fff7e8', land: '#c9a05a', accent: '#8a5a13',
       mapStart: '#ffe9c8', mapEnd: '#dfbd82',
@@ -109,8 +109,8 @@
     },
     {
       key: 'istanbul', index: 7, from: 301, to: 350,
-      name: 'İstanbul Sarayları', subtitle: 'Boğaz kıyısı',
-      desc: 'Dolmabahçe esintisi, yalılar, köprüler ve deniz.',
+      name: 'Ä°stanbul SaraylarÄ±', subtitle: 'BoÄŸaz kÄ±yÄ±sÄ±',
+      desc: 'DolmabahÃ§e esintisi, yalÄ±lar, kÃ¶prÃ¼ler ve deniz.',
       sweetStart: 6,
       sky1: '#cbe6f7', sky2: '#eef8fd', land: '#8fbcd4', accent: '#1f6f9c',
       mapStart: '#d5eaf6', mapEnd: '#a9cfe3',
@@ -118,8 +118,8 @@
     },
     {
       key: 'sekerleme', index: 8, from: 351, to: 400,
-      name: 'Şekerleme Diyarı', subtitle: 'Masalsı dünya',
-      desc: 'Şeker kuleleri, meyveli tatlılar, eğlenceli dekorlar.',
+      name: 'Åekerleme DiyarÄ±', subtitle: 'MasalsÄ± dÃ¼nya',
+      desc: 'Åeker kuleleri, meyveli tatlÄ±lar, eÄŸlenceli dekorlar.',
       sweetStart: 0,
       sky1: '#ffd9e8', sky2: '#fff0f6', land: '#e9a8c4', accent: '#b83d74',
       mapStart: '#ffd9e8', mapEnd: '#f3b6cf',
@@ -127,8 +127,8 @@
     },
     {
       key: 'harem', index: 9, from: 401, to: 450,
-      name: 'Harem Bahçeleri', subtitle: 'Lale ve çini',
-      desc: 'Çini süslemeleri, lale bahçeleri, altın kameriyeler.',
+      name: 'Harem BahÃ§eleri', subtitle: 'Lale ve Ã§ini',
+      desc: 'Ã‡ini sÃ¼slemeleri, lale bahÃ§eleri, altÄ±n kameriyeler.',
       sweetStart: 2,
       sky1: '#f0e2ee', sky2: '#fbf3fa', land: '#c2a6c4', accent: '#6c3f7a',
       mapStart: '#f0e2ee', mapEnd: '#d3bcd6',
@@ -136,8 +136,8 @@
     },
     {
       key: 'ulusaray', index: 10, from: 451, to: 500,
-      name: 'Büyük Sultan Sarayı', subtitle: 'Final dünyası',
-      desc: 'Altın kubbeler, mermer merdivenler, muhteşem ziyafet salonu.',
+      name: 'BÃ¼yÃ¼k Sultan SarayÄ±', subtitle: 'Final dÃ¼nyasÄ±',
+      desc: 'AltÄ±n kubbeler, mermer merdivenler, muhteÅŸem ziyafet salonu.',
       sweetStart: 4,
       sky1: '#ffe8b8', sky2: '#fff9e6', land: '#d7b463', accent: '#8a6010',
       mapStart: '#ffe9bf', mapEnd: '#dcb96f',
@@ -152,7 +152,7 @@
     return REGIONS[REGIONS.length - 1];
   }
 
-  /* --------------------------------------------------------------- yardımcı */
+  /* --------------------------------------------------------------- yardÄ±mcÄ± */
   function rng(seed) {
     var s = seed >>> 0;
     return function () {
@@ -163,8 +163,8 @@
     };
   }
 
-  /* ---------------------------------------------------------- tahta şekilleri
-     Maske: 1 = oynanabilir kare, 0 = boşluk.                            */
+  /* ---------------------------------------------------------- tahta ÅŸekilleri
+     Maske: 1 = oynanabilir kare, 0 = boÅŸluk.                            */
   var SHAPES = {
     full: function (r, c, R, C) { return 1; },
     cross: function (r, c, R, C) {
@@ -214,13 +214,13 @@
     return mask;
   }
 
-  /* ------------------------------------------------------- ilk 50 bölüm şablonu
-     Her satır: [hamle, hedef puan, tahta, tipSayısı, hedefler, engeller]
+  /* ------------------------------------------------------- ilk 50 bÃ¶lÃ¼m ÅŸablonu
+     Her satÄ±r: [hamle, hedef puan, tahta, tipSayÄ±sÄ±, hedefler, engeller]
      hedefler: {jelly:n, chain:n, caramel:n, rock:n, ingredient:n}
      engeller:  {jelly:'all|edges|center|half', chain:'rows|cols|random',
                  caramel:'patches', rock:'corners|random'}                    */
   var TEMPLATES = [
-    /* 1-10 : saf eşleştirme, bol hamle */
+    /* 1-10 : saf eÅŸleÅŸtirme, bol hamle */
     { moves: 22, target: 3000, board: ['full', 8, 8], types: 5, goals: {} },
     { moves: 22, target: 3200, board: ['full', 8, 8], types: 5, goals: {} },
     { moves: 21, target: 3400, board: ['full', 8, 8], types: 5, goals: {} },
@@ -232,7 +232,7 @@
     { moves: 19, target: 4600, board: ['full', 9, 8], types: 5, goals: {} },
     { moves: 19, target: 4800, board: ['full', 9, 8], types: 6, goals: {} },
 
-    /* 11-20 : jöle (pudra şekeri) tanıtımı — bitişik bölgeler, bol hamle */
+    /* 11-20 : jÃ¶le (pudra ÅŸekeri) tanÄ±tÄ±mÄ± â€” bitiÅŸik bÃ¶lgeler, bol hamle */
     { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
     { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 11 }, obstacles: { jelly: 'center' } },
     { moves: 20, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 12 }, obstacles: { jelly: 'half' } },
@@ -244,7 +244,7 @@
     { moves: 22, target: 4200, board: ['cross', 9, 9], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'all' } },
     { moves: 24, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 12 }, obstacles: { jelly: 'all' }, hard: true },
 
-    /* 21-30 : zincir (tarihi kilit) — zincir ~3.5 hamle/adet */
+    /* 21-30 : zincir (tarihi kilit) â€” zincir ~3.5 hamle/adet */
     { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
     { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
     { moves: 24, target: 4400, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 4 }, obstacles: { jelly: 'half', chain: 'rows' } },
@@ -256,7 +256,7 @@
     { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 5, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' } },
     { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 6, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' }, hard: true },
 
-    /* 31-40 : çift kat jöle + kaya şekeri — kaya 2 vuruş: ~5.5 hamle/adet */
+    /* 31-40 : Ã§ift kat jÃ¶le + kaya ÅŸekeri â€” kaya 2 vuruÅŸ: ~5.5 hamle/adet */
     { moves: 26, target: 4600, board: ['full', 8, 8], types: 6, goals: { jelly: 8 }, obstacles: { jelly: 'all', jellyTier: 2 } },
     { moves: 28, target: 5000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'corners' } },
     { moves: 28, target: 5000, board: ['full', 9, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
@@ -268,7 +268,7 @@
     { moves: 38, target: 5800, board: ['hourglass', 9, 9], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows', rock: 'random' }, hard: true },
     { moves: 32, target: 5800, board: ['full', 9, 9], types: 7, goals: { jelly: 10, chain: 3, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true },
 
-    /* 41-50 : ilk bölgenin finali — malzeme düşürme (az renk = bol eşleşme) */
+    /* 41-50 : ilk bÃ¶lgenin finali â€” malzeme dÃ¼ÅŸÃ¼rme (az renk = bol eÅŸleÅŸme) */
     { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 6, ingredient: 1 }, obstacles: { jelly: 'center' } },
     { moves: 26, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 4, ingredient: 1 }, obstacles: { jelly: 'half' } },
     { moves: 22, target: 4000, board: ['full', 9, 8], types: 5, goals: { jelly: 6, chain: 2, ingredient: 2 }, obstacles: { jelly: 'half', chain: 'random' } },
@@ -281,8 +281,8 @@
     { moves: 40, target: 6200, board: ['full', 9, 9], types: 7, goals: { jelly: 4, chain: 2, rock: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true, boss: true }
   ];
 
-  /* ---------------------------------------------------- 51-500 için üreteç */
-  var HARD_EVERY = 10;   /* her 10. bölüm kurukafalı */
+  /* ---------------------------------------------------- 51-500 iÃ§in Ã¼reteÃ§ */
+  var HARD_EVERY = 10;   /* her 10. bÃ¶lÃ¼m kurukafalÄ± */
 
   function generateLevel(n) {
     if (n <= TEMPLATES.length) {
@@ -307,12 +307,12 @@
     var idx = n - region.from;
     var span = region.to - region.from;
 
-    /* Zorluk 0..1 arasında bölge içinde artar */
+    /* Zorluk 0..1 arasÄ±nda bÃ¶lge iÃ§inde artar */
     var k = span > 0 ? idx / span : 0;
     var hard = (n % HARD_EVERY === 0);
     var boss = (n === 500);
 
-    /* Tahta boyutu ve şekli — dünya ilerledikçe büyür ve çetrefilleşir */
+    /* Tahta boyutu ve ÅŸekli â€” dÃ¼nya ilerledikÃ§e bÃ¼yÃ¼r ve Ã§etrefilleÅŸir */
     var w = region.index;
     var sizePool = w <= 2 ? [8, 8, 9] : (w <= 6 ? [8, 9, 9] : [9, 9, 10]);
     var rows = sizePool[Math.floor(rnd() * sizePool.length)];
@@ -325,13 +325,13 @@
     else shapePool = ['hourglass', 'ring', 'towers', 'donut', 'gates', 'diamond'];
     var shape = shapePool[Math.floor(rnd() * shapePool.length)];
 
-    /* Hamle bütçesi modeli: her engelin empirik hamle maliyeti bilinir
-       (jöle katmanı ~2.5/hamle, zincir ~0.5/hamle, karamel ~0.9/hamle,
-       kaya 2 vuruş ~0.35/hamle, malzeme ~0.3/hamle). Bölge içinde
-       "gevşeklik" (slack) 1.6'dan 1.1'e iner; zor bölümler daha dardır. */
+    /* Hamle bÃ¼tÃ§esi modeli: her engelin empirik hamle maliyeti bilinir
+       (jÃ¶le katmanÄ± ~2.5/hamle, zincir ~0.5/hamle, karamel ~0.9/hamle,
+       kaya 2 vuruÅŸ ~0.35/hamle, malzeme ~0.3/hamle). BÃ¶lge iÃ§inde
+       "gevÅŸeklik" (slack) 1.6'dan 1.1'e iner; zor bÃ¶lÃ¼mler daha dardÄ±r. */
 
-    /* Zamanlı bölümler: 351+ içinde her 7. bölüm — sadece puan hedefi,
-       süre baskısı başlı başına zorluktur. */
+    /* ZamanlÄ± bÃ¶lÃ¼mler: 351+ iÃ§inde her 7. bÃ¶lÃ¼m â€” sadece puan hedefi,
+       sÃ¼re baskÄ±sÄ± baÅŸlÄ± baÅŸÄ±na zorluktur. */
     var timed = n >= 351 && n % 7 === 0;
 
     /* Hedefler */
@@ -342,18 +342,18 @@
 
     if (timed) {
       seconds = Math.max(60, 105 - Math.round(k * 30) - (hard ? 10 : 0));
-      /* deneyimli oyuncu saniyede ~80 puan üretir; hedef bunun %85'i */
+      /* deneyimli oyuncu saniyede ~80 puan Ã¼retir; hedef bunun %85'i */
       target = Math.round(seconds * 68 / 100) * 100;
       moves = Math.max(15, Math.round(seconds / 3.2));
     } else {
-      /* Hamle bütçesi modeli — maliyetler simülasyonla kalibre edildi:
-         jöle katmanı ~1.6 hamle, zincir ~3.5, karamel ~2.2,
-         kaya (2 vuruş) ~5.5, malzeme ~9 hamle. Dar tahtalarda
-         eşleşmeler seyreldiği için tahta faktörü uygulanır. */
+      /* Hamle bÃ¼tÃ§esi modeli â€” maliyetler simÃ¼lasyonla kalibre edildi:
+         jÃ¶le katmanÄ± ~1.6 hamle, zincir ~3.5, karamel ~2.2,
+         kaya (2 vuruÅŸ) ~5.5, malzeme ~9 hamle. Dar tahtalarda
+         eÅŸleÅŸmeler seyreldiÄŸi iÃ§in tahta faktÃ¶rÃ¼ uygulanÄ±r. */
       var M = Math.max(18, Math.min(42, 20 + Math.round(k * 10) + (boss ? 6 : 0) - (hard ? 2 : 0)));
       if (boss) M = Math.max(M, 36);
       var diff = 0.68 + k * 0.25 + (hard ? 0.04 : 0) + (boss ? -0.05 : 0);
-      /* bölge eşiği: yeni bölgenin ilk bölümleri soluklanma noktasıdır */
+      /* bÃ¶lge eÅŸiÄŸi: yeni bÃ¶lgenin ilk bÃ¶lÃ¼mleri soluklanma noktasÄ±dÄ±r */
       if (idx <= 2 && !boss) { diff *= 0.8; M += 2; }
       var budget = M * diff;
 
@@ -390,14 +390,14 @@
         cost += goals.ingredient * 9;
       }
 
-      /* örtüşme indirimi: tek hamle birden çok hedefe değer */
+      /* Ã¶rtÃ¼ÅŸme indirimi: tek hamle birden Ã§ok hedefe deÄŸer */
       var kinds = Object.keys(goals).length;
       if (kinds === 2) cost *= 0.85;
       else if (kinds === 3) cost *= 0.74;
       else if (kinds >= 4) cost *= 0.64;
       cost *= bf;
 
-      /* bütçeye sığdır */
+      /* bÃ¼tÃ§eye sÄ±ÄŸdÄ±r */
       var fit = function () {
         if (cost > budget && cost > 0) {
           var f = budget / cost;
@@ -409,8 +409,8 @@
         }
       };
       fit();
-      /* minimum sayılar bütçeyi aşıyorsa hedef türlerini bırak:
-         malzeme → kaya → zincir sırasıyla */
+      /* minimum sayÄ±lar bÃ¼tÃ§eyi aÅŸÄ±yorsa hedef tÃ¼rlerini bÄ±rak:
+         malzeme â†’ kaya â†’ zincir sÄ±rasÄ±yla */
       var recalc = function () {
         cost = (goals.jelly ? goals.jelly * tier * 1.6 : 0) +
           (goals.chain ? goals.chain * 3.5 : 0) +
@@ -435,13 +435,13 @@
       fit();
       recalc();
 
-      /* malzemeli bölümlerde az renk: bol eşleşme = bol düşüş.
-         Dar tahtalarda da renk azalt: eşleşme seçeneği çoğalsın. */
+      /* malzemeli bÃ¶lÃ¼mlerde az renk: bol eÅŸleÅŸme = bol dÃ¼ÅŸÃ¼ÅŸ.
+         Dar tahtalarda da renk azalt: eÅŸleÅŸme seÃ§eneÄŸi Ã§oÄŸalsÄ±n. */
       if (goals.ingredient) types = Math.min(types, 5);
       if (bf >= 1.4) types = Math.min(types, 6);
 
       moves = M;
-      /* dar tahtalarda kaskadlar küçülür; puan hedefi buna göre ölçeklenir */
+      /* dar tahtalarda kaskadlar kÃ¼Ã§Ã¼lÃ¼r; puan hedefi buna gÃ¶re Ã¶lÃ§eklenir */
       target = Math.round((moves * 215 / bf + 1200) / 100) * 100;
     }
 
@@ -464,13 +464,13 @@
   function finishLevel(n, cfg) {
     var region = regionOf(n);
     var mask = makeMask(cfg.shape, cfg.rows, cfg.cols);
-    var names = ['Gül Kapısı', 'Fıstık Çarşısı', 'Kadayıf Köşkü', 'Nazar Kulesi', 'Boğaz Yalısı',
-      'Kapalıçarşı', 'Sultan Sofrası', 'Tulumba Çeşmesi', 'Kestane Hanı', 'Revani Bahçesi',
-      'Şerbet Çeşmesi', 'Baklava Sofrası', 'Künefe Ocağı', 'Gül Bahçesi', 'Saray Mutfağı'];
+    var names = ['GÃ¼l KapÄ±sÄ±', 'FÄ±stÄ±k Ã‡arÅŸÄ±sÄ±', 'KadayÄ±f KÃ¶ÅŸkÃ¼', 'Nazar Kulesi', 'BoÄŸaz YalÄ±sÄ±',
+      'KapalÄ±Ã§arÅŸÄ±', 'Sultan SofrasÄ±', 'Tulumba Ã‡eÅŸmesi', 'Kestane HanÄ±', 'Revani BahÃ§esi',
+      'Åerbet Ã‡eÅŸmesi', 'Baklava SofrasÄ±', 'KÃ¼nefe OcaÄŸÄ±', 'GÃ¼l BahÃ§esi', 'Saray MutfaÄŸÄ±'];
 
     var name = names[(n - 1) % names.length];
     if (cfg.boss) name = 'Son Ziyafet';
-    else if (cfg.hard) name = name + ' · Kurukafa';
+    else if (cfg.hard) name = name + ' Â· Kurukafa';
 
     var stars = [
       cfg.target,
@@ -509,17 +509,17 @@
     };
   }
 
-  /* Dunyaya gore hangi tatlılar kullanılır? (palet kayması) */
+  /* Dunyaya gore hangi tatlÄ±lar kullanÄ±lÄ±r? (palet kaymasÄ±) */
   function sweetsForLevel(cfg) {
     var region = cfg.region || regionOf(cfg.number || 1);
     var start = (typeof region.sweetStart === 'number') ? region.sweetStart : 0;
-    /* 7 tatlı var; tür sayısı 7'yi geçemez ve tekrar etmez */
+    /* 7 tatlÄ± var; tÃ¼r sayÄ±sÄ± 7'yi geÃ§emez ve tekrar etmez */
     var n = Math.max(3, Math.min(cfg.types || 5, SWEETS.length));
     var out = [];
     for (var i = 0; i < n; i++) out.push((start + i) % SWEETS.length);
-    /* aynı renk iki kez girmesin (modulo taşması olursa) */
+    /* aynÄ± renk iki kez girmesin (modulo taÅŸmasÄ± olursa) */
     out = out.filter(function (v, i) { return out.indexOf(v) === i; });
-    /* ilk dünyada baklava ve fıstıklı lokum mutlaka bulunsun */
+    /* ilk dÃ¼nyada baklava ve fÄ±stÄ±klÄ± lokum mutlaka bulunsun */
     if (region.index === 1) {
       if (out.indexOf(0) === -1) out[out.length - 1] = 0;
       if (out.indexOf(1) === -1) out[out.length - 2] = 1;
@@ -528,14 +528,14 @@
   }
 
   /* ------------------------------------------------- gizli "Sultan Sevgisi"
-     Belgedeki gizli bonus bölümleri: 50, 100, 200, 350 ve 500. bölüm
-     3 yıldızla bitirilirse açılır. Haritada altın madalyon olarak görünür. */
+     Belgedeki gizli bonus bÃ¶lÃ¼mleri: 50, 100, 200, 350 ve 500. bÃ¶lÃ¼m
+     3 yÄ±ldÄ±zla bitirilirse aÃ§Ä±lÄ±r. Haritada altÄ±n madalyon olarak gÃ¶rÃ¼nÃ¼r. */
   var BONUS_LEVELS = [
-    { id: 'b50', after: 50, name: 'Sultan Sevgisi · Gül Ziyafeti' },
-    { id: 'b100', after: 100, name: 'Sultan Sevgisi · Fıstık Şöleni' },
-    { id: 'b200', after: 200, name: 'Sultan Sevgisi · Şerbet Gecesi' },
-    { id: 'b350', after: 350, name: 'Sultan Sevgisi · Boğaz Sofrası' },
-    { id: 'b500', after: 500, name: 'Sultan Sevgisi · Ebedi Ziyafet' }
+    { id: 'b50', after: 50, name: 'Sultan Sevgisi Â· GÃ¼l Ziyafeti' },
+    { id: 'b100', after: 100, name: 'Sultan Sevgisi Â· FÄ±stÄ±k ÅÃ¶leni' },
+    { id: 'b200', after: 200, name: 'Sultan Sevgisi Â· Åerbet Gecesi' },
+    { id: 'b350', after: 350, name: 'Sultan Sevgisi Â· BoÄŸaz SofrasÄ±' },
+    { id: 'b500', after: 500, name: 'Sultan Sevgisi Â· Ebedi Ziyafet' }
   ];
 
   function bonusFor(after) {
@@ -545,9 +545,9 @@
     return null;
   }
 
-  /* Bonus bölüm: kaynak bölümün tahtası, daha yüksek puan hedefi,
-     daha az hamle. Yıldızlar cömerttir (ödül bölümü).
-     Engeller tahtada kalır ama HEDEF yalnızca puandır — ödül bölümü. */
+  /* Bonus bÃ¶lÃ¼m: kaynak bÃ¶lÃ¼mÃ¼n tahtasÄ±, daha yÃ¼ksek puan hedefi,
+     daha az hamle. YÄ±ldÄ±zlar cÃ¶merttir (Ã¶dÃ¼l bÃ¶lÃ¼mÃ¼).
+     Engeller tahtada kalÄ±r ama HEDEF yalnÄ±zca puandÄ±r â€” Ã¶dÃ¼l bÃ¶lÃ¼mÃ¼. */
   function generateBonus(after) {
     var meta = bonusFor(after);
     if (!meta) return null;
@@ -561,102 +561,102 @@
     cfg.moves = Math.max(14, base.moves + 4);
     cfg.target = Math.round(base.target * 1.22 / 100) * 100;
     cfg.stars = [cfg.target, Math.round(cfg.target * 1.12 / 100) * 100, Math.round(cfg.target * 1.28 / 100) * 100];
-    /* yalnızca puan hedefi */
+    /* yalnÄ±zca puan hedefi */
     cfg.goals = { score: true };
     cfg.goalList = [{ type: 'score' }];
     cfg.timed = false;
     cfg.seconds = 0;
     return cfg;
   }
-  /* ------------------------------------------------------- metinler / övgüler */
+  /* ------------------------------------------------------- metinler / Ã¶vgÃ¼ler */
   var PRAISES = [
-    'MÜKEMMEL!', 'ŞERBETLİ!', 'SULTANLARA LAYIK!', 'ELHAMDÜLİLLAH!',
-    'Aman ne güzel!', 'Tatlı bir hamle!', 'Maşallah!', 'Bereket geldi!',
-    'Ne tatlı tesadüf!', 'Elinize sağlık!'
+    'MÃœKEMMEL!', 'ÅERBETLÄ°!', 'SULTANLARA LAYIK!', 'ELHAMDÃœLÄ°LLAH!',
+    'Aman ne gÃ¼zel!', 'TatlÄ± bir hamle!', 'MaÅŸallah!', 'Bereket geldi!',
+    'Ne tatlÄ± tesadÃ¼f!', 'Elinize saÄŸlÄ±k!'
   ];
 
-  /* Nida türleri (sözsüz; yerelleştirme gerektirmez) */
+  /* Nida tÃ¼rleri (sÃ¶zsÃ¼z; yerelleÅŸtirme gerektirmez) */
   var CUES = ['hah', 'ohh', 'oooh', 'hmm', 'hoo', 'aha', 'hey', 'sigh'];
 
-  /* Ekranda beliren övgü yazıları — metin olduğu için yerelleştirilebilir.
-     Ses tarafı sözsüzdür; yazı her dilde çevrilebilir. */
+  /* Ekranda beliren Ã¶vgÃ¼ yazÄ±larÄ± â€” metin olduÄŸu iÃ§in yerelleÅŸtirilebilir.
+     Ses tarafÄ± sÃ¶zsÃ¼zdÃ¼r; yazÄ± her dilde Ã§evrilebilir. */
   var SHOUTS = {
-    big: ['SULTANLARA LAYIK!', 'MAŞALLAH!', 'BÂREKALLAH!', 'AFERİN!'],
-    combo: ['ŞİFA OLSUN!', 'ÂLÂ, PEK ÂLÂ!', 'SARAYIN İHTİŞAMI!', 'BEREKET YAĞDI!'],
-    win: ['ELHAMDÜLİLLAH!', 'ZAFER BİZİMDİR!', 'ZİYAFET BAŞLASIN!'],
-    hardWin: ['ECDADIN GÜCÜ!', 'HÜNKÂR BEĞENDİ!'],
-    lose: ['BİR ÇAY MOLASI…'],
-    reward: ['AFİYET OLSUN!'],
+    big: ['SULTANLARA LAYIK!', 'MAÅALLAH!', 'BÃ‚REKALLAH!', 'AFERÄ°N!'],
+    combo: ['ÅÄ°FA OLSUN!', 'Ã‚LÃ‚, PEK Ã‚LÃ‚!', 'SARAYIN Ä°HTÄ°ÅAMI!', 'BEREKET YAÄDI!'],
+    win: ['ELHAMDÃœLÄ°LLAH!', 'ZAFER BÄ°ZÄ°MDÄ°R!', 'ZÄ°YAFET BAÅLASIN!'],
+    hardWin: ['ECDADIN GÃœCÃœ!', 'HÃœNKÃ‚R BEÄENDÄ°!'],
+    lose: ['BÄ°R Ã‡AY MOLASIâ€¦'],
+    reward: ['AFÄ°YET OLSUN!'],
     cues: CUES
   };
 
   var COMBO_WORDS = [
-    '', 'Tatlı Başlangıç', 'İkinci Kat Baklava', 'Gül Ziyafeti',
-    'Baklava Şöleni', 'Sultan Sofrası', 'Lokum Kasırgası'
+    '', 'TatlÄ± BaÅŸlangÄ±Ã§', 'Ä°kinci Kat Baklava', 'GÃ¼l Ziyafeti',
+    'Baklava ÅÃ¶leni', 'Sultan SofrasÄ±', 'Lokum KasÄ±rgasÄ±'
   ];
 
   var QUOTES = [
-    '“Bir lokum, bin kelamdan tatlıdır.”',
-    '“Tatlı yiyelim, tatlı konuşalım.”',
-    '“Baklava kırk kat ise, muhabbet bin kattır.”',
-    '“Künefe sıcak yenir, dostluk hiç soğumaz.”',
-    '“Sabırla dövülen akide, en tatlı şekere döner.”',
-    '“Kadayıfın teli ince, dostluğun bağı sıkı.”',
-    '“Sofrası şen olanın gönlü de şen olur.”',
-    '“Çay demlenmeden tatlı yenmez, âdet böyledir.”',
-    '“Her hamlede bir gül, her gülde bir dua.”',
-    '“Revani şerbetiyle, sofra bereketiyle güzeldir.”',
-    '“Nazar boncuğu kapıda, baklava tepsisi sofrada.”',
-    '“Tatlı dil yılanı deliğinden çıkarır, baklava ise kalpten.”'
+    'â€œBir lokum, bin kelamdan tatlÄ±dÄ±r.â€',
+    'â€œTatlÄ± yiyelim, tatlÄ± konuÅŸalÄ±m.â€',
+    'â€œBaklava kÄ±rk kat ise, muhabbet bin kattÄ±r.â€',
+    'â€œKÃ¼nefe sÄ±cak yenir, dostluk hiÃ§ soÄŸumaz.â€',
+    'â€œSabÄ±rla dÃ¶vÃ¼len akide, en tatlÄ± ÅŸekere dÃ¶ner.â€',
+    'â€œKadayÄ±fÄ±n teli ince, dostluÄŸun baÄŸÄ± sÄ±kÄ±.â€',
+    'â€œSofrasÄ± ÅŸen olanÄ±n gÃ¶nlÃ¼ de ÅŸen olur.â€',
+    'â€œÃ‡ay demlenmeden tatlÄ± yenmez, Ã¢det bÃ¶yledir.â€',
+    'â€œHer hamlede bir gÃ¼l, her gÃ¼lde bir dua.â€',
+    'â€œRevani ÅŸerbetiyle, sofra bereketiyle gÃ¼zeldir.â€',
+    'â€œNazar boncuÄŸu kapÄ±da, baklava tepsisi sofrada.â€',
+    'â€œTatlÄ± dil yÄ±lanÄ± deliÄŸinden Ã§Ä±karÄ±r, baklava ise kalpten.â€'
   ];
 
   var SWAP_FAIL = [
-    'Bu hamle tatlı olmadı…',
-    'Tatlılar nazlandı, biraz daha dene.',
-    'Burada bereket yok, başka yere bak.'
+    'Bu hamle tatlÄ± olmadÄ±â€¦',
+    'TatlÄ±lar nazlandÄ±, biraz daha dene.',
+    'Burada bereket yok, baÅŸka yere bak.'
   ];
 
   var WIN_LINES = [
-    'Tepsi seninle şenlendi!',
-    'Tatlılar senin ellerinde gül açtı.',
-    'Bereket tepsisi ağzına kadar doldu!'
+    'Tepsi seninle ÅŸenlendi!',
+    'TatlÄ±lar senin ellerinde gÃ¼l aÃ§tÄ±.',
+    'Bereket tepsisi aÄŸzÄ±na kadar doldu!'
   ];
 
   var LOSE_LINES = [
-    'Hamle bitti, tepsi dolmadı. Bir daha?',
-    'Tatlı bir mola vakti… ama hedefe az kaldı!',
-    'Tatlılar seni bekliyor, yeniden dene.'
+    'Hamle bitti, tepsi dolmadÄ±. Bir daha?',
+    'TatlÄ± bir mola vaktiâ€¦ ama hedefe az kaldÄ±!',
+    'TatlÄ±lar seni bekliyor, yeniden dene.'
   ];
 
   /* ------------------------------------------------------------- jokerler */
   var BOOSTERS = [
     {
       id: 'merdane', name: 'Saray Merdanesi', short: 'Merdane',
-      desc: 'Seçtiğin tek tatlıyı ya da engeli kırar.', icon: '🪵', cost: 90, uses: 1
+      desc: 'SeÃ§tiÄŸin tek tatlÄ±yÄ± ya da engeli kÄ±rar.', icon: 'ğŸªµ', cost: 90, uses: 1
     },
     {
-      id: 'kahve', name: 'Közde Kahve', short: 'Kahve',
-      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.', icon: '☕', cost: 120, uses: 2
+      id: 'kahve', name: 'KÃ¶zde Kahve', short: 'Kahve',
+      desc: 'Ä°ki komÅŸu tatlÄ±yÄ± hamle harcamadan yer deÄŸiÅŸtirir.', icon: 'â˜•', cost: 120, uses: 2
     },
     {
-      id: 'serbet', name: 'Şerbet Yağmuru', short: 'Şerbet',
-      desc: 'Seçtiğin satır ya da sütunu temizler.', icon: '💧', cost: 150, uses: 1
+      id: 'serbet', name: 'Åerbet YaÄŸmuru', short: 'Åerbet',
+      desc: 'SeÃ§tiÄŸin satÄ±r ya da sÃ¼tunu temizler.', icon: 'ğŸ’§', cost: 150, uses: 1
     },
     {
-      id: 'tepsi', name: 'Altın Tepsi', short: 'Tepsi',
-      desc: 'Tahtaya bir renk bombası yerleştirir.', icon: '🥮', cost: 200, uses: 1
+      id: 'tepsi', name: 'AltÄ±n Tepsi', short: 'Tepsi',
+      desc: 'Tahtaya bir renk bombasÄ± yerleÅŸtirir.', icon: 'ğŸ¥®', cost: 200, uses: 1
     },
     {
-      id: 'havan', name: 'Fıstık Havanı', short: 'Havan',
-      desc: 'Seçtiğin 3×3 alanı patlatır.', icon: '⚱️', cost: 170, uses: 1
+      id: 'havan', name: 'FÄ±stÄ±k HavanÄ±', short: 'Havan',
+      desc: 'SeÃ§tiÄŸin 3Ã—3 alanÄ± patlatÄ±r.', icon: 'âš±ï¸', cost: 170, uses: 1
     },
     {
       id: 'kahve5', name: 'Ekstra Hamle Kahvesi', short: '+5',
-      desc: 'Bitince 5 ekstra hamle verir.', icon: '➕', cost: 110, uses: 1
+      desc: 'Bitince 5 ekstra hamle verir.', icon: 'â•', cost: 110, uses: 1
     }
   ];
 
-  /* ------------------------------------------------------------ dışa açılan */
+  /* ------------------------------------------------------------ dÄ±ÅŸa aÃ§Ä±lan */
   global.BaklavaData = {
     sweets: SWEETS,
     regions: REGIONS,
