@@ -450,3 +450,36 @@ npm run ios:assets       # üçünü birden: icons + shots + sync
 İnceleme genellikle 24–48 saat sürer. İlk gönderimde 4.2 reddi gelirse
 §5.5'teki notu genişlet ve Game Center lider tablosunu ekran görüntüsüyle
 göster — bu projede o özellik zaten hazır.
+
+---
+
+## 12. Nerede kaldık (kod tarafı bitti)
+
+Son turda yapılanlar:
+
+| İş | Durum |
+|---|---|
+| Harita yolu piksel uzayına taşındı | ✅ `js/map.js` → `roadSvg` |
+| İki yanda gerçek mermer korkuluk (dikmeler + altın kiriş) | ✅ eğri boyunca, vektör |
+| Yol kenarı süsleri (köşk, çeşme, künefe, lale, fener…) | ✅ `js/map-props.js`, çakışma korumalı |
+| Fener silueti yenilendi (parti şapkası gibi duran üçgen gitti) | ✅ |
+| Mağaza görselleri 10 adet yeniden üretildi | ✅ `npm run shots` |
+| `npm run check` | ✅ 0 hata, 11 uyarı |
+| `www/` + `ios/App/App/public/` senkronu | ✅ `npm run ios:sync` |
+| Commit | ✅ `Harita: piksel uzayinda yol + gercek mermer korkuluk…` |
+
+**Kodda yapılacak iş kalmadı.** Sıradaki üç adım sende:
+
+1. **GitHub deposu** — bu klasörde `git remote` tanımlı değil. Codemagic
+   depoyu oradan okuyor:
+   ```powershell
+   git remote add origin https://github.com/<kullanici>/baklava-crush.git
+   git push -u origin main
+   ```
+2. **Apple Developer üyeliği** (§5.1) + App Store Connect kaydı (§5.2).
+3. **AdMob gerçek kimlikleri** (§4) → `testMode: false` → `npm run check`
+   → `npm run ios:sync` → Codemagic `ios-testflight` (§6.3).
+
+> Not: `www/` ve `ios/App/App/public/` her `npm run build` / `ios:sync`
+> ile yeniden üretilir; depoya girmeleri gerekmez (`.gitignore`'da).
+
