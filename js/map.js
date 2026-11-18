@@ -272,15 +272,146 @@
   /* --------------------------------------------------------------- çizim */
   var lastWidth = 0;
 
-  function roadSvg(d, h) {
-    return '<svg class="sc-road" viewBox="0 0 100 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+  /* ---------------------------------------------------------------- yol SVG
+     ÖNEMLİ: yol artık piksel uzayında çizilir (viewBox "0 0 genişlik yükseklik").
+     Eskiden viewBox "0 0 100 h" idi; x yüzde, y piksel olduğu için ölçek
+     oranı bozuktu — döndürülmüş hiçbir şekil (korkuluk dikmesi) doğru
+     görünemiyordu. Piksel uzayında 1 birim = 1 CSS px; dikmeler, korkuluk
+     kirişi ve gölgeler gerçek normal boyutlarında çizilir. */
+
+  /* Catmull-Rom eğrisini yoğun örnekle (her ~5 px'te bir nokta + teğet) */
+  function samplePath(pts, step) {
+    var out = [];
+    if (!pts || pts.length < 2) return out;
+    step = step || 6;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i],
+          p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+      var segLen = Math.sqrt((p2.x - p1.x) * (p2.x - p1.x) + (p2.y - p1.y) * (p2.y - p1.y));
+      var n = Math.max(2, Math.ceil(segLen / step));
+      for (var k = 0; k < n; k++) {
+        var t = k / n, u = 1 - t;
+        var a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+        out.push({
+          x: a * p1.x + b * c1x + c * c2x + d * p2.x,
+          y: a * p1.y + b * c1y + c * c2y + d * p2.y,
+          tx: 3 * u * u * (c1x - p1.x) + 6 * u * t * (c2x - c1x) + 3 * t * t * (p2.x - c2x),
+          ty: 3 * u * u * (c1y - p1.y) + 6 * u * t * (c2y - c1y) + 3 * t * t * (p2.y - c2y)
+        });
+      }
+    }
+    var last = pts[pts.length - 1];
+    var prev = out[out.length - 1] || { x: last.x, y: last.y - 1 };
+    out.push({ x: last.x, y: last.y, tx: last.x - prev.x, ty: last.y - prev.y });
+    return out;
+  }
+
+  /* Yoğun eğriyi normal yönünde kaydır. dist işaretli: + sağ, − sol. */
+  function offsetDense(dense, dist) {
+    var out = [];
+    for (var i = 0; i < dense.length; i++) {
+      var s = dense[i];
+      var m = Math.sqrt(s.tx * s.tx + s.ty * s.ty) || 1;
+      var nx = s.ty / m, ny = -s.tx / m;   /* teğet aşağı akarken sağ normal */
+      out.push({ x: s.x + nx * dist, y: s.y + ny * dist, nx: nx, ny: ny });
+    }
+    return out;
+  }
+
+  /* Yoğun noktalardan düz çizgi yolu (örnekler zaten ~6 px aralıklı) */
+  function polyPath(pts) {
+    if (!pts.length) return '';
+    var d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (var i = 2; i < pts.length; i += 2) {
+      d += ' L' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1);
+    }
+    var last = pts[pts.length - 1];
+    return d + ' L' + last.x.toFixed(1) + ' ' + last.y.toFixed(1);
+  }
+
+  var BALU_H = 15;       /* dikme yüksekliği (px) */
+  var BALU_GAP = 30;     /* dikme aralığı (px) — tırtık değil, tek tek sütun */
+
+  /* Korkuluk: taş kaide + oyma dikmeler + altın kiriş.
+     dist = yol merkezinden korkuluk TABANINA uzaklık (px, işaretli).
+     Dikmeler ekranda DİKEY durur (harita 2.5D), kiriş de taban çizgisinin
+     BALU_H kadar yukarısından geçer — böylece korkuluk tek parça okunur. */
+  function railHtml(dense, dist, baluId) {
+    var base = offsetDense(dense, dist);
+    var dBase = polyPath(base);
+    var dCap = polyPath(base.map(function (p) {
+      return { x: p.x, y: p.y - BALU_H };
+    }));
+
+    /* Dikmeler — eğri boyunca eşit yay uzunluğunda */
+    var posts = '';
+    var acc = BALU_GAP * 0.55, next = acc;
+    for (var i = 1; i < base.length; i++) {
+      var dx = base[i].x - base[i - 1].x, dy = base[i].y - base[i - 1].y;
+      acc += Math.sqrt(dx * dx + dy * dy);
+      if (acc < next) continue;
+      next += BALU_GAP;
+      var p = base[i];
+      posts += '<use href="#' + baluId + '" transform="translate(' + p.x.toFixed(1) + ' ' +
+        p.y.toFixed(1) + ')"/>';
+    }
+
+    return '<path class="rl-shadow" d="' + dBase + '"/>' +
+      '<path class="rl-base" d="' + dBase + '"/>' +
+      posts +
+      '<path class="rl-cap" d="' + dCap + '"/>' +
+      '<path class="rl-cap-hi" d="' + dCap + '"/>';
+  }
+
+  /* Tek dikme tanımı — her dünya kendi <defs>'ini taşır (id benzersiz).
+     Renkler satır içi `style` ile verilir: `.sc-road path { fill: none }`
+     kuralı sunum özniteliklerini (fill="...") ezer, satır içi stil ezmez. */
+  function balusterDefs(id) {
+    var M = 'style="fill:#fbf3df;stroke:#d9c9a3;stroke-width:.7"';
+    var S = 'style="fill:#efe2c2;stroke:#d9c9a3;stroke-width:.6"';
+    return '<defs><g id="' + id + '">' +
+        '<path ' + M + ' d="M-3 0 C-4 -4.4 -2.3 -8.4 -3.2 -12 L3.2 -12 C2.3 -8.4 4 -4.4 3 0 Z"/>' +
+        '<rect ' + S + ' x="-4.1" y="-14" width="8.2" height="2.6" rx="1.2"/>' +
+        '<rect ' + S + ' x="-4.7" y="-2.2" width="9.4" height="2.8" rx="1.2"/>' +
+        '<path style="fill:none;stroke:#fffdf4;stroke-width:1.2;stroke-linecap:round" d="M-1.7 -1.9 L-2 -11"/>' +
+      '</g></defs>';
+  }
+
+  /* Yol + iki yanında gerçek korkuluk (referanstaki mermer korkuluk dili).
+     worldId: her dünyanın kendi dikme tanımı için benzersiz kimlik. */
+  function roadSvg(points, h, width, worldId) {
+    var road = L.roadPx(width);
+    var W = width || L.band.maxWidth;
+    var baluId = 'bc-balu-' + worldId;
+
+    /* yol merkez çizgisi, piksel uzayında */
+    var centre = [];
+    for (var i = 0; i < points.length; i++) {
+      centre.push({ x: points[i].x / 100 * W, y: points[i].y });
+    }
+    var d = L.smoothPath(centre);
+
+    var rails = '';
+    var dense = samplePath(centre, 6);
+    if (dense.length > 2) {
+      /* taş korkuluk, altın kenarın hemen dışında */
+      rails = railHtml(dense, -(road / 2 + 4.5), baluId) +
+              railHtml(dense, road / 2 + 4.5, baluId);
+    }
+
+    var defs = balusterDefs(baluId);
+
+    return '<svg class="sc-road" viewBox="0 0 ' + W + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      defs +
       '<path class="rd-shadow" d="' + d + '"/>' +
       '<path class="rd-rim" d="' + d + '"/>' +
       '<path class="rd-rail" d="' + d + '"/>' +
-      '<path class="rd-baluster" d="' + d + '"/>' +
       '<path class="rd-rail-hi" d="' + d + '"/>' +
       '<path class="rd-marble" d="' + d + '"/>' +
       '<path class="rd-stitch" d="' + d + '"/>' +
+      rails +
     '</svg>';
   }
 
@@ -303,15 +434,11 @@
   }
 
   /* Yolun iki yanını dolduran bahçe süsleri: fener, çalı, servi.
-     Her 3 düğümde bir, yolun ters tarafına yerleşir. Düğüm başına tek SVG. */
+     Her düğümde bir tanesi, yolun ters tarafına yerleşir.
+     NOT: Fener sprite'ı js/map-props.js'teki tek tanımdan gelir — iki ayrı
+     fener çizimi tutmak stil ayrışmasına yol açıyordu. */
   var DECO_SPRITES = {
-    lamp: '<svg viewBox="0 0 40 76" aria-hidden="true">' +
-      '<rect x="17.5" y="34" width="5" height="42" rx="2.4" fill="#b08a34"/>' +
-      '<rect x="13" y="72" width="14" height="4" rx="2" fill="#9a7a2c"/>' +
-      '<circle cx="20" cy="30" r="14" fill="#ffe1a0" opacity=".45"/>' +
-      '<path d="M20 8 L30 24 H10 Z" fill="#ffdf8e"/>' +
-      '<path d="M20 8 L30 24 H10 Z" fill="none" stroke="#c9962c" stroke-width="2"/>' +
-      '<circle cx="20" cy="6" r="3" fill="#e8c766"/></svg>',
+    lamp: null,   /* çalışma anında map-props'tan alınır */
     bush: '<svg viewBox="0 0 64 40" aria-hidden="true">' +
       '<ellipse cx="32" cy="34" rx="28" ry="7" fill="#8a6a2c" opacity=".18"/>' +
       '<circle cx="20" cy="24" r="12" fill="#7fae6a"/>' +
@@ -324,11 +451,20 @@
       '<path d="M18 84 C11 62 13 34 18 12" fill="none" stroke="#4f7d53" stroke-width="1.6" opacity=".7"/></svg>'
   };
 
-  var DECO_W = { lamp: 34, bush: 62, cypress: 32 };
+  function decoSpriteHtml(sprite) {
+    if (sprite === 'lamp') {
+      var MP = global.BaklavaMapProps;
+      if (MP && MP.lamp) return MP.lamp;
+      return '';
+    }
+    return DECO_SPRITES[sprite] || '';
+  }
+
+  var DECO_W = { lamp: 44, bush: 62, cypress: 32 };
 
   /* Süsler yolu takip eder: düğümün iki yanına, yolun dışına yerleşir.
      Sıra: çalı, servi, fener → referanstaki bahçe ritmi. */
-  function decorHtml(points) {
+  function decorHtml(points, width) {
     var out = '';
     var order = ['bush', 'cypress', 'lamp', 'cypress', 'bush'];
     var lastRight = null;
@@ -344,19 +480,23 @@
       }
       lastRight = side === 'right';
 
-      out += decoSprite(sprite, side, p);
+      out += decoSprite(sprite, side, p, width);
     }
     return out;
   }
 
-  function decoSprite(sprite, side, p) {
-    /* yolun yarı genişliği %11 kabul edilir; süs onun dışında durur */
-    var off = sprite === 'bush' ? 15 : 13;
-    var x = side === 'right' ? p.x + off : p.x - off;
+  function decoSprite(sprite, side, p, width) {
+    var html = decoSpriteHtml(sprite);
+    if (!html) return '';
+    /* korkuluk ≈16 px; süs onun da dışında durur */
+    var W0 = width || L.band.maxWidth;
+    var roadPx = L.roadPx ? L.roadPx(W0) : W0 * 0.22;
+    var gapPct = (roadPx / 2 + 20 + DECO_W[sprite] * 0.25) / W0 * 100;
+    var x = side === 'right' ? p.x + gapPct : p.x - gapPct;
     x = Math.max(5, Math.min(95, x));
     return '<span class="sc-deco sc-deco-' + sprite + ' is-' + side + '"' +
       ' style="left:' + x.toFixed(1) + '%;top:' + Math.round(p.y) + 'px;width:' +
-      DECO_W[sprite] + 'px">' + DECO_SPRITES[sprite] + '</span>';
+      DECO_W[sprite] + 'px">' + html + '</span>';
   }
 
   Map.render = function (opts) {
@@ -378,7 +518,6 @@
       var completed = done === levels;
 
       var geo = L.bandPoints(region, width);
-      var d = L.smoothPath(geo.path);
       var decor = L.decor(region.index);
 
       var heroH = geo.hero;
@@ -419,7 +558,9 @@
       html += propHtml(region);
 
       html += '<div class="sc-stage" style="height:' + geo.height + 'px">' +
-        roadSvg(d, geo.height) + decorHtml(geo.points) + nodes +
+        roadSvg(geo.path, geo.height, width, region.index) + decorHtml(geo.points, width) +
+        (global.BaklavaMapProps ? global.BaklavaMapProps.place(geo.points, width, region.index) : '') +
+        nodes +
       '</div>';
 
       html += '<div class="sc-gate' + (completed ? ' open' : '') + '">' +

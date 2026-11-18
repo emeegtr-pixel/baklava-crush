@@ -64,6 +64,7 @@
 
     A.closeModal();
     A.showScreen('game');
+    A.setRegionBackdrop(n);
     A.measure();
     A.rebuildTiles();
     A.updateHUD();
@@ -115,6 +116,7 @@
 
     A.closeModal();
     A.showScreen('game');
+    A.setRegionBackdrop(after);
     A.measure();
     A.rebuildTiles();
     A.updateHUD();
@@ -1225,8 +1227,10 @@
       '</div>' +
       '<p class="set-note">İlerlemen bu cihazda saklanır. Canların 30 dakikada bir yenilenir.</p>' +
       '<div class="actions">' +
+        '<button class="btn soft wide" id="setHelp">Nasıl Oynanır?</button>' +
         '<button class="btn soft wide" id="setAccount">Hesap ve Bulut Kayıt</button>' +
         '<button class="btn soft wide" id="setPrivacy">Gizlilik Politikası</button>' +
+        '<button class="btn soft wide" id="setAdPrefs">Reklam Tercihleri</button>' +
         '<button class="btn ghost wide" id="setReset">İlerlemeyi Sıfırla</button>' +
         '<button class="btn wide" id="setClose">Kapat</button>' +
       '</div>', 'settings'
@@ -1241,7 +1245,22 @@
       s.voice = vc.checked; A.save(); updateSoundUI();
       if (s.voice) { A.Sound.unlock(); A.Nida.say('hello'); } else A.Nida.stop();
     });
-    A.bindModal('setPrivacy', function () { window.open('privacy.html', '_blank'); });
+    A.bindModal('setHelp', function () { showHelp(); });
+    A.bindModal('setPrivacy', function () { showPrivacy(); });
+    A.bindModal('setAdPrefs', function () {
+      /* Google UMP: kullanıcı rızasını istediği zaman değiştirebilmeli */
+      var M = global.BaklavaAdMob;
+      if (M && M.isNative && M.isNative() && M.configured && M.configured()) {
+        var P = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.AdMob;
+        if (P && P.showPrivacyOptionsForm) {
+          P.showPrivacyOptionsForm().then(function () {
+            A.toast('Reklam tercihleri güncellendi.', 1800);
+          }).catch(function () { A.toast('Tercihler şu an açılamıyor.', 1800); });
+          return;
+        }
+      }
+      A.toast('Reklam tercihleri bu sürümde geçerli değil.', 1800);
+    });
     A.bindModal('setAccount', function () { A.closeModal(); openAccount(); });
     A.bindModal('setReset', function () {
       if (!window.confirm('Tüm ilerleme silinsin mi? Bu işlem geri alınamaz.')) return;
@@ -1250,6 +1269,25 @@
     });
     A.bindModal('setClose', function () { A.closeModal(); });
   }
+
+  /* Gizlilik politikası: native kabukta uygulamadan çıkılmaz (App Store
+     5.1.1 — politika uygulama içinden okunabilmeli). */
+  function showPrivacy() {
+    var native = !!(global.Capacitor && global.Capacitor.isNativePlatform &&
+      global.Capacitor.isNativePlatform());
+    if (!native) { window.open('privacy.html', '_blank'); return; }
+    A.openModal(
+      '<div class="eyebrow">Gizlilik</div>' +
+      '<h2>Gizlilik Politikası</h2>' +
+      '<div class="privacy-frame"><iframe src="privacy.html" title="Gizlilik Politikası" loading="lazy"></iframe></div>' +
+      '<div class="actions" style="margin-top:12px">' +
+        '<button class="btn wide" id="privacyClose">Kapat</button>' +
+      '</div>', 'privacy'
+    );
+    A.bindModal('privacyClose', function () { A.closeModal(); });
+  }
+
+  A.showPrivacy = showPrivacy;
 
   function openBuyLives() {
     var s = A.state;
@@ -1584,6 +1622,10 @@
     var shopBtn = A.$('shopBtn');
     if (shopBtn) shopBtn.addEventListener('click', function () { A.Sound.click(); openShop(); });
 
+    /* Hedef şeridindeki dükkân düğmesi (iPhone'da başlıktaki dükkân gizli) */
+    var shopBtnGame = A.$('shopBtnGame');
+    if (shopBtnGame) shopBtnGame.addEventListener('click', function () { A.Sound.click(); openShop(); });
+
     var backBtn = A.$('backBtn');
     if (backBtn) backBtn.addEventListener('click', function () {
       A.closeModal();
@@ -1671,6 +1713,34 @@
   }
 
   A.showHelp = showHelp;
+  A.openSettings = openSettings;
+  A.showOutOfLives = showOutOfLives;
+
+  /* Bölüm sonu penceresini oyunun kendi koduyla açmak için (test ve mağaza
+     ekran görüntüsü üretimi kullanır; oyuncu akışını değiştirmez). */
+  A.finishLevel = onWin;
+
+  /* Bölgenin harita resmi oyun ekranının arkasına soluk bir doku olarak
+     serilir. Tahta genişlikle sınırlı olduğu için uzun telefonlarda kalan
+     alan boş beyaz kalmaz; sahne sürekliliği korunur. */
+  A.setRegionBackdrop = function (level) {
+    var el = A.el.gameScreen;
+    if (!el || !D.regionOf) return;
+    try {
+      var r = D.regionOf(level || 1);
+      /* Kök-göreli yol: değer css/ios.css içinde kullanıldığı için göreli
+         yol stylesheet'e göre çözülürdü (css/assets/... → 404). */
+      var img = r && r.bgImage ? '/' + r.bgImage.replace(/^\.?\//, '') : '';
+      el.style.setProperty('--region-bg', img ? 'url("' + img + '")' : 'none');
+      el.setAttribute('data-region', (r && r.key) || '');
+
+      /* bölge levhası (yalnızca uygulamada görünür) */
+      var name = A.$('regionName');
+      var sub = A.$('regionSub');
+      if (name && r) name.textContent = r.name;
+      if (sub && r) sub.textContent = 'Dünya ' + r.index + ' · Bölüm ' + r.from + '–' + r.to;
+    } catch (e) { /* yoksay */ }
+  };
 
   function showIntro() {
     A.state.seenIntro = true;

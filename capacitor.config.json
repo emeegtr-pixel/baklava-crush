@@ -4,27 +4,34 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "ios": {
-    "contentInset": "always",
+    "contentInset": "never",
     "scheme": "BaklavaCrush",
-    "limitsNavigationsToAppBoundDomains": true
+    "limitsNavigationsToAppBoundDomains": true,
+    "backgroundColor": "#0b3d31"
+  },
+  "android": {
+    "backgroundColor": "#0b3d31",
+    "allowMixedContent": false
   },
   "server": {
     "iosScheme": "capacitor",
     "allowNavigation": [
-      "www.baklavacrush.com"
+      "www.baklavacrush.com",
+      "baklavacrush.com"
     ]
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1200,
+      "launchShowDuration": 900,
       "launchAutoHide": true,
-      "backgroundColor": "#fcfcfe",
+      "backgroundColor": "#0b3d31",
       "iosSpinnerStyle": "small",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#fcfcfe"
+      "backgroundColor": "#fcfcfe",
+      "overlaysWebView": false
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon",

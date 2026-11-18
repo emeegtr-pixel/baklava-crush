@@ -20,6 +20,15 @@
   var native = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
   var P = (C && C.Plugins) || {};
 
+  /* CSS katmanı (css/ios.css) yalnızca native kabukta tam ekran kurallarını
+     uygular; sınıf ilk boyamadan önce eklenir. */
+  if (native) {
+    try {
+      document.documentElement.classList.add('native-app');
+      document.body.classList.add('native-app');
+    } catch (e) { /* yoksay */ }
+  }
+
   function platform() {
     try { return C && C.getPlatform ? C.getPlatform() : 'web'; } catch (e) { return 'web'; }
   }
@@ -137,9 +146,48 @@
     } catch (e) { /* yoksay */ }
   };
 
+  /* ------------------------------------------------- banner yerleşimi
+     AdMob banner WebView'in ALTINA bindirilir; içerik onun altında kalmasın
+     diye gövdeye ölçü kadar boşluk bırakılır (css/ios.css). */
+  Native.setBannerSpace = function (px) {
+    if (!native) return;
+    var h = Math.max(0, Math.round(px || 0));
+    try {
+      document.documentElement.style.setProperty('--ad-banner-h', h + 'px');
+      document.body.classList.toggle('has-banner', h > 0);
+    } catch (e) { /* yoksay */ }
+  };
+
+  /* uygulama arka plana geçerken ilerlemeyi kaydet */
+  Native.onPause = function (handler) {
+    if (!AppPlugin || !AppPlugin.addListener) return;
+    try {
+      AppPlugin.addListener('appStateChange', function (st) {
+        if (!st || st.isActive) return;
+        if (typeof handler === 'function') handler();
+      });
+    } catch (e) { /* yoksay */ }
+  };
+
   Native.isNative = function () { return native; };
   Native.platform = platform;
   Native.wireGame = wireGame;
+
+  /* iOS'ta donanım geri tuşu yok: oyun içindeyken haritaya dönüşü
+     sol üstteki düğme sağlar. Android'de sistem tuşu bağlanır. */
+  Native.bindSystem = function (api) {
+    if (!native || !api) return;
+    Native.applyChrome();
+    if (platform() === 'android') {
+      Native.onBack(function () {
+        if (api.el && api.el.overlay && !api.el.overlay.hidden) { api.closeModal(); return; }
+        if (api.state && api.state.view === 'game') { api.showScreen('map'); }
+      });
+    }
+    Native.onPause(function () {
+      try { if (api.save) api.save(); } catch (e) { /* yoksay */ }
+    });
+  };
 
   global.BaklavaNative = Native;
 })(window);

@@ -10,6 +10,9 @@ www/
 # LAN test sunucusunun ürettiği kendinden imzalı sertifika
 dev/.certs/
 
+# geliştirme sırasında üretilen geçici ekran görüntüleri
+dev/shots/
+
 # iOS derleme artıkları (ios/ klasörü Xcode ile oluşturulur, tutulur;
 # ancak build çıktıları ve Pods hariç)
 ios/App/build/

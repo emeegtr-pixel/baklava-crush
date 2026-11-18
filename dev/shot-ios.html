@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>iOS görünüm laboratuvarı</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1a1a1a; overflow: hidden; width: 100%; height: 100%; }
+  iframe { display: block; position: absolute; top: 0; left: 0; border: 0; }
+</style>
+</head><body>
+<!--
+  Geliştirme aracı (yayına girmez).
+
+    dev/shot-ios.html?m=map                  → saray haritası
+    dev/shot-ios.html?m=level&n=12           → 12. bölüm
+    dev/shot-ios.html?m=win&n=12             → bölüm sonu ödülü
+
+  Adrese &native=1 eklenirse oyun kendisini iOS uygulaması gibi çalıştırır
+  (native-app sınıfı + native'e özel CSS katmanı). App Store ekran
+  görüntüleri bu modda üretilir.
+-->
+<iframe id="s"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var mode = q.get('m') || 'map';
+  var level = q.get('n') || '';
+  var native = q.get('native') === '1';
+  var width = Number(q.get('w') || 440);
+  var height = Number(q.get('h') || 956);
+
+  var s = document.getElementById('s');
+  s.style.width = width + 'px';
+  s.style.height = height + 'px';
+
+  var src = '../index.html' + (native ? '?nativePreview=1' : '');
+  s.src = src;
+
+  var tries = 0;
+  function boot() {
+    var w = s.contentWindow;
+    if (!w || !w.BaklavaApp || !w.BaklavaApp.state) {
+      if (tries++ < 80) setTimeout(boot, 100);
+      return;
+    }
+    var A = w.BaklavaApp;
+    try {
+      A.state.seenIntro = true;
+      A.closeModal();
+      A.state.lives = 4;
+      A.state.coins = 1240;
+
+      /* u=120 → o bölüme kadar ilerlemiş gibi göster (harita önizlemesi) */
+      var upTo = Number(q.get('u') || 0);
+      if (upTo > 0) {
+        A.state.unlocked = Math.max(A.state.unlocked || 1, upTo);
+        for (var n = 1; n < upTo; n++) {
+          A.state.stars[n] = (n % 3) + 1;
+          A.state.best[n] = 4200;
+        }
+      }
+
+      if (mode === 'map') {
+        A.showScreen('map');
+        A.Map.render();
+      } else if (mode === 'level') {
+        A.startLevel(Number(level || 12));
+      } else if (mode === 'win') {
+        A.startLevel(Number(level || 12));
+        var st = A.state;
+        /* vitrin görüntüsü: üç yıldızı aşan bir skor (gerçek 3 yıldız eşiği) */
+        var top = (st.cfg.stars && st.cfg.stars[2]) || st.cfg.target;
+        st.score = Math.round(Math.max(top * 1.18, st.cfg.target * 1.24));
+        A.updateHUD();
+        if (A.finishLevel) A.finishLevel();
+      } else if (mode === 'lives') {
+        A.showScreen('map');
+        A.Map.render();
+        A.state.lives = 0;
+        A.updateChrome();
+        if (A.showOutOfLives) A.showOutOfLives(1);
+      } else if (mode === 'settings') {
+        A.showScreen('map');
+        A.Map.render();
+        A.openSettings();
+      }
+    } catch (e) { /* laboratuvar */ }
+  }
+  s.addEventListener('load', function () { setTimeout(boot, 220); });
+})();
+</script>
+</body></html>

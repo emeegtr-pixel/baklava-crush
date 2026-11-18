@@ -581,6 +581,98 @@ button { font-family: inherit; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* --------------------------------------------------------------------------
+   BÖLÜM MADALYONU + BÖLGE ADI
+   Küçük altın madalyonda bölüm numarası; yanında bölge adı.
+   -------------------------------------------------------------------------- */
+.gb-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 210deg, #8a6812, #f7dfa0 16%, #c9a227 34%, #fff6d6 50%, #b8892c 68%, #f7dfa0 84%, #8a6812);
+  box-shadow:
+    0 0 0 2px #fffdf6,
+    0 0 0 3px rgba(201, 162, 39, .75),
+    0 4px 10px rgba(138, 104, 18, .28);
+}
+.gb-medal b {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffffff, #fdf8ee 46%, #efe6cf);
+  font-family: var(--font-display);
+  font-size: .86rem;
+  font-weight: 700;
+  color: #6d4f0c;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(160, 140, 90, .22);
+}
+
+.gamebar-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.gb-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.gb-kicker {
+  font-size: .5rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--silver-deep);
+}
+.gamebar .gb-name {
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   ÜST BAR KAYNAK KAPSÜLLERİ (altın · can)
+   -------------------------------------------------------------------------- */
+.game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 99px;
+  font-size: .74rem;
+  font-weight: 800;
+  color: #5c4408;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fffdf6, #f6f1e2 58%, #e9e2cf);
+  border: 1px solid rgba(201, 162, 39, .6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(160, 145, 105, .3),
+    0 3px 8px rgba(110, 95, 50, .16);
+  white-space: nowrap;
+}
+.game-pill .gp-ico { font-size: .82rem; line-height: 1; }
+.game-pill.coins { color: #7a5c10; }
+.game-pill.lives { gap: 5px; color: #8d2f28; }
+.game-pill.lives .hearts { font-size: .7rem; letter-spacing: -.08em; }
+.game-pill .life-timer {
+  font-size: .56rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--silver-deep);
+  letter-spacing: 0;
+}
 .gamebar-actions { margin-left: auto; }
 .gamebar .wallet-pill { padding: 5px 10px; font-size: .78rem; gap: 5px; }
 
@@ -597,20 +689,110 @@ button { font-family: inherit; }
 /* HUD sütunu */
 .hud-rail { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 
-.hud-card {
+/* --------------------------------------------------------------------------
+   HAMLE MADALYONU
+   Altın halkalı yuvarlak madalyon: kalan hamle (süreli bölümde saniye).
+   Eski iki büyük kartın yerini alır; dikey alan kazanılır ve değer öne çıkar.
+   -------------------------------------------------------------------------- */
+.moves-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 132px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 50%;
+  isolation: isolate;
   background:
-    linear-gradient(165deg, #ffffff 0%, #f2f5fa 52%, #dfe5ee 100%);
-  border: 1px solid rgba(201, 162, 39, .5);
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #f6f8fc 38%, #e6ebf3 72%, #d3dae5 100%);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .95),
+    inset 0 -6px 14px rgba(150, 165, 190, .28),
+    0 10px 22px rgba(120, 135, 160, .22);
+}
+
+/* altın halka — yalnızca dış bant görünür, iç yüz beyaz kalır */
+.mv-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg,
+    #8a6812, #f7dfa0 14%, #c9a227 30%, #fff6d6 46%,
+    #b8892c 62%, #f7dfa0 80%, #8a6812 100%);
+  box-shadow: 0 6px 14px rgba(138, 104, 18, .28);
+  -webkit-mask: radial-gradient(circle,
+    transparent 0 calc(50% - 5px), #000 calc(50% - 4.2px));
+  mask: radial-gradient(circle,
+    transparent 0 calc(50% - 5px), #000 calc(50% - 4.2px));
+  pointer-events: none;
+}
+
+.mv-value,
+.mv-label,
+.mv-sub { position: relative; z-index: 1; }
+
+.mv-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold-deep);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 #fff, 0 0 18px rgba(232, 199, 102, .55);
+}
+
+.mv-label {
+  font-size: .56rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--silver-deep);
+}
+
+.mv-sub {
+  font-size: .54rem;
+  letter-spacing: .06em;
+  color: var(--ink-faint);
+}
+
+.moves-card.low {
+  border-color: rgba(184, 52, 47, .6);
+}
+.moves-card.low .mv-value {
+  color: var(--danger);
+  animation: lowPulse 1s ease-in-out infinite;
+}
+.moves-card.low .mv-ring {
+  background: conic-gradient(from 210deg,
+    #6d1a17, #f0a09a 14%, #b8342f 30%, #ffd9d4 46%,
+    #922420 62%, #f0a09a 80%, #6d1a17 100%);
+}
+@keyframes lowPulse { 50% { transform: scale(1.07); } }
+
+/* --------------------------------------------------------------------------
+   PUAN BANDI
+   -------------------------------------------------------------------------- */
+.score-block {
+  position: relative;
+  width: 100%;
+  padding: 8px 12px 10px;
   border-radius: 14px;
-  padding: 10px 12px 9px;
+  background: linear-gradient(165deg, #ffffff 0%, #f2f5fa 52%, #dfe5ee 100%);
+  border: 1px solid rgba(201, 162, 39, .5);
   box-shadow:
     inset 0 1px 0 #fff,
     inset 0 0 0 3px rgba(255, 255, 255, .5),
     inset 0 -1px 0 rgba(150, 162, 178, .45),
     0 8px 18px rgba(120, 135, 160, .18);
 }
-.hud-card::before {
+.score-block::before {
   content: "";
   position: absolute;
   inset: 5px;
@@ -618,31 +800,69 @@ button { font-family: inherit; }
   border: 1px solid rgba(201, 162, 39, .22);
   pointer-events: none;
 }
-.hud-label {
-  display: block;
+.sb-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sb-label {
   font-size: .6rem;
   letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--silver-deep);
   font-weight: 700;
 }
-.hud-value {
+.sb-target {
+  font-size: .6rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sb-value {
+  position: relative;
+  display: block;
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 1.15;
   color: var(--gold-deep);
-  display: block;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   text-shadow: 0 1px 0 #fff;
 }
-.hud-sub {
-  display: block;
-  font-size: .66rem;
-  color: var(--ink-faint);
+.score-block .progress { position: relative; margin-top: 6px; }
+
+/* Hedef yoksa (yalnızca puan hedefli bölüm): eylemler sağa yaslanır */
+.goals-rail.no-goals .goal-list { flex: 1 1 auto; }
+.goals-rail.no-goals .rail-actions { margin-left: auto; }
+
+/* Hedef şeridindeki eylem düğmeleri (dükkân + yeniden başlat) */
+.rail-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
 }
-#movesCard .hud-value { color: var(--gold-deep); }
-#movesCard.low .hud-value { color: var(--danger); animation: lowPulse 1s ease-in-out infinite; }
-@keyframes lowPulse { 50% { transform: scale(1.07); } }
+.rail-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  color: var(--gold-deep);
+  background: linear-gradient(180deg, #fffdf6, #f1f4f9 58%, #e2e8f1);
+  border: 1px solid rgba(201, 162, 39, .5);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(120, 135, 160, .18);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.rail-icon-btn svg { width: 19px; height: 19px; display: block; }
+.rail-icon-btn:hover { transform: translateY(-1px); }
+.rail-icon-btn:active { transform: scale(.94); }
 
 .progress {
   position: relative;
@@ -802,6 +1022,9 @@ button { font-family: inherit; }
   transition: opacity .2s ease;
 }
 .booster-hint.show { opacity: 1; }
+
+/* Bölge levhası: yalnızca iOS/Android uygulamasında görünür (css/ios.css) */
+.region-plate { display: none; }
 
 /* ==========================================================================
    KAROLAR
@@ -1179,23 +1402,27 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================================
-   JOKER ÇUBUĞU
+   JOKER ÇUBUĞU — alt menü
+   Her joker: altın çerçeveli plaka + ikon + adet rozeti + ad.
+   Adet bitince karo söner ve rozet "+" olur (dokununca dükkân açılır).
    ========================================================================== */
 .booster-bar {
   display: flex;
   gap: 8px;
   justify-content: center;
-  flex-wrap: wrap;
-  max-width: 900px;
+  flex-wrap: nowrap;
+  max-width: min(100%, 560px);
   margin: 10px auto 22px;
-  padding: 9px 12px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,244,250,.96) 60%, rgba(226,232,242,.96));
-  border: 1px solid rgba(201, 162, 39, .5);
+  padding: 9px 10px 8px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.99), rgba(243,246,251,.97) 56%, rgba(224,231,241,.97));
+  border: 1px solid rgba(201, 162, 39, .55);
   box-shadow:
     inset 0 1px 0 #fff,
     inset 0 0 0 3px rgba(255,255,255,.6),
-    0 10px 24px rgba(120, 135, 160, .18);
+    inset 0 -2px 6px rgba(150, 165, 190, .22),
+    0 12px 26px rgba(120, 135, 160, .2);
 }
 
 .booster {
@@ -1203,51 +1430,119 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  width: 74px;
-  padding: 7px 4px 6px;
-  border-radius: 14px;
-  border: 1px solid rgba(201, 162, 39, .4);
-  background: linear-gradient(180deg, #ffffff, #f3f6fb 62%, #e6ebf3);
+  gap: 3px;
+  flex: 1 1 0;
+  min-width: 62px;
+  width: auto;
+  padding: 2px 1px 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(160,172,188,.4);
+  transition: transform .15s ease;
 }
-.booster:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(120, 135, 160, .24), inset 0 1px 0 #fff; }
-.booster:active { transform: scale(.96); }
+.booster:hover { transform: translateY(-2px); }
+.booster:active { transform: scale(.95); }
 
-.booster-icon { font-size: 1.32rem; line-height: 1.15; filter: drop-shadow(0 1px 1px rgba(255,255,255,.9)); }
+/* ikon plakası */
+.booster-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 60px;
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #f7f9fc 40%, #e9eef6 74%, #d9e0ea 100%);
+  border: 1px solid rgba(201, 162, 39, .45);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -3px 8px rgba(150, 165, 190, .24),
+    0 4px 10px rgba(120, 135, 160, .16);
+  transition: background .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.booster-icon {
+  font-size: 1.34rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, .95));
+}
+
 .booster-name {
-  font-size: .58rem;
-  letter-spacing: .04em;
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .02em;
   color: var(--silver-deep);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.1;
 }
+
+/* adet rozeti — plakanın sağ üstünde */
 .booster-count {
   position: absolute;
-  top: -6px; right: -4px;
-  min-width: 20px;
-  height: 20px;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
   border-radius: 99px;
   background: var(--foil-gold);
   color: #4a3606;
-  font-size: .64rem;
-  font-weight: 700;
+  font-size: .62rem;
+  font-weight: 800;
+  line-height: 1;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(138, 104, 18, .5);
-  box-shadow: 0 2px 6px rgba(138,104,18,.3), inset 0 1px 0 rgba(255,255,255,.8);
+  border: 1px solid rgba(138, 104, 18, .55);
+  box-shadow:
+    0 2px 5px rgba(138, 104, 18, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .85);
+  font-variant-numeric: tabular-nums;
 }
-.booster.active {
+
+/* tükenmiş joker: sönük plaka + altın "+" rozeti */
+.booster.is-empty .booster-plate {
+  background: linear-gradient(180deg, #fbfcfe, #f0f3f8 70%, #e6ebf2);
+  border-color: rgba(160, 172, 188, .45);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgba(150, 165, 190, .18);
+}
+.booster.is-empty .booster-icon { filter: grayscale(.85) opacity(.42); }
+.booster.is-empty .booster-name { color: rgba(120, 134, 152, .8); }
+.booster.is-empty .booster-count {
+  background: linear-gradient(180deg, #ffeec2, #e0b354);
+  color: #4a3606;
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+/* ödüllü reklam jokeri: altın halka ile ayrılır */
+.booster.is-ad .booster-plate {
+  border-color: rgba(201, 162, 39, .8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -3px 8px rgba(150, 165, 190, .2),
+    0 0 0 2px rgba(232, 199, 102, .45),
+    0 5px 12px rgba(138, 104, 18, .18);
+}
+.booster.is-ad .booster-count {
+  background: linear-gradient(180deg, #7fd3a8, #3f9c72);
+  color: #05301f;
+  border-color: rgba(31, 106, 74, .6);
+}
+
+/* seçili joker (tahtada yer seçiliyor) */
+.booster.active .booster-plate {
   background: var(--foil-gold);
   border-color: #8a6812;
   box-shadow:
-    0 0 0 3px rgba(201, 162, 39, .28),
-    0 0 20px rgba(232, 199, 102, .75),
-    0 8px 18px rgba(138, 104, 18, .22);
+    0 0 0 3px rgba(201, 162, 39, .3),
+    0 0 20px rgba(232, 199, 102, .8),
+    0 8px 18px rgba(138, 104, 18, .24);
 }
-.booster.active .booster-name { color: #4a3606; font-weight: 700; }
+.booster.active .booster-name { color: #4a3606; }
 
 /* ==========================================================================
    DÜĞMELER
@@ -1550,7 +1845,8 @@ button { font-family: inherit; }
     order: -1;
     padding-top: 0;
   }
-  .hud-rail .hud-card { flex: 1; }
+  .hud-rail .moves-card { flex: 0 0 auto; max-width: 86px; }
+  .hud-rail .score-block { flex: 1 1 auto; }
   .goals-rail {
     flex-direction: row;
     flex-wrap: wrap;
@@ -1594,10 +1890,14 @@ button { font-family: inherit; }
   .goals-rail .goal-body b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .goals-rail .btn.small { flex: 0 0 auto; white-space: nowrap; }
 
-  .hud-card { padding: 5px 8px 4px; border-radius: 10px; }
-  .hud-value { font-size: 1.06rem; }
-  .hud-sub { font-size: .55rem; }
-  .hud-label { font-size: .5rem; letter-spacing: .12em; }
+  .score-block { padding: 6px 10px 8px; border-radius: 12px; }
+  .sb-value { font-size: 1.12rem; }
+  .sb-target { font-size: .55rem; }
+  .sb-label { font-size: .5rem; letter-spacing: .14em; }
+  .moves-card { max-width: 74px; padding: 4px; }
+  .mv-value { font-size: 1.3rem; }
+  .mv-label { font-size: .48rem; letter-spacing: .14em; }
+  .mv-sub { font-size: .46rem; }
 
   /* mobilde alt paneller ince şerit: tahtaya yer açılır */
   .play-area { padding: 0 5px; gap: 5px; }
@@ -1610,14 +1910,16 @@ button { font-family: inherit; }
   .goals-rail .btn.small { min-height: 30px; padding: 0 10px; font-size: .68rem; }
 
   .booster-bar {
-    gap: 4px;
-    padding: 4px 6px;
+    gap: 3px;
+    padding: 6px 7px 5px;
     margin: 4px 6px 8px;
-    border-radius: 12px;
+    border-radius: 14px;
+    max-width: none;
   }
-  .booster { width: 52px; padding: 3px 2px 2px; border-radius: 10px; }
-  .booster-icon { font-size: 1rem; }
-  .booster-name { font-size: .46rem; }
+  .booster { min-width: 0; }
+  .booster-plate { border-radius: 12px; }
+  .booster-icon { font-size: 1.16rem; }
+  .booster-name { font-size: .48rem; }
 
   .goal { padding: 6px 8px; gap: 7px; }
   .goal-icon { width: 26px; height: 26px; font-size: .78rem; }

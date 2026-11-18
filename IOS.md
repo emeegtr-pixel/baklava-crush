@@ -1,5 +1,11 @@
 # iOS / App Store Kılavuzu — Baklava Crush
 
+> **Bu belge artık bir özettir.** Yayın için tek kaynak:
+> **[`IOS-APPSTORE.md`](IOS-APPSTORE.md)** — iPhone düzeni, düzeltilen
+> hatalar, App Store Connect alanları, inceleme notu ve test listesi orada.
+>
+> Aşağıdaki bölümler AdMob/ATT mimarisini anlatmaya devam eder.
+
 Bu dosya, oyunu **App Store'da yayınlamak** ve **AdMob reklam onayını almak**
 için gereken her şeyi sırayla anlatır.
 
@@ -27,13 +33,15 @@ için gereken her şeyi sırayla anlatır.
 cd "C:\Users\ENES GEMCİ\Documents\Varsayılan Proje\baklava-crash"
 
 npm install                # Capacitor + eklentiler (~1-2 dk)
-npm run build              # www/ çıktısını üretir (30 dosya, ~1.8 MB)
-npx cap add ios            # ios/ klasörünü oluşturur (ilk sefer)
-npm run ios:sync           # her değişiklikten sonra
+npm run check              # yayın öncesi doğrulama (preflight + native duman testi)
+npm run build              # www/ çıktısını üretir
+npm run ios:sync           # www → ios/App/App/public
+npm run ios:assets         # simge + mağaza görselleri + senkron (tek komut)
 ```
 
 `npm run build` yalnızca gerekli dosyaları `www/` içine kopyalar
-(`dev/build-www.js`). `node_modules`, `dev/`, `docs/` pakete girmez.
+(`dev/build-www.js`). `node_modules`, `dev/`, `docs/`, `assets/appstore/`
+pakete girmez.
 
 ---
 

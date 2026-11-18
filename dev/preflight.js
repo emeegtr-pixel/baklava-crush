@@ -259,14 +259,31 @@ vm.createContext(mobCtx);
 vm.runInContext(mobCfgSrc, mobCtx);
 const mob = mobCtx.window.BAKLAVA_ADS_MOBILE || {};
 
+/* Reklamlar test birimleriyle de çalışır: gerçek kimlik yoksa veya
+   testMode açıksa Google'ın resmî test birimleri kullanılır. */
+const testUnits = (mob.testUnits || {}).ios || {};
+const effectiveUnit = mob.testMode
+  ? testUnits.rewarded
+  : (mob.units || {}).rewarded;
+
 if (mob.testMode === true) {
-  warn('AdMob test modunda (testMode:true) — mağazaya çıkmadan false yap');
+  warn('AdMob test birimleri kullanılıyor — mağazaya çıkmadan gerçek kimlikleri gir');
 } else {
-  ok('AdMob canlı modda');
+  ok('AdMob canlı modda (gerçek birim kimlikleri)');
 }
-if (mob.enabled && mob.units && mob.units.rewarded) ok('ödüllü reklam birimi tanımlı');
-else if (mob.enabled) bad('enabled:true ama rewarded birim kimliği boş');
-else warn('AdMob kapalı (enabled:false) — hesap hazır olunca aç');
+
+if (!mob.enabled) {
+  warn('AdMob kapalı (enabled:false) — reklam istenmez, oyun sahneye düşer');
+} else if (effectiveUnit) {
+  ok('Ödüllü reklam birimi hazır: ' + effectiveUnit);
+  if ((mob.units || {}).rewarded) {
+    ok('Gerçek ödüllü birim kimliği girilmiş');
+  } else {
+    warn('units.rewarded boş — test birimi kullanılıyor (gelir yazmaz)');
+  }
+} else {
+  bad('enabled:true ama kullanılabilir ödüllü birim yok (units + testUnits boş)');
+}
 
 const att = read('ios/Info.plist.ekler.md');
 if (/NSUserTrackingUsageDescription/.test(att)) ok('ATT izin metni var');
@@ -327,6 +344,95 @@ try {
 if (exists('codemagic.yaml')) ok('Codemagic IPA derleme hattı');
 else warn('codemagic.yaml yok — bulut IPA derlemesi kuramazsın');
 
+/* ------------------------------------------- 7d. App Store yayın paketi */
+head('7d) App Store yayın paketi');
+
+/* iPhone-only olmalı: iPad desteği olmadan tam ekran düzen garanti edilir */
+const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+if (/TARGETED_DEVICE_FAMILY = "1";/.test(pbx)) ok('Yalnızca iPhone hedefli (TARGETED_DEVICE_FAMILY = 1)');
+else warn('TARGETED_DEVICE_FAMILY hâlâ "1,2" — iPad düzeni test edilmemiş olabilir');
+
+const deploys = [...pbx.matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+);/g)].map(m => m[1]);
+if (deploys.length && deploys.every(v => Number(v) >= 15)) ok('Dağıtım hedefi iOS ' + deploys[0] + ' (Capacitor 7 + AdMob 7 için doğru)');
+else warn('Dağıtım hedefi ' + [...new Set(deploys)].join('/') + ' — Capacitor 7 en az iOS 15 ister');
+
+const ip2 = read('ios/App/App/Info.plist');
+if (/ITSAppUsesNonExemptEncryption/.test(ip2)) ok('Şifreleme beyanı (ITSAppUsesNonExemptEncryption) var');
+else warn('ITSAppUsesNonExemptEncryption yok — her yüklemede ek soru çıkar');
+if (/LSApplicationCategoryType/.test(ip2)) ok('Kategori: oyun/bulmaca');
+else warn('LSApplicationCategoryType yok — App Store kategorisi elle seçilir');
+if (/UIInterfaceOrientationLandscape/.test(ip2)) warn('Yatay yönlendirme açık — oyun dikey tasarlandı');
+else ok('Yalnızca dikey tutuş');
+
+/* açılış ekranı: portre görsel + güvenli alan */
+const splashSet = 'ios/App/App/Assets.xcassets/Splash.imageset';
+if (exists(splashSet + '/splash-portrait.png')) ok('Açılış ekranı görseli (portre) hazır');
+else warn('Açılış ekranı portre görseli yok — dev/make-ios-icons.ps1 çalıştır');
+
+/* uygulama kabuğu CSS katmanı yalnızca native sınıfla çalışmalı.
+   Kural: her üst düzey seçici `html.native-app` ile başlar (veya @media
+   içindedir). Böylece web sitesi hiç etkilenmez. */
+const iosCss = exists('css/ios.css') ? read('css/ios.css') : '';
+if (!iosCss) {
+  bad('css/ios.css yok — uygulama tam ekran kuralları uygulanmaz');
+} else {
+  /* yorumları çıkar, @media bloklarını da düzleştir */
+  const flat = iosCss
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@media[^{]*\{/g, '\n');
+  const selectors = [];
+  let depth = 0, buf = '';
+  for (const ch of flat) {
+    if (ch === '{') {
+      if (depth === 0 && buf.trim()) selectors.push(buf.trim());
+      depth++; buf = '';
+    } else if (ch === '}') {
+      depth = Math.max(0, depth - 1); buf = '';
+    } else if (depth === 0) {
+      buf += ch;
+    }
+  }
+  const unscoped = selectors.filter(sel =>
+    !sel.split(',').every(part => /^html\.native-app\b/.test(part.trim())));
+  if (!unscoped.length) ok('css/ios.css yalnızca native-app kapsamında (web etkilenmez)');
+  else bad('css/ios.css kapsamsız kural(lar): ' + unscoped.slice(0, 3).join(' | '));
+}
+
+/* AdMob köprüsü doğru eklenti API'sini kullanmalı (v7 yöntem adları) */
+const mobJs = read('js/ads-mobile.js');
+if (/prepareRewardVideoAd/.test(mobJs) && /showRewardVideoAd/.test(mobJs)) {
+  ok('AdMob v7 API kullanılıyor (prepareRewardVideoAd/showRewardVideoAd)');
+} else {
+  bad('AdMob köprüsü v7 API adlarını kullanmıyor — reklamlar yüklenmez');
+}
+if (/onRewardedVideoAdReward/.test(mobJs)) ok('Ödül olayı doğru: onRewardedVideoAdReward');
+else bad('Ödül olayı yanlış ada bağlı — ödül verilmez');
+
+/* bulut kayıt: native kabuk mutlak adres kullanmalı */
+const saveCfg = read('js/save-config.js');
+if (/native \?/.test(saveCfg) && /api\/save/.test(saveCfg)) ok('Bulut kayıt adresi native/web ayrımı yapıyor');
+else warn('save-config.js native kabukta göreli /api/save kullanıyor olabilir');
+
+/* CORS: uygulama kaynağına izin verilmeli */
+if (exists('api/save.js')) {
+  const api = read('api/save.js');
+  if (/capacitor:\/\/localhost/.test(api)) ok('Bulut kayıt ucu uygulama kaynağına CORS izni veriyor');
+  else bad('api/save.js CORS başlığı yok — uygulamadan bulut kayıt çalışmaz');
+}
+
+/* mağaza görselleri */
+const shotsDir = 'assets/appstore/shots';
+['6.9', '6.5'].forEach(size => {
+  const dir = shotsDir + '/' + size;
+  if (!exists(dir)) { warn('ekran görüntüsü yok: ' + dir + ' — node dev/appstore-shots.js'); return; }
+  const n = fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith('.png')).length;
+  if (n >= 3) ok(size + '" ekran görüntüleri: ' + n + ' adet');
+  else warn(size + '" için yalnızca ' + n + ' görüntü var (en az 3 önerilir)');
+});
+
+if (exists('assets/appstore/icon-1024.png')) ok('App Store simgesi (assets/appstore/icon-1024.png)');
+else warn('App Store simgesi yok — dev/make-ios-icons.ps1');
+
 /* ------------------------------------------------ 8. yayına giren görseller */
 head('8) Paylaşım görselleri (yayında erişilebilir mi?)');
 const ignored = read('.vercelignore');
@@ -378,14 +484,39 @@ if (exists('js/save.js')) {
   else warn('kayıt kodu (export/import) yok');
 }
 
-/* Xcode projesine Game Center dosyaları ekli mi? */
+/* Xcode projesine Game Center dosyaları ekli mi?
+   Capacitor 7, yerel eklentileri capacitor.config.json listesinden otomatik
+   kaydetmez; bu yüzden MainViewController.swift içinde elle kayıt şart.
+   (Eski Objective-C köprüsü Swift sınıfıyla çakıştığı için kaldırıldı.) */
 head('9b) iOS Game Center dosyaları');
 const gcFiles = [
   ['ios/App/App/GameCenterPlugin.swift', 'Swift eklentisi'],
-  ['ios/App/App/GameCenterPlugin.m', 'Objective-C köprüsü'],
   ['ios/App/App/App.entitlements', 'Game Center + iCloud yetkileri']
 ];
-gcFiles.forEach(([f, label]) => exists(f) ? ok(label) : warn('eksik: ' + f));
+gcFiles.forEach(([f, label]) => exists(f) ? ok(label) : bad('eksik: ' + f));
+
+if (exists('ios/App/App/MainViewController.swift')) {
+  const mvc = read('ios/App/App/MainViewController.swift');
+  if (/registerPluginInstance\(GameCenterPlugin\(\)\)/.test(mvc)) {
+    ok('Game Center eklentisi köprüde elle kaydediliyor');
+  } else {
+    bad('MainViewController GameCenterPlugin kaydetmiyor — lider tablosu çalışmaz');
+  }
+} else {
+  bad('MainViewController.swift yok — yerel eklenti kaydedilemez');
+}
+
+/* Swift sınıfıyla çakışan eski Objective-C köprüsü kalmamalı */
+if (exists('ios/App/App/GameCenterPlugin.m')) {
+  bad('GameCenterPlugin.m hâlâ var — Swift sınıfıyla çakışır (derleme hatası)');
+} else {
+  ok('Çakışan Objective-C köprüsü kaldırılmış');
+}
+if (/GameCenterPlugin\.m/.test(read('ios/App/App.xcodeproj/project.pbxproj'))) {
+  bad('Xcode projesi hâlâ GameCenterPlugin.m referansı içeriyor');
+} else {
+  ok('Xcode projesi temiz (MainViewController hedefe bağlı)');
+}
 
 if (exists('ios/App/App/xcprivacy') === false && exists('ios/App/App/PrivacyInfo.xcprivacy')) {
   const pv = read('ios/App/App/PrivacyInfo.xcprivacy');

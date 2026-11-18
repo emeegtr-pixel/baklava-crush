@@ -7,14 +7,18 @@
     "build": "node dev/build-www.js",
     "serve": "node dev/build-www.js && npx serve www -l 8765",
     "preflight": "node dev/preflight.js",
+    "check": "node dev/preflight.js && node dev/smoke-native.js",
+    "smoke": "node dev/smoke-native.js",
+    "shots": "node dev/appstore-shots.js",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-ios-icons.ps1",
     "domain:check": "node dev/check-domain.js",
     "lan": "node dev/serve-lan.js",
     "lan:https": "node dev/serve-lan.js --https",
-    "icons": "node dev/make-android-icons.js",
     "ios:add": "npm run build && npx cap add ios",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npm run build && npx cap sync ios && npx cap open ios",
-    "ios:copy": "npm run build && npx cap copy ios"
+    "ios:copy": "npm run build && npx cap copy ios",
+    "ios:assets": "npm run icons && npm run shots && npm run ios:sync"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",

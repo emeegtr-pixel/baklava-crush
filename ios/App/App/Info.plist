@@ -31,6 +31,22 @@
 		<string>arm64</string>
 	</array>
 
+	<!-- Uygulama mağazada "Oyunlar / Bulmaca" kategorisinde listelenir -->
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.puzzle-games</string>
+
+	<!-- Şifreleme beyanı: uygulama yalnızca HTTPS kullanır (muaf).
+	     Bu anahtar yoksa her yüklemede App Store Connect'te soru sorulur. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<!-- Geçerli diller (App Store sayfası ve sistem pencereleri) -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>tr</string>
+		<string>en</string>
+	</array>
+
 	<!-- Reklamlar için tek yön: yalnızca dikey (match-3 oyunu) -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
@@ -55,7 +71,8 @@
 	<string>Reklamları ilgi alanlarına göre göstermek ve oyunu ücretsiz tutmak için izin veriyor musun?</string>
 
 	<!-- Google AdMob uygulama kimliği (js/ads-mobile-config.js ile AYNI olmalı).
-	     Şu an Google'ın resmî TEST kimliği; AdMob hesabından gerçeğini al. -->
+	     Şu an Google'ın resmî TEST kimliği; AdMob hesabından gerçeğini al.
+	     Reklamlar kapalıyken (enabled:false) bu değer kullanılmaz. -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 
@@ -101,5 +118,15 @@
 	<!-- WebView: yerel dosyalardan yükleme + güvenli alan -->
 	<key>UIRequiresFullScreen</key>
 	<true/>
+
+	<!-- Capacitor: uygulama yalnızca kendi paketindeki dosyaları gezinir.
+	     Dış bağlantılar (gizlilik politikası, destek) Safari'de açılır.
+	     iOS, bu anahtar açıkken listelenen alan adlarını WKAppBoundDomains
+	     olarak da bekler. -->
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>www.baklavacrush.com</string>
+		<string>baklavacrush.com</string>
+	</array>
 </dict>
 </plist>

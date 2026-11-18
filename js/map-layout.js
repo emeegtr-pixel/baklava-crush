@@ -129,5 +129,20 @@
     };
   };
 
+  /* Yol genişliği (px) — css/scene.css'teki --road ile birebir aynı:
+     clamp(74px, 22vw, 116px). NOT: `.sc-road` --road'ı kendi bildirir; bu
+     yüzden `.sc-band` içindeki masaüstü geçersiz kılması uygulanmaz —
+     korkuluk hesabı da aynı clamp'ı kullanır. */
+  L.roadPx = function (width) {
+    var vw = global.innerWidth || width || L.band.maxWidth;
+    return Math.max(74, Math.min(116, vw * 0.22));
+  };
+
+  /* Yol yarı genişliği (bandın yüzdesi) — süs yerleşimi için. */
+  L.roadHalfPct = function (width) {
+    var w = width || L.band.maxWidth;
+    return (L.roadPx(w) / 2) / w * 100;
+  };
+
   global.BaklavaMapLayout = L;
 })(window);

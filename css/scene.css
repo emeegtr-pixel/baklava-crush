@@ -577,20 +577,12 @@ body.baklava-map-page {
 .rd-rail    { stroke: #e8c169; stroke-width: var(--road); }
 .rd-rail-hi { stroke: #f9e7b0; stroke-width: calc(var(--road) - 9px); }
 .rd-marble  { stroke: #fdf7e6; stroke-width: calc(var(--road) - 22px); }
-/* korkuluk dikmeleri: kesikli iki ince çizgi, yolun iki yanında */
-.rd-baluster {
-  stroke: rgba(138, 95, 20, .55);
-  stroke-width: calc(var(--road) - 4px);
-  stroke-dasharray: 2 13;
-  opacity: .5;
-}
 .rd-stitch  {
   stroke: rgba(201, 162, 39, .38);
   stroke-width: 2;
   stroke-dasharray: 7 20;
   animation: scStitch 26s linear infinite;
 }
-@keyframes scStitch { to { stroke-dashoffset: -200; } }
 @keyframes scStitch { to { stroke-dashoffset: -200; } }
 
 /* ==========================================================================
@@ -608,6 +600,73 @@ body.baklava-map-page {
 .sc-deco.is-right { transform: translate(-50%, -84%) scaleX(-1); }
 .sc-deco-bush.is-right { transform: translate(-50%, -84%); }
 .sc-deco-lamp svg { filter: drop-shadow(0 0 10px rgba(255, 220, 140, .85)); }
+
+/* ==========================================================================
+   YOL KORKULUĞU — iki yanda oyma mermer dikmeler (referanstaki gibi)
+   Yol piksel uzayında çizildiği için (js/map.js → roadSvg) tüm ölçüler px:
+   dikmeler eğri boyunca gerçek normal yönünde döndürülür.
+   Katmanlar: gölge → taş kaide → dikmeler → altın kiriş → kiriş ışığı.
+   ========================================================================== */
+.rl-shadow,
+.rl-base,
+.rl-cap,
+.rl-cap-hi {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* korkuluğun zemine düşen yumuşak gölgesi */
+.rl-shadow {
+  stroke: rgba(109, 74, 14, .16);
+  stroke-width: 7;
+  transform: translateY(2px);
+}
+
+/* taş kaide: dikmelerin oturduğu ince mermer taban */
+.rl-base { stroke: #e6d6ae; stroke-width: 2.6; }
+
+/* üst kiriş: sürekli altın hat + üstünde parlak ince ışık */
+.rl-cap { stroke: #c9972b; stroke-width: 3.2; }
+.rl-cap-hi {
+  stroke: #fff2c9;
+  stroke-width: 1.1;
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   YOL KENARI VEKTÖR SÜSLERİ (js/map-props.js)
+   Yolun dışına yerleşir; madalyonların altında kalmaz.
+   NOT: `.sc-prop` adı büyük tatlı heykeli için kullanılıyor (yukarıda) ve
+   raster sahnelerde gizleniyor. Bu yüzden süsler ayrı bir sınıf kullanır.
+   -------------------------------------------------------------------------- */
+.sc-orn {
+  position: absolute;
+  z-index: 3;                    /* yolun (2) ÜSTÜNDE, madalyonların (5) altında */
+  transform: translate(-50%, -88%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(96, 68, 20, .22));
+}
+.sc-orn svg { display: block; width: 100%; height: auto; }
+
+/* Yolun sağındaki anıtlar aynalanır: derinlik hissi ve tekrar kaybolur */
+.sc-orn.is-right { transform: translate(-50%, -88%) scaleX(-1); }
+/* Işık taşıyan öğeler aynalanmaz (parlaklık yönü bozulmasın) */
+.sc-orn-lamp.is-right,
+.sc-orn-fountain.is-right,
+.sc-orn-cezve.is-right,
+.sc-orn-kunefe.is-right,
+.sc-orn-baklava.is-right { transform: translate(-50%, -88%); }
+
+.sc-orn-lamp svg,
+.sc-orn-gazebo svg { filter: drop-shadow(0 0 12px rgba(255, 220, 140, .55)); }
+
+/* Anıtlar (köşk, çeşme, kemer) küçük ekranda biraz kısılır */
+@media (max-width: 400px) {
+  .sc-orn-gazebo { transform: translate(-50%, -88%) scale(.88); }
+  .sc-orn-gazebo.is-right { transform: translate(-50%, -88%) scale(.88) scaleX(-1); }
+}
 
 .sc-band .lvl {
   position: absolute;

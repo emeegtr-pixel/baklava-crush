@@ -1,0 +1,474 @@
+/* ==========================================================================
+   ios.css — iPhone uygulama kabuğu (App Store sürümü)
+   --------------------------------------------------------------------------
+   Bu katman en son yüklenir ve YALNIZCA native kabukta devreye girer:
+   js/native.js (veya index.html'deki erken betik) <html> ve <body> üzerine
+   `native-app` sınıfını ekler. Böylece web sitesi (masaüstü + mobil tarayıcı)
+   hiç etkilenmez.
+
+   Neden gerekli?
+     • Uygulama, Safari'de açılan bir site gibi değil tam ekran bir oyun gibi
+       davranmalı: lastik bant kaydırma yok, uzun basınca bağlantı menüsü yok,
+       çift dokunuşta yakınlaştırma yok.
+     • Çentik / Dynamic Island ve Home göstergesi için gerçek güvenli alan
+       (safe-area) boşlukları gerekir; tarayıcıda bunlar 0'dır.
+     • Oyun ekranı tek ekrana sığmalı. Eski düzende "Bölümü Yeniden Başlat"
+       düğmesi taşıp yatay kaydırma yaratıyordu ve tahta ekranın ortasında
+       boşlukla yüzüyordu.
+     • Uzun telefonlarda tahtanın çevresindeki boş alan, o bölgenin saray
+       sahnesiyle doldurulur (Candy Crush'taki gibi sürekli bir dünya hissi).
+   ========================================================================== */
+
+html.native-app {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --ad-banner-h: 0px;
+  /* Apple HIG: en küçük dokunma hedefi 44pt */
+  --tap: 44px;
+}
+
+/* ------------------------------------------------------------------ taban */
+html.native-app,
+html.native-app body {
+  overscroll-behavior: none;          /* lastik bant kaydırmasını kes */
+  height: 100%;
+}
+
+html.native-app body {
+  -webkit-touch-callout: none;        /* uzun basınca bağlantı menüsü yok */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Metin girilen alanlarda seçim geri gelsin (hesap adı, oyun kodu) */
+html.native-app input,
+html.native-app textarea,
+html.native-app [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Reklam alanları native AdMob'da; sayfa içi yuvalar gizlenir */
+html.native-app .ad-slot { display: none; }
+
+/* Web sitesindeki çerez bandı uygulamada görünmez (ATT + Google UMP var) */
+html.native-app .consent-bar { display: none !important; }
+
+/* ==========================================================================
+   HARİTA EKRANI
+   ========================================================================== */
+html.native-app .map-screen .hud {
+  padding-top: calc(6px + var(--sat));
+  padding-left: calc(8px + var(--sal));
+  padding-right: calc(8px + var(--sar));
+}
+
+html.native-app .map-screen .map-scroll {
+  padding-bottom: calc(78px + var(--sab));
+}
+
+html.native-app .map-rail {
+  bottom: calc(8px + var(--sab));
+}
+
+html.native-app .footer {
+  padding-bottom: calc(12px + var(--sab));
+}
+
+/* ==========================================================================
+   OYUN EKRANI — tek ekrana sığan dikey akış
+   ========================================================================== */
+html.native-app .game-screen {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  --region-bg: none;
+}
+
+/* Bölge sahnesi: tahtanın arkasında yumuşak doku (dokunmayı engellemez) */
+html.native-app .game-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--region-bg);
+  background-size: cover;
+  background-position: center 30%;
+  opacity: .82;
+  filter: blur(1.5px) saturate(1.06);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.9) 24%, rgba(0,0,0,.9) 70%, rgba(0,0,0,.4) 100%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.9) 24%, rgba(0,0,0,.9) 70%, rgba(0,0,0,.4) 100%);
+  pointer-events: none;
+}
+
+/* Üstüne süt beyazı örtü: tahta ve yazılar okunaklı kalsın */
+html.native-app .game-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(62% 34% at 50% 46%, rgba(255,253,247,.90) 0%, rgba(255,253,247,.42) 66%, rgba(255,253,247,0) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.52) 0%, rgba(255,252,244,.10) 30%, rgba(255,250,240,.06) 64%, rgba(252,248,238,.55) 100%);
+  pointer-events: none;
+}
+
+html.native-app .game-screen .gamebar {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding:
+    calc(4px + var(--sat))
+    calc(10px + var(--sar))
+    4px
+    calc(10px + var(--sal));
+}
+
+html.native-app .game-screen .icon-btn.back {
+  width: var(--tap);
+  height: var(--tap);
+  flex: 0 0 auto;
+}
+
+html.native-app .game-screen .gamebar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.native-app .game-screen .gamebar-actions {
+  margin-left: 0;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Oyun içi ikincil eylemler ayarlar penceresine taşındı: iPhone genişliğinde
+   başlıkta yalnızca can ve ayarlar kalır, sıkışma olmaz. */
+html.native-app .game-screen #shopBtn,
+html.native-app .game-screen #helpBtn,
+html.native-app .game-screen #voiceBtnGame,
+html.native-app .game-screen #soundBtnGame {
+  display: none;
+}
+
+html.native-app .game-screen .game-lives {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+html.native-app .game-screen .play-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;                /* style.css'teki align-items:start'ı ezer */
+  gap: 6px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 2px calc(5px + var(--sal)) 0 calc(5px + var(--sar));
+}
+
+/* Hamle madalyonu + puan bandı: tahtanın üstünde ince bir şerit */
+html.native-app .game-screen .hud-rail {
+  order: -3;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 6px;
+  padding-top: 0;
+}
+
+html.native-app .game-screen .hud-rail .moves-card {
+  flex: 0 0 auto;
+  width: 62px;
+  max-width: 62px;
+  padding: 2px;
+  gap: 0;
+}
+html.native-app .game-screen .hud-rail .mv-value { font-size: 1.28rem; }
+html.native-app .game-screen .hud-rail .mv-label {
+  font-size: .42rem;
+  letter-spacing: .1em;
+}
+/* "kalan / saniye" alt yazısı native'de gereksiz — etiket zaten anlatıyor */
+html.native-app .game-screen .hud-rail .mv-sub { display: none; }
+html.native-app .game-screen .hud-rail .mv-ring { inset: -3px; }
+
+html.native-app .game-screen .hud-rail .score-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px 10px 7px;
+  border-radius: 12px;
+}
+html.native-app .game-screen .hud-rail .sb-label { font-size: .46rem; letter-spacing: .14em; }
+html.native-app .game-screen .hud-rail .sb-target { font-size: .52rem; }
+html.native-app .game-screen .hud-rail .sb-value { font-size: 1.14rem; line-height: 1.05; }
+html.native-app .game-screen .hud-rail .progress { height: 5px; margin-top: 4px; }
+
+/* Tahta: kalan yükseklikte ortalanır; çevresinde bölge sahnesi görünür */
+html.native-app .game-screen .board-column {
+  order: -1;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+}
+
+html.native-app .game-screen .board-frame {
+  width: min(100%, 560px, calc(100dvh - 232px - var(--sat) - var(--sab)));
+}
+
+html.native-app .game-screen .board-caption {
+  height: 14px;
+  margin-top: 2px;
+}
+
+html.native-app .game-screen .booster-hint {
+  min-height: 0;
+  font-size: .68rem;
+}
+
+/* ==========================================================================
+   BÖLGE LEVHASI — tahtanın altında bölge adı (yalnızca uygulamada)
+   Uzun telefonlarda tahtanın altında kalan alanı bilinçli bir öğeyle
+   doldurur; boş "kırık" görünümü önler. Web'de tamamen kapalıdır
+   (temel gizleme css/style.css içinde).
+   ========================================================================== */
+html.native-app .game-screen .region-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin: 12px auto 0;
+  padding: 7px 16px 8px;
+  max-width: min(100%, 380px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(246,239,222,.86));
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 8px 22px rgba(120, 100, 50, .16);
+  text-align: center;
+}
+
+html.native-app .region-plate .rp-line {
+  flex: 1 1 auto;
+  height: 1px;
+  max-width: 46px;
+  background: linear-gradient(90deg, transparent, rgba(168, 118, 47, .6), transparent);
+}
+
+html.native-app .region-plate .rp-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.native-app .region-plate b {
+  font-family: var(--font-display);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--gold-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+html.native-app .region-plate i {
+  font-size: .54rem;
+  font-style: normal;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--silver-deep);
+  white-space: nowrap;
+}
+
+/* Hedefler: tek satır kompakt çipler + sağda eylem düğmeleri */
+html.native-app .game-screen .goals-rail {
+  order: -2;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-top: 0;
+}
+
+html.native-app .game-screen .goals-rail .rail-title,
+html.native-app .game-screen .goals-rail .rail-quote {
+  display: none;
+}
+
+html.native-app .game-screen .goal-list {
+  flex: 0 1 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Eylem düğmeleri hedef çiplerinin hemen yanında kalır (sağa savrulmaz) */
+html.native-app .game-screen .goals-rail .rail-actions {
+  margin-left: 0;
+}
+
+html.native-app .game-screen .goal {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 4px 8px;
+  gap: 6px;
+  border-radius: 11px;
+}
+
+html.native-app .game-screen .goal-icon {
+  width: 22px;
+  height: 22px;
+  font-size: .68rem;
+  border-radius: 7px;
+}
+
+html.native-app .game-screen .goal-icon svg { width: 13px; height: 13px; }
+html.native-app .game-screen .goal-body b { font-size: .6rem; }
+html.native-app .game-screen .goal-count { font-size: .54rem; }
+html.native-app .game-screen .goal-bar { height: 3px; margin-top: 3px; }
+
+/* "Bölümü Yeniden Başlat" → 44pt yuvarlak ikon düğmesi */
+html.native-app .game-screen .goals-rail .btn.small {
+  flex: 0 0 auto;
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+html.native-app .game-screen .goals-rail .btn.small::before {
+  content: "\21BA";                   /* ↺ */
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+/* Joker iskelesi: ekranın altında, eşit genişlikte 6 yuva */
+html.native-app .game-screen .booster-bar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 2px;
+  max-width: none;
+  margin: 4px calc(5px + var(--sal)) calc(4px + var(--sab)) calc(5px + var(--sar));
+  padding: 7px 8px 6px;
+  border-radius: 16px;
+}
+
+html.native-app .game-screen .booster { flex: 1 1 0; min-width: 0; gap: 2px; }
+html.native-app .game-screen .booster-plate { max-width: 52px; border-radius: 13px; }
+html.native-app .game-screen .booster-icon { font-size: 1.18rem; }
+html.native-app .game-screen .booster-count {
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: .56rem;
+}
+
+html.native-app .game-screen .booster-name {
+  font-size: .46rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   PENCERELER (modal) — güvenli alan + kaydırılabilir gövde
+   ========================================================================== */
+html.native-app .overlay {
+  padding:
+    calc(12px + var(--sat))
+    calc(12px + var(--sar))
+    calc(12px + var(--sab))
+    calc(12px + var(--sal));
+}
+
+html.native-app .modal {
+  max-height: 86dvh;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Gizlilik politikası uygulama içinde okunur (App Store 5.1.1) */
+html.native-app .modal.privacy { width: min(520px, 100%); }
+
+html.native-app .privacy-frame {
+  margin: 8px 0 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, .45);
+  background: #fff;
+}
+
+html.native-app .privacy-frame iframe {
+  display: block;
+  width: 100%;
+  height: min(52dvh, 460px);
+  border: 0;
+  background: #fff;
+}
+
+/* ==========================================================================
+   BANNER YERİ — AdMob banner WebView'in altına bindirilir
+   ========================================================================== */
+html.native-app body.has-banner .game-screen .booster-bar {
+  margin-bottom: calc(4px + var(--sab) + var(--ad-banner-h));
+}
+
+html.native-app body.has-banner .map-screen .map-scroll {
+  padding-bottom: calc(78px + var(--sab) + var(--ad-banner-h));
+}
+
+html.native-app body.has-banner .map-rail {
+  bottom: calc(8px + var(--sab) + var(--ad-banner-h));
+}
+
+/* ==========================================================================
+   KÜÇÜK TELEFONLAR (iPhone SE / mini)
+   ========================================================================== */
+@media (max-width: 390px) {
+  html.native-app .game-screen .hud-rail .sb-value { font-size: 1rem; }
+  html.native-app .game-screen .hud-rail .mv-value { font-size: 1.14rem; }
+  html.native-app .game-screen .goal-body b { font-size: .56rem; }
+  html.native-app .game-screen .goal-count { font-size: .5rem; }
+  html.native-app .game-screen .booster-name { display: none; }
+  html.native-app .game-screen .booster { padding: 6px 2px; }
+  html.native-app .game-screen .board-frame {
+    width: min(100%, calc(100dvh - 214px - var(--sat) - var(--sab)));
+  }
+}
+
+/* iPad / büyük ekran: sahne kolonunu ortala, taşma olmasın */
+@media (min-width: 721px) {
+  html.native-app .game-screen .play-area { max-width: 1120px; }
+}

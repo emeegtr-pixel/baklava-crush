@@ -14,7 +14,7 @@
                 ağ hazırlığı doğrulanır).
    ========================================================================== */
 window.BAKLAVA_ADS = {
-  client: 'ca-pub-0000000000000000',   /* ← BURAYA KENDİ PUB ID'Nİ YAZ */
+  client: 'ca-pub-9045371456495609',   /* ← AdSense yayıncı kimliği */
   enabled: false,                      /* ← AdSense onayından sonra true */
   testMode: true,                      /* ← Yayında false */
   frequencyHint: '45s',                /* reklamlar arası en az süre */

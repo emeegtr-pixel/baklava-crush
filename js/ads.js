@@ -250,14 +250,24 @@
     return true;
   };
 
-  /* sayfa içi banner alanları (harita / oyun ekranı) */
+  /* sayfa içi banner alanları (harita / oyun ekranı)
+     • Haritada: native AdMob banner gösterilir (WebView'in altında).
+     • Oyun sırasında: tahtayı kapatmaması için banner gizlenir
+       (App Store 3.2.2 — reklam oyunu engellemez). */
   Ads.mountSlots = function (root) {
-    /* native kabukta AdMob banner kullanılır */
     var M = global.BaklavaAdMob;
+    var isGameSlot = root && root.id === 'adSlotGame';
+
     if (M && M.isNative && M.isNative() && M.configured && M.configured()) {
-      M.showBanner && M.showBanner();
+      if (isGameSlot) {
+        M.hideBanner && M.hideBanner();
+      } else {
+        M.showBanner && M.showBanner();
+      }
       return 1;
     }
+    if (isGameSlot) return 0;
+
     var N = global.BaklavaAdNetwork;
     if (!N || !N.mountSlots) return 0;
     return N.mountSlots(root);

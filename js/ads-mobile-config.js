@@ -1,36 +1,49 @@
 /* ==========================================================================
-   Baklava Crush — AdMob birim kimlikleri (uygulama/mağaza sürümü)
+   Baklava Crush — AdMob birim kimlikleri (uygulama / mağaza sürümü)
    ---------------------------------------------------------------------------
    TEK DÜZENLENECEK DOSYA (mobil için).
 
    admob.google.com → Uygulamalar → Uygulama ekle (iOS) → Reklam birimleri.
 
-   1) appId  : Uygulama kimliği. Biçim "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"
-               (dikkat: sonda "~" var, "-" değil — bu UYGULAMA kimliği)
-   2) units  : Reklam BİRİMİ kimlikleri. Biçim "ca-app-pub-XXXX/YYYY"
-               (sonda "/" var — bu BİRİM kimliği)
-   3) enabled: AdMob hesabı hazır olunca true
-   4) testMode: Mağazaya çıkarken false
+   1) enabled  : Reklam istekleri açık/kapalı. Açıkken hata olursa oyun
+                 kendi sahnesine düşer; akış asla kilitlenmez.
+   2) appId    : Uygulama kimliği. Biçim "ca-app-pub-XXXX~YYYY"
+                 (sondaki ayırıcı "~" — bu UYGULAMA kimliği).
+                 ios/App/App/Info.plist → GADApplicationIdentifier ile AYNI
+                 olmak ZORUNDA.
+   3) units    : Reklam BİRİMİ kimlikleri. Biçim "ca-app-pub-XXXX/YYYY"
+                 (sondaki ayırıcı "/" — bu BİRİM kimliği).
+   4) testMode : true → Google'ın resmî test birimleri kullanılır.
 
-   Google'ın resmî TEST kimlikleri aşağıda hazır; gerçek kimlikleri alana kadar
-   bunlarla güvenle geliştirebilirsin (test reklamı gösterir, gelir yazmaz).
+   ŞU ANKİ DURUM (yayına hazır, güvenli varsayılan)
+     enabled: true + testMode: true
+     → Apple incelemesi ve TestFlight'ta reklamlar GERÇEKTEN çalışır,
+       Google'ın test birimleri gösterilir. Gelir yazmaz, hesap askıya
+       alınmaz, politika ihlali sayılmaz.
+
+   GERÇEK GELİR İÇİN (AdMob hesabı onaylandıktan sonra)
+     1) Aşağıya kendi appId + units değerlerini yaz
+     2) ios/App/App/Info.plist → GADApplicationIdentifier'ı da güncelle
+     3) testMode: false yap
+     4) npm run ios:sync && npm run preflight
    ========================================================================== */
 window.BAKLAVA_ADS_MOBILE = {
-  enabled: false,
+  enabled: true,
 
-  /* AdMob → Uygulama kimliği (uygulama kimliği: ~ ile ayrılır) */
+  /* AdMob → Uygulama kimliği (uygulama kimliği: ~ ile ayrılır).
+     Boş bırakılırsa Info.plist'teki değer geçerlidir. */
   appId: '',
 
   units: {
-    /* Ödüllü (Rewarded) — can ve +3 hamle için */
+    /* Ödüllü (Rewarded) — +1 can ve +3 hamle için */
     rewarded: '',
-    /* Banner — harita altı / oyun altı */
+    /* Banner — harita ekranının altı */
     banner: '',
     /* Geçiş (Interstitial) — bölüm sonu (isteğe bağlı) */
     interstitial: ''
   },
 
-  /* Google'ın test birimleri — geliştirme sırasında bunları kullan */
+  /* Google'ın resmî TEST birimleri — testMode veya boş birimde kullanılır */
   testUnits: {
     ios: {
       appId: 'ca-app-pub-3940256099942544~1458002511',

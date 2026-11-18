@@ -83,7 +83,35 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/* --------------------------------------------------------------------------
+   CORS — iOS/Android uygulaması WebView'i kapacitor://localhost kaynağından
+   istek atar; tarayıcılar bu isteği çapraz kaynak sayar. Yalnızca kendi
+   kaynaklarımıza izin verilir (joker karakter YOK).
+   -------------------------------------------------------------------------- */
+const ALLOWED_ORIGINS = [
+  'https://www.baklavacrush.com',
+  'https://baklavacrush.com',
+  'https://baklava-crush.vercel.app',
+  'capacitor://localhost',
+  'ionic://localhost',
+  'http://localhost:8765',
+  'http://localhost:3000'
+];
+
+function applyCors(req, res) {
+  const origin = req.headers.origin || '';
+  if (ALLOWED_ORIGINS.indexOf(origin) !== -1) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
+
 module.exports = async function handler(req, res) {
+  applyCors(req, res);
+
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.end();

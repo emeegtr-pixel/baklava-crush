@@ -34,6 +34,9 @@ const DIRS = ['css', 'js', 'assets'];
 /* yayına/uygulamaya girmeyecek dosyalar */
 const SKIP = [/\.map$/, /\.DS_Store$/, /Thumbs\.db$/];
 
+/* uygulama paketine girmeyecek klasörler (mağaza görselleri, kaynak dosyalar) */
+const SKIP_DIRS = ['appstore'];
+
 function rmrf(p) {
   if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
 }
@@ -43,14 +46,18 @@ function copyFile(from, to) {
   fs.copyFileSync(from, to);
 }
 
-function copyDir(from, to) {
+function copyDir(from, to, rel) {
   if (!fs.existsSync(from)) return 0;
   let n = 0;
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     if (SKIP.some(re => re.test(entry.name))) continue;
+    if (entry.isDirectory() && SKIP_DIRS.indexOf(entry.name) !== -1) {
+      console.log('  · atlandı: ' + (rel ? rel + '/' : '') + entry.name + '/ (mağaza varlıkları)');
+      continue;
+    }
     const src = path.join(from, entry.name);
     const dst = path.join(to, entry.name);
-    if (entry.isDirectory()) n += copyDir(src, dst);
+    if (entry.isDirectory()) n += copyDir(src, dst, (rel ? rel + '/' : '') + entry.name);
     else { copyFile(src, dst); n++; }
   }
   return n;
@@ -85,7 +92,7 @@ for (const f of FILES) {
 }
 
 for (const d of DIRS) {
-  const n = copyDir(path.join(ROOT, d), path.join(OUT, d));
+  const n = copyDir(path.join(ROOT, d), path.join(OUT, d), d);
   copied += n;
   console.log('  ✓ ' + d + '/ (' + n + ' dosya)');
 }

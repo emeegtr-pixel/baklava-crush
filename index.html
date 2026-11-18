@@ -36,9 +36,42 @@
 <meta name="twitter:image" content="https://www.baklavacrush.com/assets/og-cover.png">
 
 <title>Baklava Crush — Sarayın Büyülü Lezzetleri</title>
+
+<!-- Google AdSense — site sahipliği doğrulaması ve reklam betiği -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9045371456495609"
+     crossorigin="anonymous"></script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/map.css">
 <link rel="stylesheet" href="css/scene.css">
+<link rel="stylesheet" href="css/ios.css">
+<script>
+  /* Native kabuk (iOS/Android) işareti: css/ios.css tam ekran kuralları
+     yalnızca uygulamada devreye girer. Capacitor betiği documentStart'ta
+     enjekte edildiği için burada hazırdır; değilse native.js tekrar dener.
+
+     Geliştirme kısayolu: masaüstünde/telefonda tarayıcıda uygulama
+     görünümünü denemek için adres çubuğuna ?nativePreview=1 ekle. Yalnızca
+     yerel adreslerde çalışır, yayında hiçbir etkisi yoktur. */
+  (function () {
+    try {
+      var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      if (local && /[?&]nativePreview=1/.test(location.search)) {
+        window.Capacitor = window.Capacitor || {
+          isNativePlatform: function () { return true; },
+          getPlatform: function () { return 'ios'; },
+          Plugins: {}
+        };
+      }
+      var C = window.Capacitor;
+      if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) {
+        document.documentElement.classList.add('native-app');
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.classList.add('native-app');
+        });
+      }
+    } catch (e) { /* web */ }
+  })();
+</script>
 
 <!-- Yapısal veri: arama motorları ve AdSense incelemesi için -->
 <script type="application/ld+json">
@@ -176,12 +209,22 @@
         <path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
+
+    <!-- Bölüm madalyonu + bölge adı -->
     <div class="gamebar-title">
-      <span class="gb-level">Bölüm <b id="hudLevel">1</b></span>
-      <span class="gb-name" id="hudName">Gül Bahçesi</span>
+      <span class="gb-medal" aria-hidden="true"><b id="hudLevel">1</b></span>
+      <span class="gb-texts">
+        <span class="gb-kicker">Bölüm</span>
+        <span class="gb-name" id="hudName">Gül Bahçesi</span>
+      </span>
     </div>
+
     <div class="gamebar-actions">
-      <span class="wallet-pill lives game-lives" id="livesPillGame" title="Can">
+      <span class="game-pill coins" title="Saray altını">
+        <span class="gp-ico" aria-hidden="true">🪙</span>
+        <b id="coinsValGame">0</b>
+      </span>
+      <span class="game-pill lives" id="livesPillGame" title="Can">
         <span class="hearts" id="heartRowGame" aria-hidden="true"></span>
         <b id="livesValGame">5</b>
         <i id="lifeTimerGame" class="life-timer"></i>
@@ -194,16 +237,21 @@
   </header>
 
   <div class="play-area">
+    <!-- Hamle madalyonu + puan bandı -->
     <aside class="hud-rail">
-      <div class="hud-card" id="movesCard">
-        <span class="hud-label" id="movesLabel">Hamle</span>
-        <strong class="hud-value" id="movesVal">22</strong>
-        <span class="hud-sub" id="movesSub">kalan</span>
+      <div class="moves-card" id="movesCard">
+        <span class="mv-ring" aria-hidden="true"></span>
+        <strong class="mv-value" id="movesVal">22</strong>
+        <span class="mv-label" id="movesLabel">Hamle</span>
+        <span class="mv-sub" id="movesSub">kalan</span>
       </div>
-      <div class="hud-card hud-score">
-        <span class="hud-label">Puan</span>
-        <strong class="hud-value" id="scoreVal">0</strong>
-        <span class="hud-sub" id="scoreSub">Hedef: 0</span>
+
+      <div class="score-block">
+        <div class="sb-head">
+          <span class="sb-label">Puan</span>
+          <span class="sb-target" id="scoreSub">Hedef: 0</span>
+        </div>
+        <strong class="sb-value" id="scoreVal">0</strong>
         <div class="progress"><i id="scoreBar"></i><span class="progress-flag"></span></div>
       </div>
     </aside>
@@ -220,6 +268,15 @@
       <div class="board-caption">
         <span id="comboLabel" class="combo-label"></span>
       </div>
+      <!-- Yalnızca iOS uygulamasında görünür: bölge levhası (css/ios.css) -->
+      <div class="region-plate" id="regionPlate" aria-hidden="true">
+        <span class="rp-line"></span>
+        <span class="rp-body">
+          <b id="regionName">Saray Bahçesi</b>
+          <i id="regionSub">Dünya 1 · Bölüm 1–50</i>
+        </span>
+        <span class="rp-line"></span>
+      </div>
       <p class="booster-hint" id="boosterHint"></p>
     </div>
 
@@ -229,7 +286,16 @@
       <div class="rail-quote">
         <p id="quoteText">“Bir lokum, bin kelamdan tatlıdır.”</p>
       </div>
-      <button class="btn soft wide small" id="restartBtn" type="button">Bölümü Yeniden Başlat</button>
+      <div class="rail-actions">
+        <button class="rail-icon-btn" id="shopBtnGame" type="button" aria-label="Joker dükkânı" title="Joker dükkânı">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.2 8.2h11.6l-.9 10.1a2.2 2.2 0 0 1-2.2 2H9.3a2.2 2.2 0 0 1-2.2-2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M9.1 8.2a2.9 2.9 0 1 1 5.8 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M10 12.4v4M14 12.4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </button>
+        <button class="btn soft wide small" id="restartBtn" type="button">Bölümü Yeniden Başlat</button>
+      </div>
     </aside>
   </div>
 
@@ -260,6 +326,7 @@
 <script src="js/ads-mobile.js"></script>
 <script src="js/adsense.js"></script>
 <script src="js/map-layout.js"></script>
+<script src="js/map-props.js"></script>
 <script src="js/map.js"></script>
 <script src="js/game.js"></script>
 <script>

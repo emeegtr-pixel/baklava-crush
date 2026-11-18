@@ -905,6 +905,8 @@
     A.renderHearts(A.$('heartRowGame'), s.lives);
     var coins = A.$('coinsVal');
     if (coins) coins.textContent = A.fmt(s.coins);
+    var coinsG = A.$('coinsValGame');
+    if (coinsG) coinsG.textContent = A.fmt(s.coins);
     var cd = A.lifeCountdown();
     var lt = A.$('lifeTimer');
     var ltg = A.$('lifeTimerGame');
@@ -999,9 +1001,8 @@
         '</span></li>';
     }
 
-    /* Puan hedefi her zaman görünür */
-    items.push(row('score', 'Puan', Math.min(s.score, cfg.target), cfg.target));
-
+    /* Puan hedefi yukarıdaki puan bandında (ilerleme çubuğuyla) gösterilir;
+       hedef çiplerinde tekrarlanmaz. Burada yalnızca ek hedefler listelenir. */
     cfg.goalList.forEach(function (goal) {
       if (goal.type === 'score') return;
       if (goal.type === 'jelly') {
@@ -1019,6 +1020,10 @@
     });
 
     el.innerHTML = items.join('');
+    /* Yalnızca puan hedefi olan bölümlerde hedef çipi kalmaz: satır daralır
+       ve tahtaya daha çok yer kalır. */
+    var rail = el.parentNode;
+    if (rail && rail.classList) rail.classList.toggle('no-goals', items.length === 0);
   };
 
   A.setQuote = function () {
@@ -1033,10 +1038,19 @@
     var s = A.state;
     el.innerHTML = D.boosters.map(function (b) {
       var n = s.inventory[b.id] || 0;
-      return '<button class="booster" data-booster="' + b.id + '" type="button" title="' + b.name + ' — ' + b.desc + '">' +
-        '<span class="booster-icon">' + b.icon + '</span>' +
+      var isAd = b.id === 'kahve5';
+      var cls = 'booster';
+      if (isAd) cls += ' is-ad';
+      else if (n <= 0) cls += ' is-empty';
+      var badge = isAd ? '+5' : (n > 0 ? n : '+');
+      return '<button class="' + cls + '" data-booster="' + b.id + '" type="button"' +
+          ' aria-label="' + b.name + (isAd ? '' : ' — ' + n + ' adet') + '"' +
+          ' title="' + b.name + ' · ' + b.desc + '">' +
+        '<span class="booster-plate">' +
+          '<span class="booster-icon" aria-hidden="true">' + b.icon + '</span>' +
+          '<span class="booster-count">' + badge + '</span>' +
+        '</span>' +
         '<span class="booster-name">' + b.short + '</span>' +
-        '<span class="booster-count">' + (b.id === 'kahve5' ? '+5' : n) + '</span>' +
         '</button>';
     }).join('');
 

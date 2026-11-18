@@ -1,5 +1,11 @@
 # iOS test kılavuzu — IPA olmadan bugün denemek
 
+> **Not:** Bu belge 2024 sürümünden kalmıştır; yeni iPhone sürümü için
+> **[`IOS-APPSTORE.md`](IOS-APPSTORE.md)** §7 ve §11'i kullan.
+>
+> Tarayıcıda uygulama görünümünü **artık** şu adresten deneyebilirsin:
+> `http://localhost:8765/?nativePreview=1` (yalnızca yerel adreste çalışır)
+
 Windows'ta IPA üretilemez (Apple'ın derleyicisi macOS'a bağlı). Ama üç yolla
 **bugün** test edebilirsin. Üçüncü yol (PWA) gerçek iPhone deneyimine en
 yakınıdır ve 5 dakikada kurulur.

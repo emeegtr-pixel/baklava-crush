@@ -99,26 +99,38 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
 
 ## Mobil (App Store / AdMob)
 
-Oyun iOS ve Android kabuğunda çalışacak şekilde hazırlanmıştır:
+Oyun iOS ve Android kabuğunda tam ekran bir uygulama gibi çalışacak şekilde
+hazırlanmıştır:
 
 ```powershell
 npm install
-npm run build          # www/ üretir
-npx cap add ios        # ilk sefer (Mac + Xcode gerekir)
-npm run ios:open       # Xcode'da aç
+npm run check          # yayın öncesi doğrulama (preflight + native duman testi)
+npm run ios:assets     # simge + mağaza görselleri + www → public senkronu
+npm run ios:open       # Xcode'da aç (Mac gerekir)
 ```
 
+- **iPhone düzeni:** tek ekrana sığan Candy Crush benzeri akış — hamle/puan
+  şeridi, hedefler, tahta, bölge levhası, joker iskelesi. Çentik ve Home
+  göstergesi için gerçek güvenli alan boşlukları kullanılır
+  (`css/ios.css`, yalnızca native kabukta devreye girer — web etkilenmez).
+- **Bölge sahnesi:** uzun telefonlarda tahtanın çevresi o bölgenin saray
+  resmiyle dolar; ekran "boş" durmaz.
 - **Reklam zinciri:** native AdMob → web AdSense → saray sahnesi (biri yoksa
   sonrakine düşer, oyun asla kilitlenmez)
-- **ATT** (iOS 14.5+ izleme izni), **Privacy Manifest**, **SKAdNetwork** ve
-  **app-ads.txt** hazır
-- **Çevrimdışı oynanabilirlik** (`sw.js`) — App Store 4.2 reddini önleyen kanıt;
-  ağ kapalıyken 64/64 görsel yüklendi (test edildi)
+- **ATT** (iOS 14.5+ izin), **Google UMP** (AB rızası), **Privacy Manifest**,
+  **SKAdNetwork** ve **app-ads.txt** hazır
+- **Banner yalnızca haritada** — oyun sırasında tahtayı kapatmaz (App Store 3.2.2)
+- **Çevrimdışı oynanabilirlik** — App Store 4.2 reddini önleyen kanıt
 - **Native his:** dokunsal titreşim (haptic), can dolunca yerel bildirim,
   durum çubuğu ve güvenli alan uyumu
+- **Game Center** lider tablosu + iCloud ile cihazlar arası eşitleme
+- **Bulut kayıt** native kabukta mutlak adres + CORS ile çalışır
 
-AdMob kimlikleri: `js/ads-mobile-config.js` (Google test kimlikleri hazır).
-Tam kılavuz: [`IOS.md`](IOS.md).
+AdMob kimlikleri: `js/ads-mobile-config.js` (Google test kimlikleri hazır;
+`testMode:true` iken inceleme ve TestFlight'ta reklamlar gerçekten çalışır).
+
+**Tam yayın kılavuzu: [`IOS-APPSTORE.md`](IOS-APPSTORE.md)** — düzeltilen
+hatalar, App Store Connect alanları, inceleme notu, test listesi.
 
 ## Yayın (Vercel + AdSense)
 
@@ -200,9 +212,23 @@ index.html     ekran iskeleti          js/data.js    veri + 500 bölüm üreteci
 js/board.js    oyun motoru             js/render.js  sprite üretimi
 js/fx.js       efekt motoru            js/ads.js     ödüllü reklamlar
 js/app.js      UI + ses + anlatıcı     js/map.js     Saray Haritası
+js/map-layout.js  harita eğrisi        js/map-props.js  yol kenarı süsleri
 js/game.js     akış + joker + ekonomi  css/style.css tema
 assets/sweets/ tatlı PNG'leri          dev/          simülatör + galeriler
 docs/          ekran görüntüleri
+```
+
+**iPhone / uygulama dosyaları:**
+
+```
+css/ios.css                    tam ekran uygulama katmanı (yalnızca native)
+js/ads-mobile.js · -config.js  AdMob köprüsü + birim kimlikleri
+js/native.js                   haptic · bildirim · güvenli alan · banner
+ios/App/                       Xcode projesi (iPhone-only, iOS 15)
+assets/appstore/               simge + mağaza ekran görüntüleri
+dev/make-ios-icons.ps1         simge + açılış ekranı üretimi
+dev/appstore-shots.js          10 mağaza ekran görüntüsü
+dev/smoke-native.js            native kabuk duman testi
 ```
 
 - **Tasarım dokümanı:** [`DESIGN.md`](DESIGN.md) — mekanikler, ilk 50 bölümün
