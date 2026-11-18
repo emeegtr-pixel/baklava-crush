@@ -4,14 +4,20 @@
 # Ne yapar
 #   1. macOS koşucusunda web çıktısını üretir (npm run build)
 #   2. Capacitor senkronu + pod install
-#   3. iPhone (arm64) için Release derlemesi — KOD İMZALAMA KAPALI
-#   4. Payload/App.app → BaklavaCrush-test.ipa paketler
-#   5. Artifact olarak yükler (14 gün saklanır)
+#   3. Yayın öncesi doğrulamayı çalıştırır (node dev/preflight.js)
+#   4. iPhone (arm64) için Release derlemesi — KOD İMZALAMA KAPALI
+#   5. Payload/App.app → BaklavaCrush-test.ipa paketler
+#   6. Artifact olarak yükler (14 gün saklanır)
 #
 # Neden imzasız?
 #   Apple Developer üyeliği ($99/yıl) olmadan IPA imzalanamaz. Ama imzasız
 #   IPA'yı Windows'ta Sideloadly / AltStore, ÜCRETSİZ Apple ID ile imzalayıp
 #   iPhone'a kurabilir (7 gün geçerli). Ayrıntı: IPA-TEST.md
+#
+# Sıra önemli
+#   preflight, `ios/App/App/public/` klasörünü arar; o klasör depoda yok
+#   (gitignore'da), `npx cap sync ios` üretir. Bu yüzden doğrulama
+#   senkrondan SONRA çalışır.
 #
 # Önemli
 #   • Ücretsiz Apple ID Game Center ve iCloud yetkilerini imzayamaz; bu
@@ -50,9 +56,6 @@ jobs:
       - name: Bağımlılıkları kur
         run: npm ci
 
-      - name: Yayın öncesi doğrulama
-        run: node dev/preflight.js
-
       - name: Web çıktısı
         run: npm run build
 
@@ -62,7 +65,10 @@ jobs:
           cd ios/App
           pod install --repo-update
 
-      - name: Şemayı doğrula
+      - name: Yayın öncesi doğrulama (preflight)
+        run: node dev/preflight.js
+
+      - name: Yapıyı doğrula (şema + hedef)
         run: |
           cd ios/App
           xcodebuild -workspace App.xcworkspace -list
@@ -88,8 +94,8 @@ jobs:
         run: |
           set -euo pipefail
           APP="ios/App/build/Build/Products/Release-iphoneos/App.app"
-          test -d "$APP" || { echo "✗ App.app bulunamadı: $APP"; exit 1; }
-          test -f "$APP/Info.plist" || { echo "✗ Info.plist yok"; exit 1; }
+          test -d "$APP" || { echo "App.app bulunamadi: $APP"; exit 1; }
+          test -f "$APP/Info.plist" || { echo "Info.plist yok"; exit 1; }
 
           BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
@@ -106,21 +112,21 @@ jobs:
           zip -qry "BaklavaCrush-test.ipa" Payload
           ls -lh "BaklavaCrush-test.ipa"
 
-          test -f "BaklavaCrush-test.ipa" || { echo "✗ IPA oluşmadı"; exit 1; }
+          test -f "BaklavaCrush-test.ipa" || { echo "IPA olusmadi"; exit 1; }
 
       - name: Özet
         run: |
           {
-            echo "### Baklava Crush — test IPA hazır 🍮"
+            echo "### Baklava Crush — test IPA hazır"
             echo ""
             echo "| | |"
             echo "|---|---|"
-            echo "| Dosya | \`dist/BaklavaCrush-test.ipa\` |"
+            echo "| Dosya | dist/BaklavaCrush-test.ipa |"
             echo "| Boyut | $(du -h dist/BaklavaCrush-test.ipa | cut -f1) |"
-            echo "| Bundle ID | \`$BUNDLE\` |"
+            echo "| Bundle ID | $BUNDLE |"
             echo "| İmza | yok — Sideloadly / AltStore imzalayacak |"
             echo ""
-            echo "Kurulum: **Artifacts → BaklavaCrush-test-ipa** indir, IPA-TEST.md'yi izle."
+            echo "Kurulum: **Artifacts > BaklavaCrush-test-ipa** indir, IPA-TEST.md'yi izle."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Artifact yükle
