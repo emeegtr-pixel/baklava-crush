@@ -464,21 +464,39 @@ Son turda yapılanlar:
 | Yol kenarı süsleri (köşk, çeşme, künefe, lale, fener…) | ✅ `js/map-props.js`, çakışma korumalı |
 | Fener silueti yenilendi (parti şapkası gibi duran üçgen gitti) | ✅ |
 | Mağaza görselleri 10 adet yeniden üretildi | ✅ `npm run shots` |
+| GitHub Actions test IPA hattı (imzasız, sideload) | ✅ `.github/workflows/ios-ipa.yml` |
+| Paylaşılan Xcode şeması (CI `-scheme App` için zorunlu) | ✅ `App.xcodeproj/xcshareddata/xcschemes/App.xcscheme` |
+| Test IPA kılavuzu (Sideloadly, Windows, ücretsiz Apple ID) | ✅ `IPA-TEST.md` |
 | `npm run check` | ✅ 0 hata, 11 uyarı |
 | `www/` + `ios/App/App/public/` senkronu | ✅ `npm run ios:sync` |
 | Commit | ✅ `Harita: piksel uzayinda yol + gercek mermer korkuluk…` |
 
-**Kodda yapılacak iş kalmadı.** Sıradaki üç adım sende:
+**Kodda yapılacak iş kalmadı.** Sıradaki adımlar:
 
-1. **GitHub deposu** — bu klasörde `git remote` tanımlı değil. Codemagic
-   depoyu oradan okuyor:
+### Bugün: test IPA'sı (ücretsiz — Mac ve üyelik gerekmez)
+
+Ayrıntı: **[`IPA-TEST.md`](IPA-TEST.md)**
+
+1. Depoyu GitHub'a gönder (projede henüz uzak depo yok):
    ```powershell
-   git remote add origin https://github.com/<kullanici>/baklava-crush.git
-   git push -u origin main
+   powershell -ExecutionPolicy Bypass -File dev/push-github.ps1 -Repo https://github.com/<kullanici>/baklava-crush.git
    ```
-2. **Apple Developer üyeliği** (§5.1) + App Store Connect kaydı (§5.2).
-3. **AdMob gerçek kimlikleri** (§4) → `testMode: false` → `npm run check`
-   → `npm run ios:sync` → Codemagic `ios-testflight` (§6.3).
+2. GitHub → **Actions** → **iOS — test IPA** → **Run workflow** (~10–15 dk)
+3. **Artifacts → BaklavaCrush-test-ipa** → ZIP'i indir → `BaklavaCrush-test.ipa`
+4. Windows'ta **Sideloadly** + ücretsiz Apple ID ile iPhone'a kur (7 gün geçerli,
+   3 uygulama sınırı, Game Center/iCloud kapalı — gerisi tam çalışır)
+5. `.github/workflows/ios-ipa.yml` her `main` push'unda kendiliğinden çalışır
+
+### Mağaza yolu (üyelik sonrası)
+
+1. **Apple Developer üyeliği** (§5.1) + App Store Connect kaydı (§5.2)
+2. **AdMob gerçek kimlikleri** (§4) → `testMode: false` → `npm run check`
+   → `npm run ios:sync` → Codemagic `ios-testflight` (§6.3)
+3. TestFlight'ta §7 listesini uygula
+
+> `App.xcscheme` artık depoda paylaşılan şema olarak duruyor — CI (GitHub
+> Actions ve Codemagic) Xcode GUI olmadan `-scheme App` ile derleyebilir.
+> `npm run check` bunu ve test IPA hattını doğrular.
 
 > Not: `www/` ve `ios/App/App/public/` her `npm run build` / `ios:sync`
 > ile yeniden üretilir; depoya girmeleri gerekmez (`.gitignore`'da).

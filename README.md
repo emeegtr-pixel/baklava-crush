@@ -129,6 +129,10 @@ npm run ios:open       # Xcode'da aç (Mac gerekir)
 AdMob kimlikleri: `js/ads-mobile-config.js` (Google test kimlikleri hazır;
 `testMode:true` iken inceleme ve TestFlight'ta reklamlar gerçekten çalışır).
 
+**Test IPA'sı (ücretsiz, Mac gerekmez):** [`IPA-TEST.md`](IPA-TEST.md) —
+GitHub Actions imzasız IPA üretir, Windows'ta Sideloadly ücretsiz Apple ID ile
+imzalar. Tek seferlik kurulum, sonra her sürümde tek tık.
+
 **Tam yayın kılavuzu: [`IOS-APPSTORE.md`](IOS-APPSTORE.md)** — düzeltilen
 hatalar, App Store Connect alanları, inceleme notu, test listesi.
 

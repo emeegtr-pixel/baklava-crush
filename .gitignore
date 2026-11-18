@@ -23,6 +23,9 @@ ios/App/*.xcodeproj/xcuserdata/
 *.ipa
 *.dSYM.zip
 
+# GitHub Actions IPA paketleme çıktısı (dist/)
+dist/
+
 # Android (ileride eklenirse)
 android/.gradle/
 android/build/

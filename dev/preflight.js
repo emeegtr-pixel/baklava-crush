@@ -312,6 +312,19 @@ if (exists('ios/App/App.xcworkspace/contents.xcworkspacedata')) {
   warn('App.xcworkspace yok — Mac\'te `cd ios/App && pod install` üretir (normal)');
 }
 
+/* Paylaşılan şema ZORUNLU: Xcode GUI olmadan (CI) `-scheme App` çalışmaz.
+   Bu dosya yoksa ne GitHub Actions ne Codemagic derleyebilir. */
+const schemePath = 'ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme';
+if (exists(schemePath)) {
+  const pbxId = (read('ios/App/App.xcodeproj/project.pbxproj')
+    .match(/([0-9A-F]{24}) \/\* App \*\/ = \{\s*isa = PBXNativeTarget;/) || [])[1];
+  const scheme = read(schemePath);
+  if (pbxId && scheme.indexOf(pbxId) !== -1) ok('Paylaşılan Xcode şeması (App) hedefe bağlı');
+  else bad('App.xcscheme hedef kimliği projeyle eşleşmiyor — CI derlemesi şemayı bulamaz');
+} else {
+  bad('Paylaşılan şema yok — CI (GitHub Actions / Codemagic) -scheme App ile derleyemez');
+}
+
 if (exists('ios/App/App/Info.plist')) {
   const ip = read('ios/App/App/Info.plist');
   if (/NSUserTrackingUsageDescription/.test(ip)) ok('Info.plist → ATT izin metni');
@@ -343,6 +356,27 @@ try {
 
 if (exists('codemagic.yaml')) ok('Codemagic IPA derleme hattı');
 else warn('codemagic.yaml yok — bulut IPA derlemesi kuramazsın');
+
+/* ---- Test IPA hattı (GitHub Actions, imzasız sideload derlemesi) ---- */
+const ghWf = '.github/workflows/ios-ipa.yml';
+if (exists(ghWf)) {
+  const wf = read(ghWf);
+  if (/CODE_SIGNING_ALLOWED=NO/.test(wf) && /iphoneos/.test(wf)) {
+    ok('GitHub Actions test IPA hattı (imzasız, cihaz mimarisi)');
+  } else {
+    bad('GitHub Actions hattı cihaz (iphoneos) derlemesi üretmiyor — IPA kurulamaz');
+  }
+  /* Ücretsiz Apple ID Game Center/iCloud yetkisini imzalayamaz → çıkarılmalı */
+  if (/CODE_SIGN_ENTITLEMENTS=""/.test(wf)) ok('Sideload derlemesinde yetkiler boşaltılıyor (ücretsiz imza uyumu)');
+  else warn('Sideload hattı CODE_SIGN_ENTITLEMENTS boşaltmıyor — ücretsiz Apple ID imzalamayı reddedebilir');
+  if (/upload-artifact/.test(wf)) ok('IPA artifact olarak yükleniyor');
+  else warn('IPA artifact adımı yok — indirilemez');
+} else {
+  warn(ghWf + ' yok — test IPA üretimi için Codemagic üyeliği gerekir');
+}
+
+if (exists('IPA-TEST.md')) ok('Test IPA kurulum kılavuzu (IPA-TEST.md)');
+else warn('IPA-TEST.md yok — Sideloadly adımları belgelenmemiş');
 
 /* ------------------------------------------- 7d. App Store yayın paketi */
 head('7d) App Store yayın paketi');

@@ -1,0 +1,132 @@
+# ============================================================================
+# GitHub Actions — Baklava Crush TEST IPA (imzasız, sideload'a hazır)
+# ============================================================================
+# Ne yapar
+#   1. macOS koşucusunda web çıktısını üretir (npm run build)
+#   2. Capacitor senkronu + pod install
+#   3. iPhone (arm64) için Release derlemesi — KOD İMZALAMA KAPALI
+#   4. Payload/App.app → BaklavaCrush-test.ipa paketler
+#   5. Artifact olarak yükler (14 gün saklanır)
+#
+# Neden imzasız?
+#   Apple Developer üyeliği ($99/yıl) olmadan IPA imzalanamaz. Ama imzasız
+#   IPA'yı Windows'ta Sideloadly / AltStore, ÜCRETSİZ Apple ID ile imzalayıp
+#   iPhone'a kurabilir (7 gün geçerli). Ayrıntı: IPA-TEST.md
+#
+# Önemli
+#   • Ücretsiz Apple ID Game Center ve iCloud yetkilerini imzayamaz; bu
+#     yüzden bu derlemede CODE_SIGN_ENTITLEMENTS boş bırakılır. Oyun bu iki
+#     özellik olmadan da tam çalışır (lider tablosu sessizce devre dışı kalır).
+#   • Gerçek cihaz gerekir; simülatör derlemesi bu hatta yok.
+# ============================================================================
+
+name: iOS — test IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: İmzasız IPA (sideload)
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Yayın öncesi doğrulama
+        run: node dev/preflight.js
+
+      - name: Web çıktısı
+        run: npm run build
+
+      - name: Capacitor senkronizasyonu
+        run: |
+          npx cap sync ios
+          cd ios/App
+          pod install --repo-update
+
+      - name: Şemayı doğrula
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -list
+
+      - name: İmzasız cihaz derlemesi (arm64)
+        run: |
+          set -euo pipefail
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+
+      - name: IPA paketle
+        run: |
+          set -euo pipefail
+          APP="ios/App/build/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP" || { echo "✗ App.app bulunamadı: $APP"; exit 1; }
+          test -f "$APP/Info.plist" || { echo "✗ Info.plist yok"; exit 1; }
+
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          echo "bundle=$BUNDLE version=$VERSION ($BUILD)"
+          echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
+
+          lipo -info "$APP/App" || true
+
+          rm -rf dist/Payload
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          cd dist
+          zip -qry "BaklavaCrush-test.ipa" Payload
+          ls -lh "BaklavaCrush-test.ipa"
+
+          test -f "BaklavaCrush-test.ipa" || { echo "✗ IPA oluşmadı"; exit 1; }
+
+      - name: Özet
+        run: |
+          {
+            echo "### Baklava Crush — test IPA hazır 🍮"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Dosya | \`dist/BaklavaCrush-test.ipa\` |"
+            echo "| Boyut | $(du -h dist/BaklavaCrush-test.ipa | cut -f1) |"
+            echo "| Bundle ID | \`$BUNDLE\` |"
+            echo "| İmza | yok — Sideloadly / AltStore imzalayacak |"
+            echo ""
+            echo "Kurulum: **Artifacts → BaklavaCrush-test-ipa** indir, IPA-TEST.md'yi izle."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artifact yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: BaklavaCrush-test-ipa
+          path: dist/BaklavaCrush-test.ipa
+          if-no-files-found: error
+          retention-days: 14
