@@ -11,6 +11,8 @@
 <link rel="canonical" href="https://www.baklavacrush.com/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
@@ -95,6 +97,18 @@
 </script>
 </head>
 <body>
+  <!-- ==================== BILGI EKRANI ==================== -->
+<div class="welcome-screen hidden" id="welcomeScreen">
+  <div class="welcome-content">
+    <div class="welcome-logo">
+      <img src="assets/brand/logo-192.png" alt="Baklava Crush" width="192" height="192" decoding="async">
+    </div>
+    <h1 class="welcome-title">Baklava Crush</h1>
+    <p class="welcome-tagline">500 bölümlük Türk tatları match-3 bulmaca oyunu</p>
+    <button class="welcome-start" id="welcomeStart">Oyuna Başla</button>
+  </div>
+</div>
+
 
 <div class="bg-pattern" aria-hidden="true"></div>
 <div class="petals" id="petals" aria-hidden="true"></div>
@@ -139,6 +153,14 @@
     <button class="rail-btn" id="voiceBtn" type="button" aria-label="Anlatıcı sesi" title="Anlatıcı">&#128483;</button>
     <button class="rail-btn" id="soundBtn" type="button" aria-label="Sesi aç/kapat" title="Ses">&#9834;</button>
   </aside>
+
+  <!-- ================= MARKA: logo (site kimligi) ====================== -->
+  <div class="brand-crest">
+    <img src="assets/brand/logo-384.png"
+         srcset="assets/brand/logo-192.png 192w, assets/brand/logo-384.png 384w"
+         sizes="(max-width: 420px) 40vw, 190px"
+         alt="Baklava Crush" width="384" height="384" decoding="async">
+  </div>
 
   <!-- ================= SAHNE: kesintisiz dünya akışı ==================== -->
   <div class="map-scroll sc-scene" id="mapPath"></div>

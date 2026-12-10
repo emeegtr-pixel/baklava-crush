@@ -1750,6 +1750,7 @@
     }).join('');
 
     A.openModal(
+      '<div class="modal-brand"><img src="assets/brand/logo-192.png" alt="Baklava Crush" width="96" height="96"></div>' +
       '<div class="eyebrow">Hoş geldin, tatlı dostu</div>' +
       '<h2>Baklava Crush</h2>' +
       '<p class="lede">Beyaz mermer, gümüş ve altın işlemeli saray sofrası. Baklava, fıstıklı lokum, künefe, tulumba, revani… 500 bölüm seni bekliyor.</p>' +
@@ -1762,6 +1763,30 @@
     );
     A.bindModal('introStart', function () { A.closeModal(); });
     A.bindModal('introHelp', function () { showHelp(); });
+  }
+
+  /* ================================================================
+     KARŞILAMA EKRANI — logo ile ilk açılış
+     İlk ziyarette tam ekran logo gösterir; butonla kapanır ve
+     tanıtım penceresine geçer. Sonraki ziyaretlerde atlanır.
+     ================================================================ */
+  function bindWelcome() {
+    var ws = A.el.welcomeScreen;
+    var btn = document.getElementById('welcomeStart');
+    if (!ws || !btn) return;
+
+    /* dönüş ziyaretinde ekran kapalı kalır */
+    if (A.state.seenWelcome) { ws.classList.add('hidden'); return; }
+
+    /* ilk ziyaret: ekranı göster (HTML varsayılanı gizli) */
+    ws.classList.remove('hidden');
+
+    btn.addEventListener('click', function () {
+      ws.classList.add('hidden');
+      A.state.seenWelcome = true;
+      A.save();
+      showIntro();
+    });
   }
 
   function init() {
@@ -1780,11 +1805,14 @@
     A.showScreen('map');
     A.updateChrome();
 
+    /* Karşılama ekranı: ilk ziyarette logoyla açılır */
+    bindWelcome();
+
     /* Tatlı görselleri yüklenmeden harita/karolar boş görünmesin. */
-    R.whenReady().then(function () {
+  R.whenReady().then(function () {
       A.Map.render();
       A.updateChrome();
-      if (!A.state.seenIntro) showIntro();
+      if (!A.state.seenIntro && A.state.seenWelcome) showIntro();
       setTimeout(A.resizeTiles, 60);
     });
 

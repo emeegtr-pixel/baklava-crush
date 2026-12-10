@@ -32,7 +32,7 @@ const FILES = [
 const DIRS = ['css', 'js', 'assets'];
 
 /* yayına/uygulamaya girmeyecek dosyalar */
-const SKIP = [/\.map$/, /\.DS_Store$/, /Thumbs\.db$/];
+const SKIP = [/\.map$/, /\.DS_Store$/, /Thumbs\.db$/, /logo-master\.png$/];
 
 /* uygulama paketine girmeyecek klasörler (mağaza görselleri, kaynak dosyalar) */
 const SKIP_DIRS = ['appstore'];

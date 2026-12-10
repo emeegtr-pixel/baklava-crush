@@ -401,7 +401,7 @@ else ok('Yalnızca dikey tutuş');
 /* açılış ekranı: portre görsel + güvenli alan */
 const splashSet = 'ios/App/App/Assets.xcassets/Splash.imageset';
 if (exists(splashSet + '/splash-portrait.png')) ok('Açılış ekranı görseli (portre) hazır');
-else warn('Açılış ekranı portre görseli yok — dev/make-ios-icons.ps1 çalıştır');
+else warn('Açılış ekranı portre görseli yok — dev/make-brand.ps1 çalıştır');
 
 /* uygulama kabuğu CSS katmanı yalnızca native sınıfla çalışmalı.
    Kural: her üst düzey seçici `html.native-app` ile başlar (veya @media
@@ -465,7 +465,7 @@ const shotsDir = 'assets/appstore/shots';
 });
 
 if (exists('assets/appstore/icon-1024.png')) ok('App Store simgesi (assets/appstore/icon-1024.png)');
-else warn('App Store simgesi yok — dev/make-ios-icons.ps1');
+else warn('App Store simgesi yok — dev/make-brand.ps1');
 
 /* ------------------------------------------------ 8. yayına giren görseller */
 head('8) Paylaşım görselleri (yayında erişilebilir mi?)');

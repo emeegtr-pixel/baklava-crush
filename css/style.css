@@ -1688,6 +1688,18 @@ button { font-family: inherit; }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* tanitim / kutlama pencerelerinde kucuk marka izi */
+.modal .modal-brand {
+  display: grid;
+  place-items: center;
+  margin: -2px 0 10px;
+}
+.modal .modal-brand img {
+  width: 84px;
+  height: auto;
+  filter: drop-shadow(0 6px 12px rgba(120, 78, 24, .2));
+}
+
 .modal .eyebrow {
   font-size: .66rem;
   letter-spacing: .26em;
@@ -2240,4 +2252,84 @@ button { font-family: inherit; }
 @media (max-width: 520px) {
   .consent-bar { flex-direction: column; align-items: stretch; text-align: left; }
   .consent-actions { justify-content: flex-end; }
+}
+
+/* ================================================================
+   KARŞILAMA EKRANI — ilk açılışta tam ekran logo
+   ================================================================ */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(90% 70% at 50% 28%, #fffdf7 0%, #fdf6ec 48%, #f2e0bd 100%);
+  transition: opacity .45s ease, visibility .45s ease;
+}
+.welcome-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.welcome-content {
+  text-align: center;
+  padding: 24px;
+  max-width: 340px;
+}
+.welcome-logo {
+  width: clamp(140px, 40vw, 200px);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(120, 78, 24, .25));
+}
+.welcome-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  letter-spacing: .02em;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #f6e2a0 0%, #c9a227 42%, #8a6812 62%, #e8c766 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 3px rgba(138, 104, 18, .22));
+}
+.welcome-tagline {
+  margin: 8px 0 22px;
+  font-size: .72rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #8a7452;
+}
+.welcome-start {
+  display: inline-block;
+  padding: 14px 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(109, 58, 8, .45);
+  background: linear-gradient(180deg, #f7c948 0%, #e8a020 55%, #c97e10 100%);
+  border: none;
+  border-radius: 99px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -2px 4px rgba(138, 84, 8, .35),
+    0 6px 16px rgba(200, 140, 30, .38);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.welcome-start:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 -2px 4px rgba(138, 84, 8, .35),
+    0 10px 22px rgba(200, 140, 30, .45);
+}
+.welcome-start:active { transform: translateY(0) scale(.97); }
+.welcome-start:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
 }

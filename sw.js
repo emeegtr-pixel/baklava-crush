@@ -38,6 +38,8 @@ const CORE = [
   './js/map.js',
   './js/game.js',
   './favicon.svg',
+  './assets/brand/logo-192.png',
+  './assets/brand/logo-384.png',
   './assets/sweets/baklava.png',
   './assets/sweets/fistikLokum.png',
   './assets/sweets/fistikEzmesi.png',

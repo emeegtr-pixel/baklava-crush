@@ -10,7 +10,7 @@
     "check": "node dev/preflight.js && node dev/smoke-native.js",
     "smoke": "node dev/smoke-native.js",
     "shots": "node dev/appstore-shots.js",
-    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-ios-icons.ps1",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-brand.ps1",
     "domain:check": "node dev/check-domain.js",
     "lan": "node dev/serve-lan.js",
     "lan:https": "node dev/serve-lan.js --https",

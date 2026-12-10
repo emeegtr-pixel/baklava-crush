@@ -50,6 +50,29 @@ body.baklava-map-page {
 }
 .map-screen .map-scroll::-webkit-scrollbar { display: none; }
 
+/* ==========================================================================
+   MARKA: oyunun logosu haritanin ustunde, sahne kolonuyla ayni genislikte.
+   Seffaf PNG oldugu icin golge ile zemine oturur; dokunmayi engellemez.
+   ========================================================================== */
+.brand-crest {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: clamp(2px, 1vw, 8px) 16px 0;
+  margin-bottom: clamp(-10px, -1.2vw, -4px);
+  pointer-events: none;
+}
+.brand-crest img {
+  display: block;
+  width: clamp(126px, 35vw, 168px);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgba(120, 78, 24, .22));
+}
+@media (min-width: 900px) {
+  .brand-crest img { width: 190px; }
+}
+
 /* sahne aşaması: yolun ve madalyonların px tabanlı çizim alanı */
 .sc-stage {
   position: relative;

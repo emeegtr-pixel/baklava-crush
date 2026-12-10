@@ -40,6 +40,7 @@
     tile: 0,
     startedAt: 0,
     seenIntro: false,
+    seenWelcome: false,
     totalStars: 0,
     dailyGift: null,          /* 'YYYY-M-D' — günlük ödül alındı mı */
     bonusUnlocked: {},        /* bonusId → true */
@@ -68,6 +69,7 @@
     A.el.overlay = A.$('overlay');
     A.el.modal = A.$('modal');
     A.el.toast = A.$('toast');
+    A.el.welcomeScreen = A.$('welcomeScreen');
     A.el.mapScreen = A.$('mapScreen');
     A.el.gameScreen = A.$('gameScreen');
     A.el.goals = A.$('goalList');
@@ -96,6 +98,7 @@
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (d.seenIntro) s.seenIntro = true;
+      if (d.seenWelcome) s.seenWelcome = true;
       if (d.unlocked) s.unlocked = Math.max(d.unlocked, d.level || 1);
       s.unlocked = Math.min(500, Math.max(s.unlocked, s.level));
       if (typeof d.totalStars === 'number') s.totalStars = d.totalStars;
@@ -122,6 +125,7 @@
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
+        seenWelcome: s.seenWelcome,
         totalStars: s.totalStars,
         savedAt: Date.now()
       }));
