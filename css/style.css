@@ -2255,7 +2255,7 @@ button { font-family: inherit; }
 }
 
 /* ================================================================
-   KARŞILAMA EKRANI — ilk açılışta tam ekran logo
+   KARŞILAMA EKRANI — ilk açılışta tam ekran logo (premium)
    ================================================================ */
 .welcome-screen {
   position: fixed;
@@ -2263,73 +2263,199 @@ button { font-family: inherit; }
   z-index: 200;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background:
-    radial-gradient(90% 70% at 50% 28%, #fffdf7 0%, #fdf6ec 48%, #f2e0bd 100%);
-  transition: opacity .45s ease, visibility .45s ease;
+    radial-gradient(95% 75% at 50% 22%, #fffdf7 0%, #fdf6ec 42%, #f3e3c0 78%, #ecd9ac 100%);
+  transition: opacity .5s ease, visibility .5s ease;
 }
 .welcome-screen.hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
+
+/* --- süzülen süslemeler -------------------------------------------- */
+.welcome-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wd {
+  position: absolute;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0;
+  animation: wdFloat 5.2s ease-in-out infinite;
+}
+.wd-1 { top: 12%; left: 12%; color: #c9a227; animation-delay: .3s; font-size: 15px; }
+.wd-2 { top: 22%; right: 14%; color: #d4af37; animation-delay: 1.2s; }
+.wd-3 { top: 46%; left: 7%;  color: #7fae2e; animation-delay: 2.1s; font-size: 13px; }
+.wd-4 { top: 58%; right: 9%; color: #b08a34; animation-delay: .8s; font-size: 12px; }
+.wd-5 { bottom: 22%; left: 16%; color: #c9a227; animation-delay: 1.7s; }
+.wd-6 { bottom: 14%; right: 18%; color: #7fae2e; animation-delay: 2.6s; font-size: 14px; }
+.wd-7 { top: 34%; left: 22%; color: #d4af37; animation-delay: 3.1s; font-size: 11px; }
+.wd-8 { bottom: 34%; right: 24%; color: #b08a34; animation-delay: 1.4s; font-size: 13px; }
+@keyframes wdFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: .35; }
+  50%      { transform: translateY(-14px) rotate(12deg); opacity: .7; }
+}
+
+/* --- içerik --------------------------------------------------------- */
 .welcome-content {
+  position: relative;
   text-align: center;
   padding: 24px;
-  max-width: 340px;
+  max-width: 360px;
 }
 .welcome-logo {
-  width: clamp(140px, 40vw, 200px);
+  width: clamp(150px, 46vw, 230px);
   height: auto;
-  margin: 0 auto 4px;
+  margin: 0 auto 2px;
   display: block;
-  filter: drop-shadow(0 12px 24px rgba(120, 78, 24, .25));
+  opacity: 0;
+  animation: wcLogoIn .8s cubic-bezier(.22,1.2,.36,1) .1s forwards;
+  filter: drop-shadow(0 14px 28px rgba(120, 78, 24, .28));
+}
+@keyframes wcLogoIn {
+  0%   { opacity: 0; transform: scale(.5) translateY(26px); }
+  65%  { opacity: 1; transform: scale(1.05) translateY(0); }
+  100% { opacity: 1; transform: scale(1); }
 }
 .welcome-title {
   margin: 0;
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  font-size: clamp(1.75rem, 6.4vw, 2.4rem);
   letter-spacing: .02em;
-  line-height: 1.1;
+  line-height: 1.08;
   background: linear-gradient(180deg, #f6e2a0 0%, #c9a227 42%, #8a6812 62%, #e8c766 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 3px rgba(138, 104, 18, .22));
+  opacity: 0;
+  animation: wcRise .55s ease-out .4s forwards;
 }
 .welcome-tagline {
-  margin: 8px 0 22px;
-  font-size: .72rem;
-  letter-spacing: .18em;
+  margin: 7px 0 0;
+  font-size: .74rem;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: #8a7452;
+  opacity: 0;
+  animation: wcRise .55s ease-out .55s forwards;
 }
+@keyframes wcRise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- süs çizgisi ---------------------------------------------------- */
+.welcome-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 16px 0 20px;
+  opacity: 0;
+  animation: wcRise .55s ease-out .68s forwards;
+}
+.wo-line {
+  height: 1px;
+  flex: 0 1 84px;
+  background: linear-gradient(90deg, transparent, rgba(190, 143, 70, .6), transparent);
+}
+.wo-gem {
+  width: 11px; height: 11px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffe9a8, #c9a227);
+  box-shadow: 0 0 0 1.5px rgba(190, 143, 70, .5), 0 0 10px rgba(217, 164, 74, .45);
+}
+
+/* --- buton ----------------------------------------------------------- */
 .welcome-start {
-  display: inline-block;
-  padding: 14px 44px;
-  font-size: 1rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 218px;
+  padding: 15px 42px;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: .04em;
+  letter-spacing: .05em;
   color: #fff;
   text-shadow: 0 1px 2px rgba(109, 58, 8, .45);
   background: linear-gradient(180deg, #f7c948 0%, #e8a020 55%, #c97e10 100%);
   border: none;
   border-radius: 99px;
   cursor: pointer;
+  overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .55),
     inset 0 -2px 4px rgba(138, 84, 8, .35),
-    0 6px 16px rgba(200, 140, 30, .38);
+    0 6px 18px rgba(200, 140, 30, .4);
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  opacity: 0;
+  animation: wcRise .55s ease-out .8s forwards;
 }
-.welcome-start:hover {
+.welcome-start::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 46px;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-180%) skewX(-18deg);
+  animation: wcShine 3.2s ease-in-out 1.6s infinite;
+}
+@keyframes wcShine {
+  0%, 55%  { transform: translateX(-180%) skewX(-18deg); }
+  85%, 100% { transform: translateX(420%) skewX(-18deg); }
+}
+.welcome-start:not(:disabled):hover {
   transform: translateY(-2px);
   filter: brightness(1.06);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .6),
     inset 0 -2px 4px rgba(138, 84, 8, .35),
-    0 10px 22px rgba(200, 140, 30, .45);
+    0 10px 24px rgba(200, 140, 30, .5);
 }
-.welcome-start:active { transform: translateY(0) scale(.97); }
+.welcome-start:not(:disabled):active { transform: translateY(0) scale(.97); }
 .welcome-start:focus-visible {
   outline: 3px solid #c9a227;
   outline-offset: 3px;
+}
+.welcome-start:disabled {
+  cursor: wait;
+  filter: saturate(.72) brightness(.94);
+}
+
+/* bekleme durumu: dönen halka */
+.ws-spinner {
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  animation: wcSpin .8s linear infinite;
+}
+.welcome-start:not(.is-waiting) .ws-spinner { display: none; }
+@keyframes wcSpin { to { transform: rotate(360deg); } }
+
+/* --- alt not --------------------------------------------------------- */
+.welcome-foot {
+  margin: 16px 0 0;
+  font-size: .66rem;
+  letter-spacing: .12em;
+  color: #a08a66;
+  opacity: 0;
+  animation: wcRise .55s ease-out .95s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-logo,
+  .welcome-title,
+  .welcome-tagline,
+  .welcome-ornament,
+  .welcome-start,
+  .welcome-foot { animation: none; opacity: 1; }
+  .wd           { animation: none; opacity: .3; }
+  .welcome-start::after { animation: none; display: none; }
 }

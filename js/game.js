@@ -1781,7 +1781,18 @@
     /* ilk ziyaret: ekranı göster (HTML varsayılanı gizli) */
     ws.classList.remove('hidden');
 
+    /* oyun hazırlanana kadar buton beklemede */
+    var label = btn.querySelector('.ws-text');
+    var arm = function () {
+      btn.disabled = false;
+      btn.classList.remove('is-waiting');
+      if (label) label.textContent = 'Oyuna Başla';
+    };
+    if (R && typeof R.whenReady === 'function') R.whenReady().then(arm, arm);
+    else arm();
+
     btn.addEventListener('click', function () {
+      if (btn.disabled) return;
       ws.classList.add('hidden');
       A.state.seenWelcome = true;
       A.save();

@@ -98,14 +98,34 @@
 </head>
 <body>
   <!-- ==================== BILGI EKRANI ==================== -->
-<div class="welcome-screen hidden" id="welcomeScreen">
+<div class="welcome-screen hidden" id="welcomeScreen" role="dialog" aria-label="Baklava Crush karşılama">
+  <div class="welcome-decor" aria-hidden="true">
+    <span class="wd wd-1">&#10022;</span>
+    <span class="wd wd-2">&#9670;</span>
+    <span class="wd wd-3">&#10022;</span>
+    <span class="wd wd-4">&#9679;</span>
+    <span class="wd wd-5">&#9670;</span>
+    <span class="wd wd-6">&#10022;</span>
+    <span class="wd wd-7">&#9679;</span>
+    <span class="wd wd-8">&#9670;</span>
+  </div>
   <div class="welcome-content">
     <div class="welcome-logo">
-      <img src="assets/brand/logo-192.png" alt="Baklava Crush" width="192" height="192" decoding="async">
+      <img src="assets/brand/logo-384.png"
+           srcset="assets/brand/logo-192.png 192w, assets/brand/logo-384.png 384w"
+           sizes="(max-width: 420px) 58vw, 250px"
+           alt="Baklava Crush" width="384" height="384" decoding="async">
     </div>
     <h1 class="welcome-title">Baklava Crush</h1>
-    <p class="welcome-tagline">500 bölümlük Türk tatları match-3 bulmaca oyunu</p>
-    <button class="welcome-start" id="welcomeStart">Oyuna Başla</button>
+    <p class="welcome-tagline">Sarayın Büyülü Lezzetleri</p>
+    <div class="welcome-ornament" aria-hidden="true">
+      <span class="wo-line"></span><span class="wo-gem"></span><span class="wo-line"></span>
+    </div>
+    <button class="welcome-start is-waiting" id="welcomeStart" disabled>
+      <span class="ws-spinner" aria-hidden="true"></span>
+      <span class="ws-text">Hazırlanıyor&hellip;</span>
+    </button>
+    <p class="welcome-foot">Ücretsiz &middot; Tarayıcıda çalışır &middot; Kurulum gerekmez</p>
   </div>
 </div>
 
