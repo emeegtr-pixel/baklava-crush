@@ -2266,9 +2266,40 @@ button { font-family: inherit; }
   overflow: hidden;
   background:
     radial-gradient(95% 75% at 50% 22%, #fffdf7 0%, #fdf6ec 42%, #f3e3c0 78%, #ecd9ac 100%);
-  transition: opacity .5s ease, visibility .5s ease;
+  transition:
+    transform .7s cubic-bezier(.55, 0, .18, 1),
+    opacity    .45s ease .12s,
+    visibility .72s;
+}
+/* saray sahnesi: world-01.jpg — yavaş zoom + vinyet */
+.welcome-screen::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  background:
+    linear-gradient(180deg,
+      rgba(253, 246, 236, .88) 0%,
+      rgba(253, 246, 236, .55) 34%,
+      rgba(250, 238, 210, .62) 62%,
+      rgba(240, 222, 180, .82) 100%),
+    url("../assets/map/world-01.jpg") center 32% / cover no-repeat;
+  animation: wcKenBurns 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+/* vinyet: kenarlarda hafif koyu, merkez açık */
+.welcome-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(120, 84, 30, .14) 100%);
+  pointer-events: none;
+}
+@keyframes wcKenBurns {
+  from { transform: scale(1) translateY(0); }
+  to   { transform: scale(1.07) translateY(-1.6%); }
 }
 .welcome-screen.hidden {
+  transform: translateY(-100%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2278,6 +2309,7 @@ button { font-family: inherit; }
 .welcome-decor {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 .wd {
@@ -2303,6 +2335,7 @@ button { font-family: inherit; }
 /* --- içerik --------------------------------------------------------- */
 .welcome-content {
   position: relative;
+  z-index: 3;
   text-align: center;
   padding: 24px;
   max-width: 360px;
@@ -2458,4 +2491,5 @@ button { font-family: inherit; }
   .welcome-foot { animation: none; opacity: 1; }
   .wd           { animation: none; opacity: .3; }
   .welcome-start::after { animation: none; display: none; }
+  .welcome-screen::before { animation: none; }
 }
