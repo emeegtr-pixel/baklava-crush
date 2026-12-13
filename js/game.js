@@ -1775,15 +1775,20 @@
     var btn = document.getElementById('welcomeStart');
     if (!ws || !btn) return;
 
-    /* dönüş ziyaretinde ekran kapalı kalır */
-    if (A.state.seenWelcome) { ws.classList.add('hidden'); return; }
+    /* Oyunun açılış ekranı: HER YENİ OTURUMDA göster.
+       Aynı sekmede yenileme atlanır (oyun oynarken rahatsız etmez);
+       sekmeyi kapatıp açınca logo tekrar karşılar. */
+    var seenThisSession = false;
+    try { seenThisSession = sessionStorage.getItem('bcWelcome') === '1'; } catch (e) {}
+    if (seenThisSession) { ws.classList.add('hidden'); return; }
 
-    /* ilk ziyaret: ekranı göster (HTML varsayılanı gizli) */
     ws.classList.remove('hidden');
 
     /* oyun hazırlanana kadar buton beklemede */
     var label = btn.querySelector('.ws-text');
+    var armed = false;
     var arm = function () {
+      armed = true;
       btn.disabled = false;
       btn.classList.remove('is-waiting');
       if (label) label.textContent = 'Oyuna Başla';
@@ -1791,12 +1796,21 @@
     if (R && typeof R.whenReady === 'function') R.whenReady().then(arm, arm);
     else arm();
 
-    btn.addEventListener('click', function () {
-      if (btn.disabled) return;
+    var dismiss = function () {
+      if (!armed) return;
       ws.classList.add('hidden');
+      try { sessionStorage.setItem('bcWelcome', '1'); } catch (e) {}
       A.state.seenWelcome = true;
       A.save();
-      showIntro();
+      /* tanıtım yalnızca hayatındaki ilk ziyarette */
+      if (!A.state.seenIntro) showIntro();
+    };
+
+    btn.addEventListener('click', dismiss);
+
+    /* klavye: Enter / Space */
+    ws.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismiss(); }
     });
   }
 
