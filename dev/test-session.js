@@ -100,7 +100,7 @@ async function main() {
     });
   })()`));
   check('welcome görünür (yeni kullanıcı)', a1.welcomeVisible);
-  check('tatlı görselleri: ' + a1.sweetCount + ' adet, yüklü', a1.sweetCount === 6 && a1.sweetLoaded);
+  check('tatlı görselleri: ' + a1.sweetCount + ' adet, yüklü', a1.sweetCount === 4 && a1.sweetLoaded);
   check('altın hale animasyonu: ' + a1.haloAnim, a1.haloAnim === 'wcHalo');
 
   const shotA = await send('Page.captureScreenshot', { format: 'png' });

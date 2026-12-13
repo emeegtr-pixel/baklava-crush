@@ -159,6 +159,24 @@ Write-Host '  (logo-master.png yalnizca kaynak; yayina/uygulamaya girmez)'
 # ---------------------------------------------------------------------------
 #  2) Sadelestirilmis simge: krem zemin + baklava dilimi (+ altin cerceve)
 # ----------------------------------------------------------------------------
+# Tam logo (verilen marka gorseli) krem zemin uzerinde — ana uygulama simgesi.
+# Logo zaten altin cerceve + mermer kase icerdigi icin ek cerceve eklenmez;
+# yalnizca kenarlarda nefes payi birakilir.
+function New-LogoIconBitmap([int]$size, [double]$insetPct) {
+  $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+  $g = New-Graphics $bmp
+  Add-CreamBackground $g $size $size
+  $pad = [int][math]::Round($size * $insetPct)
+  $img = [System.Drawing.Image]::FromFile($master)
+  try {
+    $g.DrawImage($img,
+      (New-Object System.Drawing.Rectangle $pad, $pad, ($size - 2 * $pad), ($size - 2 * $pad)),
+      0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel)
+  } finally { $img.Dispose() }
+  $g.Dispose()
+  return $bmp
+}
+
 function New-MarkBitmap([int]$size, [int]$pad, [bool]$framed) {
   $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $g = New-Graphics $bmp
@@ -169,32 +187,35 @@ function New-MarkBitmap([int]$size, [int]$pad, [bool]$framed) {
   return $bmp
 }
 
-Write-Host 'Sadelestirilmis simgeler (favicon / PWA)'
+Write-Host 'Sadelestirilmis favicon (16-48 px: tam logo okunmaz)'
 $favicons = @(
   @{ size = 16; path = (Join-Path $iconDir 'favicon-16.png') },
   @{ size = 32; path = (Join-Path $iconDir 'favicon-32.png') },
-  @{ size = 48; path = (Join-Path $iconDir 'favicon-48.png') },
-  @{ size = 96; path = (Join-Path $iconDir 'icon-96.png') },
-  @{ size = 192; path = (Join-Path $iconDir 'icon-192.png') },
-  @{ size = 512; path = (Join-Path $iconDir 'icon-512.png') }
+  @{ size = 48; path = (Join-Path $iconDir 'favicon-48.png') }
 )
 foreach ($f in $favicons) {
   $p = [int][math]::Round($f.size * 0.11)
   Save-Png (New-MarkBitmap $f.size $p $false) $f.path $false
 }
 
-# maskelenebilir: %22 guvenli alan (icerik daire icinde kalmali)
-Save-Png (New-MarkBitmap 512 96 $false) (Join-Path $iconDir 'maskable-512.png') $false
+# 96 px ve uzeri: verilen tam logo (marka kimligi)
+Write-Host 'Tam logo simgeleri (96-512 px)'
+Save-Png (New-LogoIconBitmap 96 0.05)   (Join-Path $iconDir 'icon-96.png')  $false
+Save-Png (New-LogoIconBitmap 192 0.05)  (Join-Path $iconDir 'icon-192.png') $false
+Save-Png (New-LogoIconBitmap 512 0.05)  (Join-Path $iconDir 'icon-512.png') $false
+
+# maskelenebilir: daire/ squircle icinde kirpilmasin diye %20 guvenli alan
+Save-Png (New-LogoIconBitmap 512 0.10) (Join-Path $iconDir 'maskable-512.png') $false
 Write-Host ("  OK  assets/icons/maskable-512.png")
 
-Save-Png (New-MarkBitmap 512 56 $false) (Join-Path $root 'assets\app-icon-512.png') $false
-Save-Png (New-MarkBitmap 180 20 $false) (Join-Path $root 'apple-touch-icon.png') $false
+Save-Png (New-LogoIconBitmap 512 0.05) (Join-Path $root 'assets\app-icon-512.png') $false
+Save-Png (New-LogoIconBitmap 180 0.04) (Join-Path $root 'apple-touch-icon.png') $false
 
 # ---------------------------------------------------------------------------
-#  3) App Store / Xcode simgesi (1024, alfasiz)
+#  3) App Store / Xcode simgesi (1024, alfasiz) — verilen logo
 # ----------------------------------------------------------------------------
-Write-Host 'App Store simgesi'
-$appIcon = New-MarkBitmap 1024 133 $true
+Write-Host 'App Store simgesi (tam logo)'
+$appIcon = New-LogoIconBitmap 1024 0.04
 Save-Png $appIcon (Join-Path $iconOut 'icon-1024.png') $false
 Copy-Item (Join-Path $iconOut 'icon-1024.png') (Join-Path $iconSet 'AppIcon-512@2x.png') -Force
 Copy-Item (Join-Path $iconOut 'icon-1024.png') (Join-Path $iconSet 'AppIcon-1024.png') -Force

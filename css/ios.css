@@ -59,6 +59,38 @@ html.native-app .ad-slot { display: none; }
 html.native-app .consent-bar { display: none !important; }
 
 /* ==========================================================================
+   KARŞILAMA — logo zaten "BAKLAVA CRUSH" yazısını taşıyor
+   Altındaki h1 tekrarı uygulamada kaldırılır; logo daha büyük ve tek odak
+   olur. Web sitesinde yazı + logo birlikte kalır (arama motoru için iyi).
+   ========================================================================== */
+html.native-app .welcome-title { display: none; }
+
+html.native-app .welcome-logo {
+  width: clamp(190px, 62vw, 290px);
+  margin-bottom: 10px;
+  filter: drop-shadow(0 18px 34px rgba(120, 78, 24, .30));
+}
+
+html.native-app .welcome-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+html.native-app .welcome-tagline {
+  margin-top: 0;
+  font-size: .8rem;
+  letter-spacing: .3em;
+}
+
+html.native-app .welcome-ornament { margin: 14px 0 18px; }
+
+/* Uygulamada "tarayıcıda çalışır" gibi web ifadeleri yanıltıcı;
+   js/native.js metni "Saray sofrası hazır" ile değiştirir. */
+html.native-app .welcome-foot { letter-spacing: .08em; }
+
+/* ==========================================================================
    HARİTA EKRANI
    ========================================================================== */
 html.native-app .map-screen .hud {
@@ -73,6 +105,17 @@ html.native-app .map-screen .map-scroll {
 
 html.native-app .map-rail {
   bottom: calc(8px + var(--sab));
+}
+
+/* Haritadaki büyük logo, HUD ile aynı şeride sıkışıp kırpılıyordu.
+   Uygulamada marka zaten karşılama ekranında ve tanıtım penceresinde
+   tam boy gösteriliyor; haritada yer açmak için kaldırılıyor. */
+html.native-app .brand-crest { display: none; }
+
+/* Tanıtım penceresindeki marka rozeti biraz daha okunaklı */
+html.native-app .modal .modal-brand img {
+  width: 116px;
+  height: auto;
 }
 
 html.native-app .footer {

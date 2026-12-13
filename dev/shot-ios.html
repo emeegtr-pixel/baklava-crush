@@ -43,6 +43,8 @@
     var A = w.BaklavaApp;
     try {
       A.state.seenIntro = true;
+      /* karşılama ekranı (tap-to-play) vitrin görüntüsünde görünmesin */
+      if (A.el && A.el.welcomeScreen) A.el.welcomeScreen.classList.add('hidden');
       A.closeModal();
       A.state.lives = 4;
       A.state.coins = 1240;

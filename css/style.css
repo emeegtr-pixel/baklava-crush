@@ -2278,10 +2278,10 @@ button { font-family: inherit; }
   inset: -6%;
   background:
     linear-gradient(180deg,
-      rgba(253, 246, 236, .88) 0%,
-      rgba(253, 246, 236, .55) 34%,
-      rgba(250, 238, 210, .62) 62%,
-      rgba(240, 222, 180, .82) 100%),
+      rgba(253, 246, 236, .93) 0%,
+      rgba(253, 246, 236, .72) 34%,
+      rgba(250, 238, 210, .78) 62%,
+      rgba(240, 222, 180, .9) 100%),
     url("../assets/map/world-01.jpg") center 32% / cover no-repeat;
   animation: wcKenBurns 22s ease-in-out infinite alternate;
   pointer-events: none;
@@ -2330,11 +2330,10 @@ button { font-family: inherit; }
 .wd-2 { top: 19%; right: 10%; width: 42px; animation-delay: 1.3s; animation-duration: 5.4s; }
 .wd-3 { top: 47%; left: 5%;  width: 46px; animation-delay: 2.2s; animation-duration: 6.6s; }
 .wd-4 { top: 59%; right: 7%; width: 40px; animation-delay: .9s;  animation-duration: 5.8s; }
-.wd-5 { bottom: 21%; left: 13%; width: 44px; animation-delay: 1.8s; animation-duration: 6s; }
-.wd-6 { bottom: 12%; right: 15%; width: 48px; animation-delay: 2.7s; animation-duration: 5.2s; }
+
 @media (max-width: 380px) {
   .wd { width: 34px; }
-  .wd-1, .wd-6 { width: 38px; }
+  .wd-1 { width: 38px; }
 }
 @keyframes wdFloat {
   0%, 100% { transform: translateY(0) rotate(0deg); opacity: .35; }
@@ -2351,7 +2350,7 @@ button { font-family: inherit; }
 }
 .welcome-logo {
   position: relative;
-  width: clamp(150px, 46vw, 230px);
+  width: clamp(200px, 66vw, 330px);
   height: auto;
   margin: 0 auto 2px;
   display: block;
@@ -2387,19 +2386,7 @@ button { font-family: inherit; }
   65%  { opacity: 1; transform: scale(1.05) translateY(0); }
   100% { opacity: 1; transform: scale(1); }
 }
-.welcome-title {
-  margin: 0;
-  font-size: clamp(1.75rem, 6.4vw, 2.4rem);
-  letter-spacing: .02em;
-  line-height: 1.08;
-  background: linear-gradient(180deg, #f6e2a0 0%, #c9a227 42%, #8a6812 62%, #e8c766 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 3px rgba(138, 104, 18, .22));
-  opacity: 0;
-  animation: wcRise .55s ease-out .4s forwards;
-}
+
 .welcome-tagline {
   margin: 7px 0 0;
   font-size: .74rem;
@@ -2407,7 +2394,7 @@ button { font-family: inherit; }
   text-transform: uppercase;
   color: #8a7452;
   opacity: 0;
-  animation: wcRise .55s ease-out .55s forwards;
+  animation: wcRise .55s ease-out .38s forwards;
 }
 @keyframes wcRise {
   from { opacity: 0; transform: translateY(16px); }
@@ -2422,7 +2409,7 @@ button { font-family: inherit; }
   gap: 9px;
   margin: 16px 0 20px;
   opacity: 0;
-  animation: wcRise .55s ease-out .68s forwards;
+  animation: wcRise .55s ease-out .5s forwards;
 }
 .wo-line {
   height: 1px;
@@ -2461,7 +2448,7 @@ button { font-family: inherit; }
     0 6px 18px rgba(200, 140, 30, .4);
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
   opacity: 0;
-  animation: wcRise .55s ease-out .8s forwards;
+  animation: wcRise .55s ease-out .62s forwards;
 }
 .welcome-start::after {
   content: "";
@@ -2512,12 +2499,11 @@ button { font-family: inherit; }
   letter-spacing: .12em;
   color: #a08a66;
   opacity: 0;
-  animation: wcRise .55s ease-out .95s forwards;
+  animation: wcRise .55s ease-out .76s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-logo,
-  .welcome-title,
   .welcome-tagline,
   .welcome-ornament,
   .welcome-start,

@@ -118,7 +118,7 @@
     return Notif.cancel({ notifications: [{ id: 4101 }] }).catch(function () {});
   };
 
-  /* --------------------------------------------------------- status bar */
+  /* --------------------------------------------------------- durum çubuğu */
   var Status = P.StatusBar || null;
 
   Native.applyChrome = function () {
@@ -172,6 +172,30 @@
   Native.isNative = function () { return native; };
   Native.platform = platform;
   Native.wireGame = wireGame;
+
+  /* ------------------------------------------------- karşılama metinleri
+     Web sitesinde "Tarayıcıda çalışır · Kurulum gerekmez" doğru; uygulamada
+     anlamsız (hatta yanıltıcı). Uygulama metnini tazeler. */
+  function polishWelcome() {
+    if (!native) return;
+    var foot = document.querySelector('.welcome-foot');
+    if (foot) foot.textContent = 'Saray sofrası hazır · 500 bölüm';
+    var tag = document.querySelector('.welcome-tagline');
+    if (tag) tag.textContent = 'Sarayın Büyülü Lezzetleri';
+    var start = document.getElementById('welcomeStart');
+    if (start && !start.dataset.bcHaptic) {
+      start.dataset.bcHaptic = '1';
+      start.addEventListener('pointerup', function () { Native.haptic('medium'); });
+    }
+  }
+
+  if (native) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', polishWelcome);
+    } else {
+      polishWelcome();
+    }
+  }
 
   /* iOS'ta donanım geri tuşu yok: oyun içindeyken haritaya dönüşü
      sol üstteki düğme sağlar. Android'de sistem tuşu bağlanır. */
