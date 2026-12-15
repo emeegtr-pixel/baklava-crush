@@ -46,6 +46,9 @@
       /* karşılama ekranı (tap-to-play) vitrin görüntüsünde görünmesin */
       if (A.el && A.el.welcomeScreen) A.el.welcomeScreen.classList.add('hidden');
       A.closeModal();
+      /* vitrin görüntüsü: "yeni hedef" tanıtım kartları açılmasın
+         (03-engel/04-joker sahneleri tahtayı göstermeli) */
+      A.state.taught = { jelly: true, chain: true, caramel: true, rock: true, ingredient: true };
       A.state.lives = 4;
       A.state.coins = 1240;
 
@@ -61,8 +64,7 @@
 
       if (mode === 'map') {
         A.showScreen('map');
-        A.Map.render();
-        /* world=6 → o dünyanın sahnesine kaydır (vitrin görüntüsü için).
+        A.Map.render();        /* world=6 → o dünyanın sahnesine kaydır (vitrin görüntüsü için).
            Map.render() önce geçerli bölüme yumuşak kaydırma başlatır; bu
            yüzden hedefe kaydırma kısa bir gecikmeyle ve anında yapılır. */
         var world = Number(q.get('world') || 0);
@@ -95,9 +97,8 @@
         A.Map.render();
         A.openSettings();
       } else if (mode === 'teach') {
-        /* yeni hedef tanıtım kartı */
-        A.state.taught = A.state.taught || {};
-        A.startLevel(Number(level || 12));
+        /* yeni hedef tanıtım kartı: önce tümünü "görülmemiş" yap, sonra
+           bölümü aç — kart kendiliğinden gelir */
         A.state.taught = {};
         A.startLevel(Number(level || 12));
       } else if (mode === 'quests') {
