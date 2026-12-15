@@ -278,6 +278,7 @@ Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
 | Toplama bölümleri 2 hamlede bitebiliyordu | 4 jöle hedefi olan bölüm (58/132/470) 2–6 dokunuşta bitiyordu | Asgari jöle dünyayla artar (6→7) ve hedefler kompakt küme olarak yerleşir |
 | Toplama bölümlerinde 0 yıldız | Jöleyi bitiren oyuncu yıldız alamıyordu | Yıldız eşiği toplama bölümlerinde hedefin %62'sinden başlar |
 | Hedefi düşen engelin kendisi tahtada kalıyordu | Karamel/zincir hedefi bütçeye sığmayınca hedef siliniyor ama engel kalıyor; tahta tıkanıyor, bölüm bitmiyordu (towers) | `fitGoals` hedefle birlikte engeli de kaldırır |
+| Malzeme düşemeyecek sütuna konuyordu | Ring/donut/gates tahtalarında sütunun altında delik olabiliyor: malzeme hiç inmiyor, hedef imkânsızlaşıyordu. Hatta bazı bölümlerde malzeme **hiç yerleşmiyordu** (hedef 1, tahtada 0) | `canFall`: sütunun en alt oynanabilir satırına kadar yol açık olmalı; ayrıca satırda ≥5 açık hücre |
 | Jöle/zincir dağınık yerleşiyordu | Bir hedef hücresini vurabilmek ~14 hamle sürüyordu | Hedefler kompakt küme (`_blobCells`), açık ve merkeze yakın bölgede |
 | `towers` maskesi 2–3 sütunluk şeritti | Yatay eşleşme kurulamıyordu, bölüm bitmiyordu | İki kule, aralarında tek sütun: 4+4 |
 | Denetim botu yanlış ölçüyordu | "Bitmeyen bölüm" sandığımız 200+ bölüm aslında bitiyordu; bot puanı jöleden üstün tutuyordu | Bot ödülü jöle *katmanı* farkına ve jöle komşuluğuna göre veriyor; ölçüm `dev/tune.js` |
