@@ -169,6 +169,34 @@ describe('500 bölümün veri sözleşmesi', () => {
     expect(D.generateLevel(132).name).toMatch(/Künefe|Kadayıf|Peynir|Fıstık|Şerbet|Tepsi/);
   });
 
+  it('engel yalnızca hedefi varsa tahtaya girer (sahipsiz engel yok)', () => {
+    /* Hedef bütçeye sığmayınca silinebiliyor; engelin kendisi kalırsa tahta
+       tıkanır ve bölüm bitmez (ölçüldü: towers bölümleri). */
+    for (let n = 1; n <= D.maxLevel; n++) {
+      const cfg = D.generateLevel(n);
+      const g = cfg.goals || {}, o = cfg.obstacles || {};
+      ['jelly', 'chain', 'caramel', 'rock', 'ingredient'].forEach((kind) => {
+        if (o[kind] || o[kind + 'Tier']) {
+          expect(g[kind], `bölüm ${n}: ${kind} engeli var ama hedefi yok`).toBeGreaterThan(0);
+        }
+      });
+    }
+  });
+
+  it('hedef adetleri bölümün hamle bütçesine sığar', () => {
+    /* Maliyet modeli (data.js COST) hamle başına hedef maliyetini tahmin eder;
+       kaba bir üst sınırla "60 hamlelik iş, 20 hamle bütçe" durumunu yakala. */
+    for (let n = 51; n <= D.maxLevel; n++) {
+      const cfg = D.generateLevel(n);
+      const g = cfg.goals || {};
+      const tier = (cfg.obstacles || {}).jellyTier || 1;
+      const rough = (g.jelly || 0) * tier * 1.6 + (g.chain || 0) * 4.5 +
+        (g.caramel || 0) * 1.2 + (g.rock || 0) * 6.5 + (g.ingredient || 0) * 13;
+      expect(rough, `bölüm ${n}: hedef maliyeti ${Math.round(rough)} > hamle ${cfg.moves} × 4`)
+        .toBeLessThanOrEqual(cfg.moves * 4);
+    }
+  });
+
   it('joker tanımları tutarlı (id, ad, açıklama, maliyet)', () => {
     const ids = new Set();
     for (const b of D.boosters) {
