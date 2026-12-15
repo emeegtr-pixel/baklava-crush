@@ -294,15 +294,16 @@ native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
 
 | Ölçüt | Sonuç |
 |---|---|
-| Referans oyuncu (tam kaskad simülasyonu), 500 bölüm | 498/500 |
-| Basit oyuncu (tek adım, farklı tohumlar), kalan 2 bölüm | 2/2 — yani hepsi kazanılabilir |
-| Hamle sayısı | 21–48, medyan 34 |
+| Referans oyuncu (tam kaskad simülasyonu), 500 bölüm | **500 / 500** |
+| 3 hamlede veya kısa biten bölüm | %9.6 (öncesi %24.6) |
+| Hamle sayısı | 19–46, medyan 32 |
+| Puan hedefi | Hamle × 700 (+800) — ölçülen üretim ~1000/hamle |
 | Yıldız ortalaması (hedef odaklı bot) | 2.4 / 3 |
-| Yapısal imkânsızlık (ulaşılamaz jöle, kırılamaz zincir, sahipsiz engel) | 0 — tasarımla ve testle engellendi |
+| Yapısal imkânsızlık | 0 — tasarımla ve testle engellendi |
 
-`npm run tune` her bölüm için "kaç hamle gerekiyor" sorusunu ölçer;
-`npm run calibrate` hedef türü başına gerçek maliyet eğrisini çıkarır;
-`npm run balance` hızlı/kaba oyuncuyla kazanma oranını verir.
+Ölçüm araçları: `npm run tune` (bölüm bitiyor mu), `npm run trivial`
+(çok kolay bölümler), `npm run score-model` (puan/hamle ölçümü),
+`npm run calibrate` (hedef türü başına gerçek maliyet).
 
 ### Dört katmanlı doğrulama
 
