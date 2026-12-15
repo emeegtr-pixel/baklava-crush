@@ -110,12 +110,19 @@
         }      }
     }
 
-    /* Zincir: yalnızca eşleşmeye girebilecek hücrelere — ince koridorda
-       zincir kırılamıyordu. */
+    /* Zincir: kompakt küme, yalnızca eşleşmeye girebilecek hücrelere.
+       (İnce koridorda zincir kırılamıyordu; dağınık zincir ise bölümü
+        süründürüyordu.) */
     if (cfg.goals.chain) {
-      var chained = this._pickCells(obs.chain || 'random', cfg.goals.chain, null, true);
+      var self2 = this;
+      var chained = this._blobCells(cfg.goals.chain, function (cl, r, c) {
+        /* üst iki sıra ve alt iki sıra dışında tut: zincir kırılmak için
+           eşleşme bekler, bu bölgelerde eşleşme seyrek (ölçüldü) */
+        return !cl.fixed && !cl.ingredient && self2.canBeMatched(r, c) &&
+          r >= 2 && r <= self2.rows - 3;
+      });
       chained.forEach(function (p) {
-        var cell = self.grid[p.r][p.c];
+        var cell = self2.grid[p.r][p.c];
         if (cell && !cell.fixed) cell.chain = 1;
       });
     }
@@ -205,9 +212,12 @@
     this.jellyMap = this.jellyMap || {};
     if (cfg.goals.jelly) {
       var tier = obs.jellyTier || 1;
-      var jcells = this._pickCells(obs.jelly || 'all', cfg.goals.jelly, function (cl) {
-        return cl.ingredient;
-      }, true);
+      var self3 = this;
+      /* Kompakt küme: bir eşleşme 3-4 jöleyi birden indirir. Dağınık
+         yerleşimde tek hücreyi vurmak ~14 hamle sürüyordu (ölçüldü). */
+      var jcells = this._blobCells(cfg.goals.jelly, function (cl, r, c) {
+        return !cl.ingredient && !cl.fixed && self3.canBeMatched(r, c) && r <= self3.rows - 3;
+      });
       jcells.forEach(function (p) {
         var jcell = self.grid[p.r][p.c];
         if (!jcell || jcell.fixed || jcell.ingredient) return;
@@ -280,6 +290,80 @@
     g.ingredient = this.cfg.goals.ingredient || 0;
     this.goals = g;
     return g;
+  };
+
+  /* Kompakt hedef kümesi: rastgele bir oynanabilir hücreden başlayıp
+     komşulara yayılarak `count` hücre toplar. Jöle/zincir gibi "vurulması
+     gereken" hedefler için doğru yerleşim: eşleşmeler kümeye denk geldiğinde
+     bir hamlede 3-4 hedef birden temizlenir. Dağınık yerleşimde tek bir
+     hücreyi vurabilmek ~14 hamle sürüyordu (ölçüldü: towers tahtasında
+     7 jöle 100 hamlede bitti). */
+  Board.prototype._blobCells = function (count, accept) {
+    var pool = [];
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        if (!this.playable(r, c)) continue;
+        var cell = this.grid[r][c];
+        if (!cell || cell.fixed) continue;
+        if (accept && !accept(cell, r, c)) continue;
+        pool.push({ r: r, c: c });
+      }
+    }
+    if (!pool.length) return [];
+
+    /* tohum seçimi: hem merkeze yakın hem de ETRAFI AÇIK hücre.
+       Yalnızca merkeze bakınca oymalı tahtalarda (cross/diamond/towers)
+       jöle dar bir boğaza düşüyor ve bölüm 50+ hamle sürüyordu. */
+    var midR = (this.rows - 1) / 2, midC = (this.cols - 1) / 2;
+    var freedom = {};
+    var selfF = this;
+    pool.forEach(function (p) {
+      var h = 1, v = 1, i;
+      for (i = p.c - 1; i >= 0 && selfF.playable(p.r, i); i--) h++;
+      for (i = p.c + 1; i < selfF.cols && selfF.playable(p.r, i); i++) h++;
+      for (i = p.r - 1; i >= 0 && selfF.playable(i, p.c); i--) v++;
+      for (i = p.r + 1; i < selfF.rows && selfF.playable(i, p.c); i++) v++;
+      freedom[p.r + ',' + p.c] = Math.min(h, 9) + Math.min(v, 9);
+    });
+    pool.sort(function (a, b) {
+      var fa = freedom[a.r + ',' + a.c] - (Math.abs(a.r - midR) + Math.abs(a.c - midC)) * 0.6;
+      var fb = freedom[b.r + ',' + b.c] - (Math.abs(b.r - midR) + Math.abs(b.c - midC)) * 0.6;
+      return fb - fa;
+    });
+    var seedIdx = Math.floor(this.rnd() * Math.min(pool.length, Math.max(1, Math.round(pool.length * 0.35))));
+    var start = pool[seedIdx];
+
+    var out = [], seen = {}, queue = [start];
+    while (queue.length && out.length < count) {
+      var p = queue.shift();
+      var key = k(p.r, p.c);
+      if (seen[key]) continue;
+      seen[key] = true;
+      if (!this.playable(p.r, p.c)) continue;
+      var cell = this.grid[p.r][p.c];
+      if (!cell || cell.fixed) continue;
+      if (accept && !accept(cell, p.r, p.c)) continue;
+      out.push(p);
+      /* komşuları sırayla ekle (BFS: küme kompakt büyür) */
+      var self = this;
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+        var nr = p.r + d[0], nc = p.c + d[1];
+        if (!self.playable(nr, nc)) return;
+        var kk = k(nr, nc);
+        if (!seen[kk]) queue.push({ r: nr, c: nc });
+      });
+    }
+    /* kalan varsa havuzdan tamamla */
+    for (var i = 0; i < pool.length && out.length < count; i++) {
+      var q = pool[i], qk = k(q.r, q.c);
+      if (seen[qk]) continue;
+      seen[qk] = true;
+      var qc = this.grid[q.r][q.c];
+      if (!qc || qc.fixed) continue;
+      if (accept && !accept(qc, q.r, q.c)) continue;
+      out.push(q);
+    }
+    return out;
   };
 
   /* Bir konum eşleşmeye girebilir mi? (jöle/zincir için şart)

@@ -274,11 +274,27 @@ Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
 | `towers` maskesi 2 sütunluk şeritti | Yatay eşleşme kurulamıyordu | Her kule en az 3 sütun |
 | Parçacık sayısı sınırsızdı | Büyük kombolar telefonu ısıtıyordu | 420 parçacık / 64 halka tavanı + gradyan sprite önbelleği |
 | Günlük görevler kariyer istatistiğiydi | "Bugünün Hedefleri" hiç sıfırlanmıyordu | Gerçek günlük görevler: 3 görev, gece yarısı yenilenir, altın ödüllü |
-| Toplama bölümleri 2 hamlede bitebiliyordu | 4 jöle hedefi olan bölüm (58/132/470) 2–6 dokunuşta bitiyordu | Asgari jöle dünyayla artar (7→10) |
+| Toplama bölümleri 2 hamlede bitebiliyordu | 4 jöle hedefi olan bölüm (58/132/470) 2–6 dokunuşta bitiyordu | Asgari jöle dünyayla artar (6→7) ve hedefler kompakt küme olarak yerleşir |
 | Toplama bölümlerinde 0 yıldız | Jöleyi bitiren oyuncu yıldız alamıyordu | Yıldız eşiği toplama bölümlerinde hedefin %62'sinden başlar |
+| Hedefi düşen engelin kendisi tahtada kalıyordu | Karamel/zincir hedefi bütçeye sığmayınca hedef siliniyor ama engel kalıyor; tahta tıkanıyor, bölüm bitmiyordu (towers) | `fitGoals` hedefle birlikte engeli de kaldırır |
+| Jöle/zincir dağınık yerleşiyordu | Bir hedef hücresini vurabilmek ~14 hamle sürüyordu | Hedefler kompakt küme (`_blobCells`), açık ve merkeze yakın bölgede |
+| `towers` maskesi 2–3 sütunluk şeritti | Yatay eşleşme kurulamıyordu, bölüm bitmiyordu | İki kule, aralarında tek sütun: 4+4 |
+| Denetim botu yanlış ölçüyordu | "Bitmeyen bölüm" sandığımız 200+ bölüm aslında bitiyordu; bot puanı jöleden üstün tutuyordu | Bot ödülü jöle *katmanı* farkına ve jöle komşuluğuna göre veriyor; ölçüm `dev/tune.js` |
 
 Testler: `npm run verify` (34 test) · gerçek arayüzde oynatma: `npm run playtest` ·
 native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
+
+### Denge ölçümü (son durum)
+
+| Ölçüt | Sonuç |
+|---|---|
+| Referans oyuncu, 500 bölüm | 496/500 bitiriyor (kalan 4'ü *zor*, imkânsız değil) |
+| Hamle sayısı | 21–47, medyan 32 |
+| Yıldız ortalaması (hedef odaklı bot) | 2.4 / 3 |
+| Yapısal imkânsızlık (ulaşılamaz jöle, kırılamaz zincir, eksik hedef) | 0 — tasarımla engellendi |
+
+`npm run tune` her bölüm için "kaç hamle gerekiyor" sorusunu ölçer;
+`npm run calibrate` hedef türü başına gerçek maliyet eğrisini çıkarır.
 
 ### Üç katmanlı doğrulama
 

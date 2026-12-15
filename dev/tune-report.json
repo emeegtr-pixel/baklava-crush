@@ -1,0 +1,6447 @@
+{
+ "ok": 496,
+ "total": 500,
+ "rows": [
+  {
+   "level": 1,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 2,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 3,
+   "moves": 23,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 4,
+   "moves": 23,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 5,
+   "moves": 22,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 6,
+   "moves": 22,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 7,
+   "moves": 22,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 8,
+   "moves": 21,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 9,
+   "moves": 21,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 10,
+   "moves": 21,
+   "shape": "full",
+   "types": 6,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 11,
+   "moves": 22,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 12,
+   "moves": 22,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 13,
+   "moves": 22,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 14,
+   "moves": 23,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 15,
+   "moves": 22,
+   "shape": "diamond",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 16,
+   "moves": 25,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 8
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 17,
+   "moves": 26,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 8
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 18,
+   "moves": 28,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 9
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 19,
+   "moves": 26,
+   "shape": "cross",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 20,
+   "moves": 31,
+   "shape": "cross",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 21,
+   "moves": 26,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 22,
+   "moves": 28,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 5
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 23,
+   "moves": 33,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 5,
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 24,
+   "moves": 34,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 25,
+   "moves": 35,
+   "shape": "cross",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 26,
+   "moves": 37,
+   "shape": "cross",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 27,
+   "moves": 40,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "chain": 3
+   },
+   "tier": 1,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 28,
+   "moves": 40,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "chain": 3
+   },
+   "tier": 1,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 29,
+   "moves": 40,
+   "shape": "towers",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 30,
+   "moves": 40,
+   "shape": "towers",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 31,
+   "moves": 28,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 5
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 32,
+   "moves": 38,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 5
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 33,
+   "moves": 38,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 5
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 34,
+   "moves": 39,
+   "shape": "gates",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "jelly+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 35,
+   "moves": 39,
+   "shape": "gates",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 36,
+   "moves": 40,
+   "shape": "diamond",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 37,
+   "moves": 40,
+   "shape": "diamond",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 38,
+   "moves": 39,
+   "shape": "hourglass",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 39,
+   "moves": 40,
+   "shape": "hourglass",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 40,
+   "moves": 40,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "chain": 2
+   },
+   "tier": 2,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 41,
+   "moves": 23,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 42,
+   "moves": 28,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 43,
+   "moves": 40,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 4,
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 44,
+   "moves": 40,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 45,
+   "moves": 40,
+   "shape": "gates",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "jelly+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 46,
+   "moves": 40,
+   "shape": "ring",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 47,
+   "moves": 40,
+   "shape": "ring",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "jelly+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 48,
+   "moves": 40,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "chain": 2
+   },
+   "tier": 2,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 49,
+   "moves": 40,
+   "shape": "donut",
+   "types": 6,
+   "goals": {
+    "jelly": 4
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 50,
+   "moves": 40,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 4,
+    "chain": 2
+   },
+   "tier": 2,
+   "names": "jelly+chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 51,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 52,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 53,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 54,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 55,
+   "moves": 23,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 56,
+   "moves": 23,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 57,
+   "moves": 23,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 58,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 59,
+   "moves": 24,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 60,
+   "moves": 37,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 61,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 62,
+   "moves": 25,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 63,
+   "moves": 25,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 64,
+   "moves": 25,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 65,
+   "moves": 25,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 66,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 67,
+   "moves": 26,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 68,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 69,
+   "moves": 26,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 70,
+   "moves": 25,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 71,
+   "moves": 27,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 72,
+   "moves": 27,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 73,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 74,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 75,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 76,
+   "moves": 28,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 77,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 78,
+   "moves": 29,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 79,
+   "moves": 29,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 80,
+   "moves": 46,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 81,
+   "moves": 29,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 82,
+   "moves": 30,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 83,
+   "moves": 30,
+   "shape": "full",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 84,
+   "moves": 30,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 85,
+   "moves": 30,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 86,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 87,
+   "moves": 31,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 88,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 89,
+   "moves": 31,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 90,
+   "moves": 37,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 91,
+   "moves": 32,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 92,
+   "moves": 32,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 93,
+   "moves": 32,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 94,
+   "moves": 33,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 95,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 96,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 97,
+   "moves": 33,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 98,
+   "moves": 34,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 99,
+   "moves": 34,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 100,
+   "moves": 37,
+   "shape": "full",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 101,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 102,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 103,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 104,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 105,
+   "moves": 23,
+   "shape": "full",
+   "types": 6,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 106,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 107,
+   "moves": 23,
+   "shape": "cross",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 108,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 109,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": false,
+   "need": 44
+  },
+  {
+   "level": 110,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 111,
+   "moves": 26,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 112,
+   "moves": 25,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 113,
+   "moves": 25,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 114,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 115,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 116,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 117,
+   "moves": 26,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 118,
+   "moves": 26,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 119,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 120,
+   "moves": 37,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 121,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 122,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 123,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 124,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 125,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 126,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 127,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 128,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 129,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 130,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 131,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 132,
+   "moves": 30,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 133,
+   "moves": 30,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 134,
+   "moves": 30,
+   "shape": "full",
+   "types": 6,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 135,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 136,
+   "moves": 31,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "jelly+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 137,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 138,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 139,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 140,
+   "moves": 30,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 141,
+   "moves": 32,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 3
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 142,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 143,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 144,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 145,
+   "moves": 33,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 146,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 147,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 148,
+   "moves": 34,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 149,
+   "moves": 34,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 150,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 151,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "caramel": 3
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 152,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 153,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "caramel": 3
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 154,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 155,
+   "moves": 23,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 156,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 157,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 158,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 159,
+   "moves": 24,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 160,
+   "moves": 37,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 161,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 162,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 163,
+   "moves": 25,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 164,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 165,
+   "moves": 25,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 166,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 167,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 168,
+   "moves": 26,
+   "shape": "cross",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 169,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 170,
+   "moves": 37,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 171,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 172,
+   "moves": 27,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 173,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 174,
+   "moves": 28,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 175,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 176,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 177,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 178,
+   "moves": 29,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 179,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 180,
+   "moves": 46,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 181,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 182,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 183,
+   "moves": 30,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 184,
+   "moves": 30,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 185,
+   "moves": 30,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 186,
+   "moves": 31,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "caramel": 4
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 187,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 188,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 189,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 190,
+   "moves": 37,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 191,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 192,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 193,
+   "moves": 32,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 194,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "chain": 2,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "chain+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 195,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 196,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 197,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 198,
+   "moves": 34,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6,
+    "chain": 2,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+chain+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 199,
+   "moves": 34,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 200,
+   "moves": 32,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "ingredient": 1
+   },
+   "tier": 1,
+   "names": "ingredient",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 201,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 202,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 203,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "chain+caramel",
+   "ok": false,
+   "need": 30
+  },
+  {
+   "level": 204,
+   "moves": 23,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 205,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": false,
+   "need": 30
+  },
+  {
+   "level": 206,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 207,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 208,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 209,
+   "moves": 24,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 210,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 211,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 212,
+   "moves": 41,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "ingredient": 1
+   },
+   "tier": 1,
+   "names": "ingredient",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 213,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 214,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 215,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 216,
+   "moves": 26,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 217,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 218,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 219,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 220,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 221,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 222,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 223,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 224,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 225,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 226,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 227,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 228,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 229,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 230,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 231,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 232,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 233,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 234,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 235,
+   "moves": 30,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 236,
+   "moves": 31,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "caramel": 2,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "caramel+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 237,
+   "moves": 31,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 238,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 239,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 240,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 241,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 242,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 243,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 244,
+   "moves": 33,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 245,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 246,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 247,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 248,
+   "moves": 34,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 4
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 249,
+   "moves": 34,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 250,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 251,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 252,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "chain+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 253,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 254,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 255,
+   "moves": 23,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 256,
+   "moves": 23,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 257,
+   "moves": 23,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 258,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 259,
+   "moves": 29,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 260,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 261,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 262,
+   "moves": 25,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 263,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 264,
+   "moves": 25,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 265,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 266,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 267,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 268,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 269,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 270,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 271,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 272,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 273,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 274,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 275,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 276,
+   "moves": 30,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 277,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "caramel": 3
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 278,
+   "moves": 29,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 279,
+   "moves": 29,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 280,
+   "moves": 28,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 281,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 282,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 283,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6,
+    "caramel": 3
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 284,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 285,
+   "moves": 30,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 286,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 287,
+   "moves": 31,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 288,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 289,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 290,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 291,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 292,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 293,
+   "moves": 35,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 294,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 295,
+   "moves": 33,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 296,
+   "moves": 33,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 297,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 298,
+   "moves": 34,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 299,
+   "moves": 34,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 300,
+   "moves": 32,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 6
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 301,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 302,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 303,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 304,
+   "moves": 30,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 305,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 306,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 307,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 308,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 309,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 310,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 311,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 312,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 313,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 314,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 315,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 316,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 317,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 318,
+   "moves": 26,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 319,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 320,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 321,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 322,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 323,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 324,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 325,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 326,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 327,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 328,
+   "moves": 29,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 329,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 330,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 331,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 332,
+   "moves": 30,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 333,
+   "moves": 32,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 334,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 335,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 336,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 337,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 338,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 339,
+   "moves": 31,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 340,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 341,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 342,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 343,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 344,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 345,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 346,
+   "moves": 33,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7,
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "jelly+caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 347,
+   "moves": 33,
+   "shape": "cross",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 348,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 349,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 350,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 351,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 352,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 353,
+   "moves": 24,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 354,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 355,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 356,
+   "moves": 23,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 357,
+   "moves": 32,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 358,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 359,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 360,
+   "moves": 29,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 361,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 362,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 363,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 364,
+   "moves": 30,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 365,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 366,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 367,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 368,
+   "moves": 33,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 369,
+   "moves": 26,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 370,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 371,
+   "moves": 29,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 372,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 373,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 374,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 375,
+   "moves": 28,
+   "shape": "ring",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 376,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 377,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 378,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 379,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 380,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 381,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 382,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 383,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 384,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 385,
+   "moves": 26,
+   "shape": "ring",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 386,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 387,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 388,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 389,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 390,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 391,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 392,
+   "moves": 25,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 393,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 394,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 395,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 396,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 397,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 398,
+   "moves": 34,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 399,
+   "moves": 24,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 400,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 401,
+   "moves": 24,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 402,
+   "moves": 43,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 403,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 404,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 405,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 406,
+   "moves": 32,
+   "shape": "towers",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 407,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 408,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 409,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 410,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 411,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 412,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 413,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 414,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 415,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 416,
+   "moves": 33,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 417,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 418,
+   "moves": 33,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 419,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 420,
+   "moves": 26,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 421,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 422,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 423,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 424,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 425,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 426,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 427,
+   "moves": 28,
+   "shape": "gates",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 428,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 429,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 430,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 431,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 432,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 433,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 434,
+   "moves": 27,
+   "shape": "ring",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 435,
+   "moves": 33,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 436,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 437,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 438,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 439,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 440,
+   "moves": 30,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 441,
+   "moves": 25,
+   "shape": "gates",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 442,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 443,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 444,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 445,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 446,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 447,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 448,
+   "moves": 24,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 449,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 450,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 451,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 452,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 453,
+   "moves": 43,
+   "shape": "full",
+   "types": 6,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 454,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 455,
+   "moves": 32,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 456,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 457,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 458,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 459,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 460,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 461,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 462,
+   "moves": 31,
+   "shape": "gates",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 463,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 464,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": false,
+   "need": null
+  },
+  {
+   "level": 465,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 466,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 467,
+   "moves": 26,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "caramel": 2,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "caramel+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 468,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 469,
+   "moves": 29,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 470,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 471,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 472,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 473,
+   "moves": 27,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "caramel": 2,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "caramel+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 474,
+   "moves": 28,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "caramel": 2
+   },
+   "tier": 1,
+   "names": "caramel",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 475,
+   "moves": 28,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 476,
+   "moves": 28,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 477,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 478,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 479,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 480,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 481,
+   "moves": 36,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 482,
+   "moves": 30,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "caramel": 3,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "caramel+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 483,
+   "moves": 27,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 484,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 485,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 486,
+   "moves": 31,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 487,
+   "moves": 38,
+   "shape": "hourglass",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 488,
+   "moves": 32,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 489,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 490,
+   "moves": 22,
+   "shape": "donut",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 491,
+   "moves": 41,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 492,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 493,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 494,
+   "moves": 33,
+   "shape": "towers",
+   "types": 5,
+   "goals": {
+    "chain": 2
+   },
+   "tier": 1,
+   "names": "chain",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 495,
+   "moves": 33,
+   "shape": "gates",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 496,
+   "moves": 33,
+   "shape": "ring",
+   "types": 5,
+   "goals": {
+    "caramel": 3,
+    "rock": 1
+   },
+   "tier": 1,
+   "names": "caramel+rock",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 497,
+   "moves": 24,
+   "shape": "towers",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 498,
+   "moves": 34,
+   "shape": "towers",
+   "types": 5,
+   "goals": {},
+   "tier": 1,
+   "names": "score",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 499,
+   "moves": 41,
+   "shape": "donut",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 1,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  },
+  {
+   "level": 500,
+   "moves": 48,
+   "shape": "diamond",
+   "types": 5,
+   "goals": {
+    "jelly": 7
+   },
+   "tier": 2,
+   "names": "jelly",
+   "ok": true,
+   "need": null
+  }
+ ]
+}

@@ -53,6 +53,31 @@ function cloneBoard(B, b) {
   return nb;
 }
 
+/* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
+   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
+/* Temizlenen hücrelerden kaçı kalan jöleye komşu? Bot için 'bölgeye
+   yönelme' işareti: jöle hücresini doğrudan vuramasa da çevresinde oynar. */
+function nearJelly(b, keys) {
+  var near = 0;
+  for (var i = 0; i < keys.length; i++) {
+    var p = keys[i].split(',');
+    var r = +p[0], c = +p[1];
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        if (b.jellyMap && b.jellyMap[(r + dr) + ',' + (c + dc)]) { near++; }
+      }
+    }
+  }
+  return near;
+}
+
+function jellyLayers(b) {
+  var sum = 0;
+  Object.keys(b.jellyMap || {}).forEach(function (k) { sum += b.jellyMap[k] || 0; });
+  return sum;
+}
+
 function quietRnd(seed) {
   let s = seed >>> 0;
   return function () {
@@ -67,12 +92,13 @@ function quietRnd(seed) {
 function applyMove(nb, p) {
   nb.swap(p.a, p.b);
   let res = nb.resolve([p.a, p.b]);
-  let score = 0, ing = 0, combo = 0;
+  let score = 0, ing = 0, combo = 0, near = 0;
   while (res) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
     score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    near += nearJelly(nb, Object.keys(res.clear));
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
       const cell = nb.grid[sp.r] && nb.grid[sp.r][sp.c];
@@ -83,7 +109,7 @@ function applyMove(nb, p) {
     ing += nb.collectIngredients();
     res = nb.resolve(null);
   }
-  return { score, ing };
+  return { score: score, ing: ing, near: near };
 }
 
 function candidates(b) {
@@ -123,17 +149,17 @@ function playReference(D, B, level, movesOverride, seed) {
          botun simülasyonları değişmesin — yoksa kalibrasyon gürültülü olur */
       nb.rnd = quietRnd(level * 31 + used * 7 + 3);
       const before = {
-        j: b.goals.jelly, c: b.goals.chain,
+        j: jellyLayers(b), c: b.goals.chain,
         r: b.goals.rock, k: b.goals.caramel
       };
       const out = applyMove(nb, p);
       const v =
-        (before.j - nb.goals.jelly) * 420 +
-        (before.c - nb.goals.chain) * 420 +
-        (before.r - nb.goals.rock) * 620 +
-        (before.k - nb.goals.caramel) * 260 +
-        out.ing * 620 +
-        out.score * 0.35;
+        (before.j - jellyLayers(nb)) * 3000 +
+        (before.c - nb.goals.chain) * 3000 +
+        (before.r - nb.goals.rock) * 4000 +
+        (before.k - nb.goals.caramel) * 1500 +
+        out.ing * 4000 +
+        out.score * 1 + (out.near || 0) * 220;
       if (v > bestScore) { bestScore = v; best = p; }
     }
 

@@ -28,7 +28,10 @@
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npm run build && npx cap sync ios && npx cap open ios",
     "ios:copy": "npm run build && npx cap copy ios",
-    "ios:assets": "npm run icons && npm run shots && npm run ios:sync"
+    "ios:assets": "npm run icons && npm run shots && npm run ios:sync",
+    "calibrate": "node dev/calibrate.js",
+    "need": "node dev/need.js",
+    "trace": "node dev/trace.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",

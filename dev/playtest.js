@@ -80,7 +80,32 @@ const BOT = `
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
   /* Tahtayı kopyala: aday hamleyi tam kaskadıyla deneyip puanlayabilmek için */
-  function cloneBoard(b) {
+  /* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
+   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
+/* Temizlenen hücrelerden kaçı kalan jöleye komşu? Bot için 'bölgeye
+   yönelme' işareti: jöle hücresini doğrudan vuramasa da çevresinde oynar. */
+function nearJelly(b, keys) {
+  var near = 0;
+  for (var i = 0; i < keys.length; i++) {
+    var p = keys[i].split(',');
+    var r = +p[0], c = +p[1];
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        if (b.jellyMap && b.jellyMap[(r + dr) + ',' + (c + dc)]) { near++; }
+      }
+    }
+  }
+  return near;
+}
+
+function jellyLayers(b) {
+  var sum = 0;
+  Object.keys(b.jellyMap || {}).forEach(function (k) { sum += b.jellyMap[k] || 0; });
+  return sum;
+}
+
+function cloneBoard(b) {
     var nb = Object.create(Object.getPrototypeOf(b));
     nb.cfg = b.cfg;
     nb.rows = b.rows;
@@ -103,12 +128,13 @@ const BOT = `
   function applyMove(nb, a, bb) {
     nb.swap(a, bb);
     var res = nb.resolve([a, bb]);
-    var score = 0, ing = 0, combo = 0;
+    var score = 0, ing = 0, combo = 0, near = 0;
     while (res) {
       var keys = Object.keys(res.clear);
       if (!keys.length && !res.specials.length) break;
       combo++;
       score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+      near += nearJelly(nb, Object.keys(res.clear));
       nb.applyClear(res.clear);
       res.specials.forEach(function (sp) {
         var cell = nb.grid[sp.r] && nb.grid[sp.r][sp.c];
@@ -119,7 +145,7 @@ const BOT = `
       ing += nb.collectIngredients();
       res = nb.resolve(null);
     }
-    return { score: score, ing: ing };
+    return { score: score, ing: ing, near: near };
   }
 
   /* Referans oyuncu: hedef ilerlemesine göre en iyi hamle */
@@ -136,17 +162,17 @@ const BOT = `
 
           var nb = cloneBoard(board);
           var before = {
-            j: board.goals.jelly, c: board.goals.chain,
+            j: jellyLayers(board), c: board.goals.chain,
             r: board.goals.rock, k: board.goals.caramel
           };
           var out = applyMove(nb, a, b);
           var v =
-            (before.j - nb.goals.jelly) * 500 +
+            (before.j - jellyLayers(nb)) * 500 +
             (before.c - nb.goals.chain) * 500 +
             (before.r - nb.goals.rock) * 700 +
             (before.k - nb.goals.caramel) * 300 +
-            out.ing * 700 +
-            out.score * 0.3;
+            out.ing * 4000 +
+            out.score * 1 + (out.near || 0) * 220;
 
           if (v > bestScore) { bestScore = v; best = [a, b]; }
         }

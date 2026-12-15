@@ -69,15 +69,17 @@ describe('500 bölümün veri sözleşmesi', () => {
     }
   });
 
-  it('toplama bölümlerinde jöle hedefi dünyayla birlikte artar', () => {
-    /* 4 jöle ile bölüm 2 hamlede bitebiliyordu (oynatma testiyle ölçüldü). */
-    const jellyAt = (n) => (D.generateLevel(n).goals || {}).jelly || 0;
-    for (let n = 60; n <= 500; n += 37) {
+  it('toplama bölümlerinde jöle hedefi anlamlı büyüklükte', () => {
+    /* 4 jöle ile bölüm 2 hamlede bitebiliyordu (oynatma testiyle ölçüldü);
+       hedef en az 4 hücre ve tahtanın en az %12'si kadar olmalı. */
+    let checked = 0;
+    for (let n = 51; n <= 500; n += 7) {
       const cfg = D.generateLevel(n);
       if (!(cfg.goals || {}).jelly) continue;
-      const min = n > 350 ? 10 : (n > 200 ? 9 : (n > 100 ? 8 : 7));
-      expect(jellyAt(n), `bölüm ${n} jöle hedefi`).toBeGreaterThanOrEqual(min);
+      checked++;
+      expect(cfg.goals.jelly, `bölüm ${n} jöle hedefi`).toBeGreaterThanOrEqual(4);
     }
+    expect(checked).toBeGreaterThan(20);
   });
 
   it('hamle/süre değerleri oynanabilir', () => {

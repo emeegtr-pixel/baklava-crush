@@ -184,9 +184,10 @@
       return d <= 1.05 && d >= 0.3 ? 1 : 0;
     },
     towers: function (r, c, R, C) {
-      /* İki kule, her biri EN AZ 3 sütun: 2 sütunluk şeritte yatay eşleşme
-         hiç kurulamıyor ve bölüm bitirilemiyordu (simülatörle ölçüldü). */
-      return (c < 3 || c > C - 4) ? 1 : 0;
+      /* İki kule, aralarında tek sütunluk koridor. Her kule en az 3 sütun
+         (9 sütunda 4+4). 3 sütunluk dar şeritte eşleşme seçenekleri çok
+         kısıtlıydı: aynı hedefler 48 hamlede bile bitmiyordu (ölçüldü). */
+      return c === Math.floor(C / 2) ? 0 : 1;
     },
     hourglass: function (r, c, R, C) {
       var t = r / (R - 1);
@@ -287,18 +288,22 @@
   var HARD_EVERY = 10;   /* her 10. bölüm kurukafalı */
 
   /* --------------------------------------------------------- denge sabitleri
-     Bu sayılar dev/balance.js simülatörüyle KALİBRE EDİLDİ: tahtayı başsız
-     oynatıp hedeflerin gerçekten bitirilebildiği hamle sayısı ölçülür.
-     Değiştirirsen simülatörü yeniden çalıştır (npm run balance). */
+     Bu sayılar ÖLÇÜMLE kalibre edildi (dev/calibrate.js + dev/tune.js):
+     aynı tahtada yalnızca hedef sayısı değiştirilip referans oyuncunun kaç
+     hamlede bitirdiği ölçülür. Değiştirirsen ikisini de yeniden çalıştır:
+       npm run calibrate → gerçek maliyet eğrisi
+       npm run tune      → 500 bölüm bitirilebiliyor mu */
   var COST = {
-    jelly: 2.2,      /* bir jöle katmanını temizlemenin hamle maliyeti */
-    chain: 6.0,      /* zincirli karoyu kırma */
-    caramel: 2.4,    /* karamel bloğu */
-    rock: 5.6,       /* kaya (2 vuruş) */
-    ingredient: 9.5  /* malzemeyi aşağı indirme */
+    jelly: 1.6,      /* bir jöle katmanını temizlemenin hamle maliyeti */
+    chain: 4.5,      /* zincirli karoyu kırma (eşleşme bekler, pahalı) */
+    caramel: 1.2,    /* karamel bloğu */
+    rock: 6.5,       /* kaya (2 vuruş) */
+    ingredient: 13   /* malzemeyi aşağı indirme (yol boyu eşleşme ister) */
   };
-  /* Hamle bütçesinin hedef maliyetine oranı: 1'den büyük = oyuncuya pay */
-  var SLACK = 0.55;
+  /* Hedef bütçesi payı: 1 = hedefler hamle sayısının tamamını ister.
+     dev/tune.js referans oyuncusu "gereken hamle / mevcut hamle" medyanını
+     1.25 ölçtü; 0.8 pay bırakmak bölümleri bitirilebilir kılar. */
+  var GOAL_FIT = 0.52;
 
   /* Hedeflerin hamle maliyeti: denge simülatörüyle kalibre edildi.
      Hem elle yazılmış bölümler hem üreteç bu tek formülü kullanır. */
@@ -331,14 +336,14 @@
 
   /* Hedef adetlerini verilen hamle bütçesine sığdır (asgari adetlere saygı). */
   var MIN_GOAL = { jelly: 4, chain: 2, caramel: 2, rock: 1, ingredient: 1 };
-  /* Dünya ilerledikçe asgari jöle artar: 4 jöle ile bölüm 2 hamlede
-     bitebiliyordu (ölçüldü: bölüm 58/132/470 = 2-6 dokunma). */
+  /* Dünya ilerledikçe asgari jöle artar: 4 jöle ile bölüm tek kaskadda
+     bitebiliyordu (ölçüldü: bölüm 58/132 = 1-2 dokunma). */
   function minGoalFor(kind, n) {
     if (kind !== 'jelly') return MIN_GOAL[kind];
-    if (n > 350) return 10;
-    if (n > 200) return 9;
-    if (n > 100) return 8;
-    if (n > 50) return 7;
+    if (n > 300) return 7;
+    if (n > 150) return 6;
+    if (n > 100) return 6;
+    if (n > 50) return 6;
     return 4;
   }
   function fitGoals(goals, obstacles, budget, level) {
@@ -362,6 +367,16 @@
       var kind = dropOrder[d++];
       if (goals[kind] && Object.keys(goals).length > 1) delete goals[kind];
     }
+    /* Hedefi düşen türün ENGELİ de düşmeli. Aksi hâlde tahtada hiçbir
+       hedefe bağlı olmayan karamel blokları / zincirler kalıyor, tahtayı
+       tıkıyor ve bölümü bitirilemez yapıyordu (ölçüldü: towers bölümleri
+       48 hamlede bitmiyordu). */
+    Object.keys(goals).forEach(function (k) {
+      if (!goals[k] && k !== 'score') { delete goals[k]; }
+    });
+    ['jelly', 'chain', 'caramel', 'rock', 'ingredient'].forEach(function (k) {
+      if (!goals[k]) { delete obstacles[k]; delete obstacles[k + 'Tier']; }
+    });
     return goals;
   }
 
@@ -387,7 +402,7 @@
       var need = Math.round(goalCost(goals, obstacles) * shapeFactor(t.board[0]) * 1.02);
       var moves = Math.max(t.moves, Math.min(need, 40), 18);
       moves = Math.min(40, Math.round(moves * 1.05) + 1);
-      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * 0.92, n);
+      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * GOAL_FIT, n);
 
       /* hedef puan, hamle sayısıyla birlikte ölçeklenir (yıldızlar aynı kalsın) */
       var target = t.moves > 0
@@ -459,98 +474,70 @@
       target = Math.round(seconds * 68 / 100) * 100;
       moves = Math.max(15, Math.round(seconds / 3.2));
     } else {
-      /* Hamle bütçesi modeli — maliyetler simülasyonla kalibre edildi:
-         jöle katmanı ~1.6 hamle, zincir ~3.5, karamel ~2.2,
-         kaya (2 vuruş) ~5.5, malzeme ~9 hamle. Dar tahtalarda
-         eşleşmeler seyreldiği için tahta faktörü uygulanır. */
-      var M = Math.max(18, Math.min(46, 26 + Math.round(k * 13) + (boss ? 6 : 0) - (hard ? 2 : 0)));
-      if (boss) M = Math.max(M, 38);
-      var diff = 0.68 + k * 0.25 + (hard ? 0.04 : 0) + (boss ? -0.05 : 0);
+      /* Hamle bütçesi: dünya ve bölge içi konumla artan bir eğri. Hedefler
+         bu bütçeye SIĞDIRILIR (fitGoals), böylece bölüm hiçbir zaman
+         "40 hamle ama 60 hamlelik iş" durumuna düşmez. GOAL_FIT, referans
+         oyuncunun ölçülen ihtiyacından gelen pay: hedeflerin maliyeti
+         bütçenin ~%80'i kadar tutulur (bot medyanı 1.25× idi). */
+      var M = Math.max(18, Math.min(46, 22 + Math.round(k * 12) + (boss ? 6 : 0) - (hard ? 2 : 0)));
+      if (boss) M = Math.max(M, 40);
       /* bölge eşiği: yeni bölgenin ilk bölümleri soluklanma noktasıdır */
-      if (idx <= 2 && !boss) { diff *= 0.8; M += 2; }
-      var budget = M * diff * SLACK;
+      if (idx <= 2 && !boss) M += 2;
 
-      var bf = shape === 'full' ? 1 : (shape === 'diamond' ? 1.3 :
-        (shape === 'gates' ? 1.45 : 1.6));
+      var bf = shapeFactor(shape);
       var area = Math.round(rows * cols * (shape === 'full' ? 0.95 : 0.72));
       var tier = (n > 380 || hard) ? 2 : 1;
       /* Çift kat jöle yalnızca ferah tahtalarda: oymalı tahtada her kat
          için ayrı vuruş gerekiyor ve bölüm sürünmeye dönüşüyordu. */
       if (shape !== 'full' && shape !== 'diamond') tier = 1;
-      var cost = 0;
 
       var jellyChance = n < 51 ? 0.35 : (n < 121 ? 0.7 : 0.85);
+      /* Bütçe (maliyet biriminde): M hamlenin GOAL_FIT kadarı hedeflere
+         ayrılır. Adetler bu bütçeden PAY alır; böylece hiçbir hedef
+         "kalan hamleye sığmaz" durumuna düşmez. */
+      var budget = (M / bf) * GOAL_FIT;
+      var share = function (weight, unit, min, max) {
+        var n2 = Math.round(budget * weight / unit);
+        return Math.max(min, Math.min(max, n2));
+      };
+
       if (boss || rnd() < jellyChance) {
-        goals.jelly = Math.min(Math.round(area * 0.45), Math.max(minGoalFor('jelly', n), Math.round(area * (0.12 + k * 0.14) / 2) * 2));
+        goals.jelly = share(0.55, COST.jelly * tier, minGoalFor('jelly', n),
+          Math.max(4, Math.round(area * 0.45)));
         obstacles.jelly = (hard || n > 200) ? 'all' : (shape === 'full' && rnd() < 0.5 ? 'half' : 'center');
         obstacles.jellyTier = tier;
-        cost += goals.jelly * tier * COST.jelly;
       }
       if (boss || (n > 40 && rnd() < (n < 121 ? 0.45 : 0.6))) {
-        goals.chain = Math.min(8, 2 + Math.round(k * 4) + (hard ? 1 : 0));
+        goals.chain = share(0.35, COST.chain, 2, 8);
         obstacles.chain = rnd() < 0.5 ? 'random' : (rnd() < 0.5 ? 'rows' : 'cols');
-        cost += goals.chain * COST.chain;
       }
       if (boss || (n > 120 && rnd() < 0.5)) {
-        goals.caramel = Math.min(8, 3 + Math.round(k * 4));
+        goals.caramel = share(0.3, COST.caramel, 2, 8);
         obstacles.caramel = 'patches';
-        cost += goals.caramel * COST.caramel;
       }
       if (boss || (n > 120 && rnd() < 0.45)) {
-        goals.rock = Math.min(5, 2 + Math.round(k * 2));
+        goals.rock = share(0.25, COST.rock, 1, 5);
         obstacles.rock = rnd() < 0.5 ? 'random' : 'corners';
-        cost += goals.rock * COST.rock;
       }
       if (boss || (n > 140 && rnd() < 0.4)) {
-        goals.ingredient = Math.min(3, 1 + Math.round(k));
-        cost += goals.ingredient * COST.ingredient;
+        goals.ingredient = share(0.25, COST.ingredient, 1, 3);
       }
 
-      /* örtüşme indirimi: tek hamle birden çok hedefe değer */
-      cost = goalCost(goals, obstacles) * bf;
-
-      /* bütçeye sığdır */
-      var fit = function () {
-        if (cost > budget && cost > 0) {
-          var f = budget / cost;
-          if (goals.jelly) goals.jelly = Math.max(minGoalFor('jelly', n), Math.round(goals.jelly * f));
-          if (goals.chain) goals.chain = Math.max(2, Math.round(goals.chain * f));
-          if (goals.caramel) goals.caramel = Math.max(2, Math.round(goals.caramel * f));
-          if (goals.rock) goals.rock = Math.max(1, Math.round(goals.rock * f));
-          if (goals.ingredient) goals.ingredient = Math.max(1, Math.round(goals.ingredient * f));
-        }
-      };
-      fit();
-      /* minimum sayılar bütçeyi aşıyorsa hedef türlerini bırak:
-         malzeme → kaya → zincir sırasıyla */
-      var recalc = function () {
-        cost = goalCost(goals, obstacles) * bf;
-      };
-      recalc();
-      var guardDrop = 0;
-      while (cost > budget * 1.05 && guardDrop++ < 4) {
-        if (goals.ingredient && Object.keys(goals).length > 2) delete goals.ingredient;
-        else if (goals.rock && Object.keys(goals).length > 2) delete goals.rock;
-        else if (goals.chain && Object.keys(goals).length > 2) delete goals.chain;
-        else break;
-        recalc();
-      }
-      fit();
-      recalc();
+      /* hedefleri bütçeye sığdır (tür düşürme + adet küçültme tek yerde) */
+      fitGoals(goals, obstacles, (M / bf) * GOAL_FIT, n);
 
       /* malzemeli bölümlerde az renk: bol eşleşme = bol düşüş.
          Dar tahtalarda da renk azalt: eşleşme seçeneği çoğalsın. */
       if (goals.ingredient) types = Math.min(types, 5);
       if (bf >= 1.4) types = Math.min(types, 6);
 
-      /* Hamle sayısı: eğri (M) ile hedeflerin ölçülen maliyeti arasından
-         BÜYÜK olanı. Hedefler asgariye inmişse (ör. 4 jöle) ve eğri darsa
-         eski hâlde bölüm bitirilemiyordu; simülatör 1.25× pay istiyor. */
-      var needMoves = Math.round(goalCost(goals, obstacles) * bf * 1.2);
-      moves = Math.max(M, Math.min(needMoves, 40));
-      /* Hedefler zaten bütçeye sığdırıldı (fitGoals): ek pay küçük tutulur.
-         Eskiden %12 pay vardı ve bölümler 44 hamleye şişiyordu. */
-      moves = Math.min(40, Math.round(moves * 1.03) + 1);
+      /* Asgari hedefler (ör. 8 jöle × 2 kat) kısa bütçeye sığmıyorsa hamle
+         sayısı yükselir — hedef KISILMAZ, oynanamaz bölüm yapılmaz. */
+      var needed = goalCost(goals, obstacles) * bf / GOAL_FIT;
+      /* Dar/oymalı tahtalarda (towers, donut) eşleşme seçenekleri az:
+         aynı hedef daha uzun sürüyor, üst sınır biraz yükseltilir. */
+      var maxMoves = (bf >= 1.6 || tier === 2) ? 48 : 40;
+      moves = Math.max(M, Math.min(maxMoves, Math.round(needed)));
       /* dar tahtalarda kaskadlar küçülür; puan hedefi buna göre ölçeklenir */
       target = Math.round((moves * 215 / bf + 1200) / 100) * 100;
     }
