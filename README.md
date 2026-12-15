@@ -250,7 +250,8 @@ dev/smoke-native.js            native kabuk duman testi
   tahta maskesi, hedefleri, engelleri, yıldız eşikleri ve tohumu.
 - **Türkçe metin bozulursa:** `npm run fix-encoding` — PowerShell'in
   `Get-Content | Set-Content` zinciri UTF-8 dosyayı CP1254 ile yeniden yazıp
-  "Bahçe"yi "BahÃ§e" yapabiliyor. Araç bunu satır satır geri alır.
+  Türkçe harfleri iki baytlık çöp dizilerine çevirebiliyor. Araç bunu satır
+  satır algılayıp geri alır (bozulmuş dosyada `--write` ile).
 
 ## Motor garanti listesi (v1.1)
 
