@@ -312,6 +312,9 @@ native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
 | Denge | `npm run balance` / `npm run tune` | 500 bölüm başsız oynanır: kazanma oranı, gerçek hamle ihtiyacı |
 | Arayüz | `npm run playtest` | Chrome'da gerçek DOM'a dokunur: pointer olayları, busy kilidi, joker, bölüm sonu penceresi |
 | Performans | `npm run perf` | Gerçek kare süreleri (hedef p95 < 22 ms), kurulum ve hamle süresi, DOM düğüm sayısı |
+| Tarama | `npm run sweep` | 500 bölümün hepsi gerçek arayüzde açılıyor mu (karo/maske/hedef çipleri tutarlı mı) |
+
+Hepsi birden: `npm run test:all`
 
 Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
 (`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve

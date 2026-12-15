@@ -15,7 +15,6 @@ beforeAll(() => {
      kullanıldığı için hafif bir iskelet yeterli. */
   window.BaklavaApp = window.BaklavaApp || {};
   window.BAKLAVA_SAVE = { enabled: false, endpoint: '' };
-  // eslint-disable-next-line no-undef
   window.localStorage.clear();
 });
 

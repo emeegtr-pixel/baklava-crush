@@ -32,7 +32,9 @@
     "calibrate": "node dev/calibrate.js",
     "need": "node dev/need.js",
     "trace": "node dev/trace.js",
-    "perf": "node dev/perf.js"
+    "perf": "node dev/perf.js",
+    "sweep": "node dev/sweep.js",
+    "test:all": "npm run lint && npm test && npm run playtest && npm run sweep"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",

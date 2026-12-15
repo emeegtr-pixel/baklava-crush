@@ -2,7 +2,7 @@ name: CI
 
 # Her push ve pull request'te motor testleri + lint çalışır.
 # Amaç: tahta kurallarındaki sessiz bozulmaları (ölü kilit, kayıp jöle,
-# geçersiz hamle) yayına çıkmadan yakalamak.
+# geçersiz hamle, bitmeyen bölüm) yayına çıkmadan yakalamak.
 on:
   push:
     branches: [master, main]
@@ -31,8 +31,50 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Motor testleri
+      - name: Motor + UX testleri
         run: npm test
 
       - name: Web çıktısı derlenebiliyor mu
         run: npm run build
+
+      - name: Bölüm dengesi (500 bölüm bitirilebiliyor mu)
+        run: npm run tune
+
+  # Gerçek tarayıcı gerektiren kontroller (Chrome kurulur, oyun DOM'a dokunur).
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci --no-audit --no-fund
+
+      - name: Web çıktısı
+        run: npm run build
+
+      - name: Chrome kur (headless)
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 500 bölüm arayüzde açılıyor mu
+        run: node dev/sweep.js --timeout=400
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Arayüzde oynanabiliyor mu (gerçek dokunuşlar)
+        run: node dev/playtest.js --timeout=300
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Performans eşikleri
+        run: node dev/perf.js --timeout=240
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
