@@ -175,8 +175,8 @@ function cloneBoard(b) {
             (before.c - nb.goals.chain) * 500 +
             (before.r - nb.goals.rock) * 700 +
             (before.k - nb.goals.caramel) * 300 +
-            out.ing * 4000 +
-            out.score * 1 + (out.near || 0) * 220;
+            out.ing * 6000 +
+            Math.min(800, out.score * 0.25) + (out.near || 0) * 400;
 
           if (v > bestScore) { bestScore = v; best = [a, b]; }
         }
@@ -210,12 +210,24 @@ function cloneBoard(b) {
       rec.error = 'bolum baslamadi';
       return rec;
     }
+    /* tanıtım kartı açılmış olabilir: kapat, oyun aksın */
+    for (var tc = 0; tc < 3; tc++) {
+      var tbtn = d.getElementById('teachOk');
+      if (!tbtn) break;
+      tbtn.click();
+      await wait(120);
+    }
+    A.closeModal();
     rec.cfgGoals = JSON.parse(JSON.stringify(A.state.cfg.goals));
     rec.moveBudget = A.state.cfg.moves;
 
     var guard = 0;
     while (guard++ < MAX_TAPS && !A.state.ended) {
       if (A.state.busy) { await wait(40); continue; }
+      /* araya giren pencere (tanıtım/ipucu) oyunu kilitlemesin */
+      var blockBtn = d.getElementById('teachOk');
+      if (blockBtn) { blockBtn.click(); await wait(80); continue; }
+      if (!d.getElementById('overlay').hidden) { A.closeModal(); await wait(60); continue; }
 
       var hint = pickMove(A.state.board) || A.state.board.findHint();
       if (!hint) {
@@ -279,6 +291,15 @@ function cloneBoard(b) {
     try {
       A.startLevel(LEVELS[0]);
       await wait(500);
+      /* tanıtım kartı varsa kapat */
+      for (var tb = 0; tb < 3; tb++) {
+        var tBtn = document.getElementById('teachOk');
+        if (!tBtn) break;
+        tBtn.click();
+        await wait(150);
+      }
+      A.closeModal();
+      await wait(200);
       var before = A.state.inventory.havan || 0;
       A.onBoosterClick('havan');
       var t = tileAt(3, 3);

@@ -253,9 +253,9 @@ dev/smoke-native.js            native kabuk duman testi
   Türkçe harfleri iki baytlık çöp dizilerine çevirebiliyor. Araç bunu satır
   satır algılayıp geri alır (bozulmuş dosyada `--write` ile).
 
-## Motor garanti listesi (v1.1)
+## Motor garanti listesi (v1.2)
 
-Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
+Bu sürümde motor, denge ve oyuncu deneyimi tarafında kapatılan gerçek hatalar:
 
 | Sorun | Etkisi | Çözüm |
 |---|---|---|
@@ -275,6 +275,10 @@ Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
 | `towers` maskesi 2 sütunluk şeritti | Yatay eşleşme kurulamıyordu | Her kule en az 3 sütun |
 | Parçacık sayısı sınırsızdı | Büyük kombolar telefonu ısıtıyordu | 420 parçacık / 64 halka tavanı + gradyan sprite önbelleği |
 | Günlük görevler kariyer istatistiğiydi | "Bugünün Hedefleri" hiç sıfırlanmıyordu | Gerçek günlük görevler: 3 görev, gece yarısı yenilenir, altın ödüllü |
+| Kaskad temposu ağırdı | Her kaskad adımı sabit 600 ms; 3 adımlı kaskad 1.8 s → hamle 1.0–1.3 s | Adım ~420 ms (ölçüldü: hamle 0.80 s, kareler 60 fps) |
+| Yeni engel hiç anlatılmıyordu | Oyuncu zincirin kaydırılamadığını deneyerek öğreniyordu | İlk karşılaşmada tanıtım kartı (5 engel, bir kez, kayda yazılır) |
+| Bölüm adları 10'da bir tekrar ediyordu | 50 bölümde aynı 10 ad | Dünya başına 20 benzersiz ad |
+| Ekran okuyucu sessizdi | VoiceOver kullanıcısı puan/hedef/kombo değişimini duyamıyordu | `aria-live` duyuru bölgesi + ilerleme çubuğu rolü |
 | Toplama bölümleri 2 hamlede bitebiliyordu | 4 jöle hedefi olan bölüm (58/132/470) 2–6 dokunuşta bitiyordu | Asgari jöle dünyayla artar (6→7) ve hedefler kompakt küme olarak yerleşir |
 | Toplama bölümlerinde 0 yıldız | Jöleyi bitiren oyuncu yıldız alamıyordu | Yıldız eşiği toplama bölümlerinde hedefin %62'sinden başlar |
 | Hedefi düşen engelin kendisi tahtada kalıyordu | Karamel/zincir hedefi bütçeye sığmayınca hedef siliniyor ama engel kalıyor; tahta tıkanıyor, bölüm bitmiyordu (towers) | `fitGoals` hedefle birlikte engeli de kaldırır |
@@ -300,13 +304,14 @@ native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
 `npm run calibrate` hedef türü başına gerçek maliyet eğrisini çıkarır;
 `npm run balance` hızlı/kaba oyuncuyla kazanma oranını verir.
 
-### Üç katmanlı doğrulama
+### Dört katmanlı doğrulama
 
 | Katman | Araç | Ne ölçer |
 |---|---|---|
-| Kural | `npm run verify` | Motor sözleşmeleri: eşleşme, jöle/karamel sayaçları, ölü kilit, kayıt birleştirme, erişilebilirlik |
+| Kural | `npm run verify` | Motor sözleşmeleri + UX: eşleşme, jöle/karamel sayaçları, ölü kilit, kayıt birleştirme, erişilebilirlik, tanıtım kartları (45 test) |
 | Denge | `npm run balance` / `npm run tune` | 500 bölüm başsız oynanır: kazanma oranı, gerçek hamle ihtiyacı |
 | Arayüz | `npm run playtest` | Chrome'da gerçek DOM'a dokunur: pointer olayları, busy kilidi, joker, bölüm sonu penceresi |
+| Performans | `npm run perf` | Gerçek kare süreleri (hedef p95 < 22 ms), kurulum ve hamle süresi, DOM düğüm sayısı |
 
 Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
 (`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve

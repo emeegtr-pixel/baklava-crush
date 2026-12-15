@@ -110,45 +110,6 @@
         }      }
     }
 
-    /* Zincir: kompakt küme, yalnızca eşleşmeye girebilecek hücrelere.
-       (İnce koridorda zincir kırılamıyordu; dağınık zincir ise bölümü
-        süründürüyordu.) */
-    if (cfg.goals.chain) {
-      var self2 = this;
-      var chained = this._blobCells(cfg.goals.chain, function (cl, r, c) {
-        /* üst iki sıra ve alt iki sıra dışında tut: zincir kırılmak için
-           eşleşme bekler, bu bölgelerde eşleşme seyrek (ölçüldü) */
-        return !cl.fixed && !cl.ingredient && self2.canBeMatched(r, c) &&
-          r >= 2 && r <= self2.rows - 3;
-      });
-      chained.forEach(function (p) {
-        var cell = self2.grid[p.r][p.c];
-        if (cell && !cell.fixed) cell.chain = 1;
-      });
-    }
-
-    /* Kaya şekeri: taşınmaz, 2 vuruş */
-    if (cfg.goals.rock) {
-      var rocks = this._pickCells(obs.rock || 'random', cfg.goals.rock);
-      rocks.forEach(function (p) {
-        self.grid[p.r][p.c] = {
-          id: 'r' + (++self.counter), type: -1, special: null,
-          jelly: 0, chain: 0, rock: 2, ingredient: false, fixed: true, caramel: 0
-        };
-      });
-    }
-
-    /* Karamel barikat */
-    if (cfg.goals.caramel) {
-      var car = this._pickCells('patches', cfg.goals.caramel);
-      car.forEach(function (p) {
-        self.grid[p.r][p.c] = {
-          id: 'm' + (++self.counter), type: -1, special: null,
-          jelly: 0, chain: 0, rock: 0, ingredient: false, fixed: true, caramel: 1
-        };
-      });
-    }
-
     /* Malzeme: orta sıralara, sütunun AŞAĞISI AÇIK olan yerlere yerleştir.
        En üstten doğarsa yol çok uzundur; orta sıralar + yatay kaydırma ile
        oyuncu uygun sütunu seçebilir.
@@ -181,11 +142,25 @@
 
       var placed = 0;
       var spots = [];
+      var selfQ = this;
+      /* Kalite: malzemenin altındaki sütunda kaç hücre eşleşmeye girebiliyor?
+         Eşleşme kurulamayan sütunda malzeme asla aşağı inemez (ölçüldü:
+         donut'ta malzemeyi etkileyen tek hamle vardı). */
+      var quality = function (r, c) {
+        var q = 0, bottom = bottomRow(c);
+        for (var rr = r + 1; rr <= bottom; rr++) {
+          if (selfQ.canBeMatched(rr, c)) q += 2;
+        }
+        /* yatay hareket alanı */
+        for (var cc = 0; cc < selfQ.cols; cc++) if (selfQ.playable(r, cc)) q += 0.2;
+        return q;
+      };
+
       /* orta sütunlar: kenar sütunlarda yatay eşleşme seçeneği azdır */
       for (r = 2; r <= 4; r++) {
         for (c = 2; c <= this.cols - 3; c++) {
           if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
-              canFall(r, c)) spots.push({ r: r, c: c });
+              canFall(r, c)) spots.push({ r: r, c: c, q: quality(r, c) });
         }
       }
       /* dar tahtalarda orta sütunlar yetersizse tüm sütunlara aç */
@@ -194,7 +169,7 @@
         for (r = 2; r <= 4; r++) {
           for (c = 0; c < this.cols; c++) {
             if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
-                canFall(r, c)) spots.push({ r: r, c: c });
+                canFall(r, c)) spots.push({ r: r, c: c, q: quality(r, c) });
           }
         }
       }
@@ -203,10 +178,14 @@
         for (r = 1; r < this.rows - 1; r++) {
           for (c = 0; c < this.cols; c++) {
             if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
-                canFall(r, c)) spots.push({ r: r, c: c });
+                canFall(r, c)) spots.push({ r: r, c: c, q: quality(r, c) });
           }
         }
       }
+      /* en iyi sütunlardan rastgele seç (her oyun aynı olmasın) */
+      spots.sort(function (a, b) { return b.q - a.q; });
+      var keepTop = Math.max(cfg.goals.ingredient * 2, Math.ceil(spots.length * 0.6));
+      spots.length = Math.min(spots.length, keepTop);
       for (var sh = spots.length - 1; sh > 0; sh--) {
         var jx = Math.floor(this.rnd() * (sh + 1));
         var tx = spots[sh]; spots[sh] = spots[jx]; spots[jx] = tx;
@@ -234,6 +213,87 @@
         }
         topRow++;
       }
+    }
+
+    /* Kaya şekeri: taşınmaz, 2 vuruş.
+       Kaya ancak yanındaki bir eşleşme patlarsa hasar alır. Etrafı kapalı
+       bir hücreye konursa bölüm sürünür (ölçüldü: donut'ta 2 hamlede
+       vurulabilen kaya). Bu yüzden EN AZ 2, tercihen 3 açık komşusu olan
+       hücreler seçilir. */
+    if (cfg.goals.rock) {
+      var selfR = this;
+      var openNbrs = function (r, c) {
+        var n = 0;
+        [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+          if (selfR.playable(r + d[0], c + d[1])) n++;
+        });
+        return n;
+      };
+      var rockPool = [];
+      for (var rr0 = 1; rr0 <= this.rows - 2; rr0++) {
+        for (var rc0 = 1; rc0 <= this.cols - 2; rc0++) {
+          if (!this.playable(rr0, rc0)) continue;
+          var rcell = this.grid[rr0][rc0];
+          if (!rcell || rcell.fixed) continue;
+          if (openNbrs(rr0, rc0) < 3) continue;
+          /* satırı dar geçitse kaya da zor vurulur */
+          var rowOpen = 0;
+          for (var rcc = 0; rcc < this.cols; rcc++) if (this.playable(rr0, rcc)) rowOpen++;
+          if (rowOpen < 5) continue;
+          rockPool.push({ r: rr0, c: rc0 });
+        }
+      }
+      if (rockPool.length < cfg.goals.rock) {
+        rockPool = this._pickCells(obs.rock || 'random', cfg.goals.rock);
+      }
+      for (var rsh = rockPool.length - 1; rsh > 0; rsh--) {
+        var rx = Math.floor(this.rnd() * (rsh + 1));
+        var rt = rockPool[rsh]; rockPool[rsh] = rockPool[rx]; rockPool[rx] = rt;
+      }
+      rockPool.slice(0, cfg.goals.rock).forEach(function (p) {
+        self.grid[p.r][p.c] = {
+          id: 'r' + (++self.counter), type: -1, special: null,
+          jelly: 0, chain: 0, rock: 2, ingredient: false, fixed: true, caramel: 0
+        };
+      });
+    }
+
+    /* Karamel barikat */
+    if (cfg.goals.caramel) {
+      var car = this._pickCells('patches', cfg.goals.caramel);
+      car.forEach(function (p) {
+        self.grid[p.r][p.c] = {
+          id: 'm' + (++self.counter), type: -1, special: null,
+          jelly: 0, chain: 0, rock: 0, ingredient: false, fixed: true, caramel: 1
+        };
+      });
+    }
+
+    /* Zincir: KOMPAKT küme — bir eşleşme 2-3 zinciri birden kırar.
+       Dağınık yerleşim denendi: kaydırılamayan zincir tek başına kalınca
+       kırılması 60+ hamle sürüyordu (ölçüldü). Küme, eşleşmeye girebilen
+       ve satırı yeterince açık hücrelerde kurulur. */
+    if (cfg.goals.chain) {
+      var self2 = this;
+      var maxOpen = 0;
+      for (var ro = 0; ro < this.rows; ro++) {
+        var ocount = 0;
+        for (var oc = 0; oc < this.cols; oc++) if (this.playable(ro, oc)) ocount++;
+        if (ocount > maxOpen) maxOpen = ocount;
+      }
+      var needOpen = Math.max(3, Math.min(5, maxOpen));
+      var chained = this._blobCells(cfg.goals.chain, function (cl, r, c) {
+        if (cl.fixed || cl.ingredient) return false;
+        if (r < 2 || r > self2.rows - 3) return false;
+        if (!self2.canBeMatched(r, c)) return false;
+        var open = 0;
+        for (var cc3 = 0; cc3 < self2.cols; cc3++) if (self2.playable(r, cc3)) open++;
+        return open >= needOpen;
+      });
+      chained.forEach(function (p) {
+        var cell = self2.grid[p.r][p.c];
+        if (cell && !cell.fixed) cell.chain = 1;
+      });
     }
 
     /* Jöle — engeller ve malzemeden SONRA yerleştirilir.
@@ -443,7 +503,7 @@
         if (!this.playable(r, c)) continue;
         var cell = this.grid[r][c];
         if (!cell || cell.fixed) continue;
-        if (exclude && exclude(cell)) continue;
+        if (exclude && exclude(cell, r, c)) continue;
         if (requireMatch) {
           /* Alt iki sıra: yerçekimi yüzünden neredeyse hiç eşleşmiyor
              (ölçüm: 40 hamlede üst sıra 78 temizlik, alt sıra 1). Oraya

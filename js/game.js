@@ -60,6 +60,7 @@
     s.ended = false;
     s.startedAt = Date.now();
     s.targetNotified = false;
+    s._lastAnnouncedCombo = 0;
     s.turnCount = 0;
     s.adMovesUsedFor = -1;
 
@@ -85,9 +86,84 @@
     if (s.cfg.timed) startTimer();
     startHint();
 
+    teachNewGoal(s.cfg);
+
     /* reklam alanı (yapılandırılmışsa) */
     if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotGame'));
   };
+
+  /* --------------------------------------------------- yeni hedef tanıtımı
+     Her engel/hedef ilk kez karşımıza çıktığında kısa bir kart gösterilir:
+       • ne olduğu (tek cümle)
+       • nasıl temizleneceği
+     Bir kez gösterilir (s.taught içinde saklanır), oyun akışını kesmez:
+     kart açıkken oyun beklemez, oyuncu "Anladım" deyip devam eder. */
+  var GOAL_TEACH = {
+    jelly: {
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14.5" r="1.9" fill="currentColor"/></svg>',
+      title: 'Pudra Şekeri',
+      what: 'Tatlının altındaki pudra, o kare temizlenince bir kat iner.',
+      how: 'İki kat pudralı kareler iki vuruş ister.'
+    },
+    chain: {
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="12.6" width="7.4" height="5" rx="2.5" transform="rotate(-45 6.5 15.1)" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.8" y="6.4" width="7.4" height="5" rx="2.5" transform="rotate(-45 17.5 8.9)" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+      title: 'Zincirli Tatlı',
+      what: 'Zincirli tatlı kaydırılamaz; önce eşleştirmen gerek.',
+      how: 'Onu bir eşleşmenin içine al, zincir kırılır.'
+    },
+    caramel: {
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity=".85"/><path d="M7 9c2-2 4 2 6 0s3-1 4 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg>',
+      title: 'Karamel',
+      what: 'Karamel bloğu taşınmaz; yanında patlayan eşleşme onu kırar.',
+      how: 'Karamelin yanında eşleşme kur. Zamanla geri de yayılabilir.'
+    },
+    rock: {
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l7.4 4.3v8.6L12 20.6 4.6 16.3V7.7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9.6l4 2.4 4-2.4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>',
+      title: 'Kaya Şekeri',
+      what: 'Kaya iki vuruş ister: bir kez çatlar, ikincide kırılır.',
+      how: 'Kenarındaki ya da altındaki eşleşmeler kayaya vurur.'
+    },
+    ingredient: {
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 6.6 3.2 6.6 7.4 0 4.6-3 9.6-6.6 9.6S5.4 15 5.4 10.4C5.4 6.2 8 3 12 3z" fill="currentColor" opacity=".8"/><path d="M8.6 9.6c1.8-1.6 4.8-1.6 6.8 0" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+      title: 'Kaymak',
+      what: 'Kaymak aşağı iner; en alta ulaşınca tepsiye iner.',
+      how: 'Altındaki tatlıları temizle. Gerekirse yana kaydır (1 hamle).'
+    }
+  };
+
+  function teachNewGoal(cfg) {
+    var s = A.state;
+    if (cfg.bonus || s.ended) return;
+    s.taught = s.taught || {};
+    var list = cfg.goalList || [];
+    var pick = null;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i].type;
+      if (t === 'score' || s.taught[t] || !GOAL_TEACH[t]) continue;
+      pick = t;
+      break;
+    }
+    if (!pick) return;
+
+    /* yalnızca oyuncu bu hedefle İLK kez karşılaşıyorsa */
+    s.taught[pick] = true;
+    A.save();
+
+    var info = GOAL_TEACH[pick];
+    A.openModal(
+      '<div class="eyebrow">Yeni Hedef</div>' +
+      '<h2>' + info.title + '</h2>' +
+      '<div class="teach-icon" aria-hidden="true">' + info.icon + '</div>' +
+      '<p class="lede">' + info.what + '</p>' +
+      '<p class="teach-how">' + info.how + '</p>' +
+      '<div class="actions"><button class="btn wide" id="teachOk">Anladım</button></div>',
+      'teach'
+    );
+    A.bindModal('teachOk', function () {
+      A.closeModal();
+      A.Sound.click();
+    });
+  }
 
   /* Gizli "Sultan Sevgisi" bonus bölümünü başlat */
   A.startBonus = function (after) {
@@ -114,6 +190,7 @@
     s.ended = false;
     s.startedAt = Date.now();
     s.targetNotified = false;
+    s._lastAnnouncedCombo = 0;
     s.turnCount = 0;
     s.adMovesUsedFor = -1;
 
@@ -389,6 +466,8 @@
 
       if (!s.targetNotified && s.score >= s.cfg.target) {
         s.targetNotified = true;
+        A.announce('Puan hedefine ulaştın: ' + A.fmt(s.score));
+        A.toast('Hedefe ulaştın!', 1400);
       }
 
       var firstType = -1;
@@ -491,14 +570,25 @@
           var pool = combo >= 4 ? D.shouts.combo : D.shouts.big;
           A.floatText(ar, ac - 0.6, A.pick(pool), combo >= 5 ? '1.25rem' : '1rem');
         }
+        /* kombo 3+ ekran okuyucuya duyurulur (her kademede bir kez) */
+        if (combo >= 3 && combo !== s._lastAnnouncedCombo) {
+          s._lastAnnouncedCombo = combo;
+          A.announce(combo + 'lü kombo, +' + A.fmt(points) + ' puan');
+        }
       }
 
-      return A.wait(combo === 1 ? 280 : 240).then(function () {
+      /* Tempoyu animasyonun gerçek uzunluğuna bağla: eskiden her kaskad
+         adımı sabit 600 ms bekliyordu, 3 adımlı kaskad 1.8 s sürüyor ve oyun
+         "ağır" hissettiriyordu (ölçüldü: hamle 1.0-1.3 s). Artık adım
+         ~380-440 ms; animasyonlar yine görünür ama akış akıcı. */
+      return A.wait(combo === 1 ? 200 : 170).then(function () {
         if (gen !== s.gen) return;
         s.board.collapse();
         A.syncTiles();
         A.updateHUD();
-        return A.wait(320);
+        /* karo düşme geçişi 260 ms; 250 ms bekleyip bir sonraki adıma geç:
+           kısa bindirme akıcı hissettirir, uzun bekleme oyunu ağırlaştırır */
+        return A.wait(250);
       }).then(function () {
         if (gen !== s.gen) return;
         A.realignTiles();

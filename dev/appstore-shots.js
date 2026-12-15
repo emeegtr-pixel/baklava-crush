@@ -40,7 +40,8 @@ const SCENES = [
   { id: '04-joker', mode: 'level', level: 132, title: 'Baklava Atölyesi · jokerler' },
   { id: '05-bolum-sonu', mode: 'win', level: 12, title: 'Bölüm sonu ödülü' },
   { id: '06-harita-6', mode: 'map', world: 6, u: 300, title: 'Sultan Sofrası' },
-  { id: '07-gunluk-gorev', mode: 'quests', title: 'Günlük görevler' }
+  { id: '07-gunluk-gorev', mode: 'quests', title: 'Günlük görevler' },
+  { id: '08-yeni-hedef', mode: 'teach', level: 12, title: 'Yeni hedef tanıtımı' }
 ];
 
 /* --------------------------------------------------------------- sunucu */

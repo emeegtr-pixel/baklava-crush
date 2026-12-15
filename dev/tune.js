@@ -158,12 +158,12 @@ function playReference(D, B, level, movesOverride, seed) {
       };
       const out = applyMove(nb, p);
       const v =
-        (before.j - jellyLayers(nb)) * 3000 +
-        (before.c - nb.goals.chain) * 3000 +
-        (before.r - nb.goals.rock) * 4000 +
-        (before.k - nb.goals.caramel) * 1500 +
-        out.ing * 4000 +
-        out.score * 1 + (out.near || 0) * 220;
+        (before.j - jellyLayers(nb)) * 6000 +
+        (before.c - nb.goals.chain) * 6000 +
+        (before.r - nb.goals.rock) * 6000 +
+        (before.k - nb.goals.caramel) * 2500 +
+        out.ing * 6000 +
+        Math.min(800, out.score * 0.25) + (out.near || 0) * 400;
       if (v > bestScore) { bestScore = v; best = p; }
     }
 
@@ -196,6 +196,77 @@ function playReference(D, B, level, movesOverride, seed) {
   };
 }
 
+/* Basit oyuncu: her turda hedefe dokunan hamleyi seçer (tek adım, kopyasız).
+   Referans bot "derin" oynar ve bazen hedefi ıskalar; insan oyuncu daha çok
+   böyle oynar. Bir bölüm bu botla da bitebiliyorsa "oynanabilir" sayılır. */
+function playSimple(D, B, level, movesCap, seed) {
+  const cfg = D.generateLevel(level);
+  const b = new B(cfg, D.sweetsForLevel(cfg), seed >>> 0);
+  let ing = cfg.goals.ingredient || 0;
+  let moves = movesCap;
+  const dirs = [[0, 1], [1, 0]];
+
+  while (moves > 0) {
+    const g = b.goals;
+    if ((g.jelly || 0) === 0 && (g.chain || 0) === 0 &&
+        (g.rock || 0) === 0 && (g.caramel || 0) === 0 && ing === 0) break;
+
+    const cs = [];
+    for (let r = 0; r < b.rows; r++) {
+      for (let c = 0; c < b.cols; c++) {
+        for (let d = 0; d < 2; d++) {
+          const nr = r + dirs[d][0], nc = c + dirs[d][1];
+          if (!b.playable(nr, nc)) continue;
+          const a = { r: r, c: c }, bb = { r: nr, c: nc };
+          if (!b.canSwap(a, bb)) continue;
+          b.swap(a, bb);
+          const runs = b.runs();
+          b.swap(a, bb);
+          if (!runs.length) continue;
+
+          let jel = 0, chain = 0, underIng = 0;
+          for (const run of runs) {
+            for (const p of run.cells) {
+              const cl = b.grid[p.r][p.c];
+              if (!cl) continue;
+              if (cl.chain) chain++;
+              if (b.jellyMap && b.jellyMap[p.r + ',' + p.c]) jel++;
+              const below = b.grid[p.r + 1] && b.grid[p.r + 1][p.c];
+              if (below && below.ingredient) underIng++;
+            }
+          }
+          const gain = runs.reduce((s, x) => s + x.cells.length, 0);
+          cs.push({ a, b: bb, w: jel * 100 + chain * 100 + underIng * 120 + gain });
+        }
+      }
+    }
+    if (!cs.length) { b.shuffle(); continue; }
+    cs.sort((x, y) => y.w - x.w);
+    const pick = cs[0];
+
+    b.swap(pick.a, pick.b);
+    moves--;
+    let res = b.resolve([pick.a, pick.b]);
+    while (res) {
+      b.applyClear(res.clear);
+      res.specials.forEach((sp) => {
+        const cell = b.grid[sp.r] && b.grid[sp.r][sp.c];
+        if (cell) cell.special = sp.special;
+      });
+      b.collapse();
+      ing = Math.max(0, ing - b.collectIngredients());
+      res = b.resolve(null);
+    }
+  }
+
+  const g = b.goals;
+  return {
+    done: (g.jelly || 0) === 0 && (g.chain || 0) === 0 &&
+      (g.rock || 0) === 0 && (g.caramel || 0) === 0 && ing === 0,
+    left: { jelly: g.jelly || 0, chain: g.chain || 0, rock: g.rock || 0, caramel: g.caramel || 0, ingredient: ing }
+  };
+}
+
 /* Gereken hamle sayısını bul: mevcut + adım adım artır (üst sınır). */
 function requiredMoves(D, B, level, cap) {
   const cfg = D.generateLevel(level);
@@ -219,7 +290,7 @@ function main() {
   if (all) for (let n = 1; n <= D.maxLevel; n++) list.push(n);
   else for (let n = from; n <= to; n++) list.push(n);
 
-  let ok = 0, needMore = [], unwinnable = [];
+  let ok = 0, simpleOk = 0, needMore = [], unwinnable = [];
   const t0 = Date.now();
 
   for (const n of list) {
@@ -227,6 +298,12 @@ function main() {
     const a = playReference(D, B, n, cfg.moves, n * 7919 + 13);
     const b = playReference(D, B, n, cfg.moves, n * 104729 + 7);
     if (a.done && b.done) { ok++; continue; }
+
+    /* Referans bot ıskaladı: basit oyuncu da denensin. */
+    const s1 = playSimple(D, B, n, cfg.moves, n * 7 + 1);
+    const s2 = playSimple(D, B, n, cfg.moves, n * 13 + 5);
+    const s3 = playSimple(D, B, n, cfg.moves, n * 29 + 9);
+    if (s1.done || s2.done || s3.done) { ok++; simpleOk++; continue; }
 
     const req = requiredMoves(D, B, n, cfg.moves + capAdd);
     if (req.moves) {
@@ -240,7 +317,7 @@ function main() {
 
   console.log('\n──────── özet ────────');
   console.log('test edilen     : ' + list.length);
-  console.log('olduğu gibi geçen: ' + ok);
+  console.log('olduğu gibi geçen: ' + ok + '  (bunların ' + simpleOk + ' tanesi basit oyuncuyla)');
   console.log('hamle eklenmeli : ' + needMore.length);
   console.log('hiç bitmeyen    : ' + unwinnable.length);
   if (needMore.length) {

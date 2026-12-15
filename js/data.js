@@ -276,7 +276,7 @@
     { moves: 26, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 4, ingredient: 1 }, obstacles: { jelly: 'half' } },
     { moves: 22, target: 4000, board: ['full', 9, 8], types: 5, goals: { jelly: 6, chain: 2, ingredient: 2 }, obstacles: { jelly: 'half', chain: 'random' } },
     { moves: 24, target: 4200, board: ['gates', 9, 8], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' } },
-    { moves: 26, target: 4400, board: ['gates', 9, 8], types: 6, goals: { jelly: 4, rock: 1, ingredient: 2 }, obstacles: { jelly: 'all', rock: 'random' }, hard: true },
+    { moves: 34, target: 4400, board: ['gates', 9, 8], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' }, hard: true },
     { moves: 32, target: 4600, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' } },
     { moves: 34, target: 4800, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
     { moves: 34, target: 5000, board: ['full', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows' }, hard: true },
@@ -295,10 +295,10 @@
        npm run tune      → 500 bölüm bitirilebiliyor mu */
   var COST = {
     jelly: 1.6,      /* bir jöle katmanını temizlemenin hamle maliyeti */
-    chain: 4.5,      /* zincirli karoyu kırma (eşleşme bekler, pahalı) */
+    chain: 7.5,      /* zincirli karoyu kırma (eşleşme bekler, pahalı) */
     caramel: 1.2,    /* karamel bloğu */
-    rock: 6.5,       /* kaya (2 vuruş) */
-    ingredient: 13   /* malzemeyi aşağı indirme (yol boyu eşleşme ister) */
+    rock: 7.5,       /* kaya (2 vuruş) */
+    ingredient: 15   /* malzemeyi aşağı indirme (yol boyu eşleşme ister) */
   };
   /* Hedef bütçesi payı: 1 = hedefler hamle sayısının tamamını ister.
      dev/tune.js referans oyuncusu "gereken hamle / mevcut hamle" medyanını
@@ -364,7 +364,7 @@
        Elle yazılmış bölümlerde türler korunur (protectKinds) — tema bozulmasın. */
     var dropOrder = ['ingredient', 'rock', 'caramel', 'chain'];
     var d = 0;
-    while (!protectKinds && goalCost(goals, obstacles) > budget && d < dropOrder.length) {
+    while (goalCost(goals, obstacles) > budget * (protectKinds ? 1.35 : 1) && d < dropOrder.length) {
       var kind = dropOrder[d++];
       if (goals[kind] && Object.keys(goals).length > 1) delete goals[kind];
     }
@@ -510,6 +510,8 @@
       }
       if (boss || (n > 40 && rnd() < (n < 121 ? 0.45 : 0.6))) {
         goals.chain = share(0.35, COST.chain, 2, 8);
+        /* dar/oymalı tahtada zincir kırma çok pahalı: sayıyı düşür */
+        if (bf >= 1.4) goals.chain = Math.max(2, Math.round(goals.chain * 0.6));
         obstacles.chain = rnd() < 0.5 ? 'random' : (rnd() < 0.5 ? 'rows' : 'cols');
       }
       if (boss || (n > 120 && rnd() < 0.5)) {
@@ -563,26 +565,56 @@
      yazarken altında "Künefe Bahçesi · Dünya 3" görünmesi kafa karıştırıyordu.
      Artık ad, dünyanın tatlı temasıyla uyumlu. */
   var NAME_POOLS = {
-    bahce: ['Gül Kapısı', 'Mermer Havuz', 'Altın Çeşme', 'Lale Tarhı', 'Servi Yolu',
-      'Gül Bahçesi', 'Fıskıye Avlusu', 'Bülbül Kafesi', 'Çini Köşk', 'Saray Kapısı'],
-    baklava: ['Fıstık Çarşısı', 'Baklava Sofrası', 'Kırk Kat Tepsi', 'Şerbet Çeşmesi',
-      'Antep Ambarı', 'Ceviz Ocağı', 'Baklava Kulesi', 'Tepsi Hanı', 'Fıstık Bahçesi', 'Şerbet Teknesi'],
-    kunefe: ['Künefe Ocağı', 'Kadayıf Köşkü', 'Peynir Teknesi', 'Tel Kadayıf Hanı',
-      'Fıstık Ağacı', 'Şerbet Havuzu', 'Künefe Platformu', 'Sıcak Tepsi', 'Kadayıf Çardağı', 'Peynir Ambarı'],
-    serbet: ['Tulumba Çeşmesi', 'Şerbet Hanı', 'Kestane Ocağı', 'Revani Bahçesi',
-      'Kapalıçarşı', 'Lokum Dükkânı', 'Helva Tezgâhı', 'Şeker Çarşısı', 'Tatlıcı Sokağı', 'Bakırcılar Hanı'],
-    lokum: ['Lokum Sarayı', 'Gül Lokumu Odası', 'Helva Köşkü', 'Renkli Şeker Hanı',
-      'Sakızlı Oda', 'Meyve Lokumu Sofası', 'Kestane Şekeri Odası', 'Badem Ezmesi Odası', 'Şeker Kulesi', 'Lokum Bahçesi'],
-    sofra: ['Sultan Sofrası', 'Ziyafet Salonu', 'Altın Tepsi Hanı', 'Büyük Şölen',
-      'Közde Kahve Odası', 'Bakır Sini Sofası', 'Saray Mutfağı', 'Aşçıbaşı Odası', 'Tatlı Ziyafeti', 'Misafir Sofası'],
-    istanbul: ['Boğaz Yalısı', 'Nazar Kulesi', 'Galata Çıkışı', 'Sultanahmet Meydanı',
-      'Çırağan Rıhtımı', 'Kız Kulesi', 'Mısır Çarşısı', 'Boğaz Köprüsü', 'Vapur İskelesi', 'Yalı Bahçesi'],
-    sekerleme: ['Şekerleme Diyarı', 'Lolipop Ormanı', 'Pamuk Şeker Bulutu', 'Karamel Şelalesi',
-      'Marshmallow Tepesi', 'Şeker Kamışı Yolu', 'Çikolata Nehri', 'Jöle Mağarası', 'Kraker Kalesi', 'Şeker Fıskiyesi'],
-    harem: ['Harem Bahçesi', 'Lale Sofası', 'Çini Odası', 'Gül Kokusu Avlusu',
-      'İnci Köşk', 'Sedef Kapı', 'Mum Işığı Salonu', 'İpek Perde Odası', 'Sultan Hamamı', 'Harem Fıskiyesi'],
-    ulusaray: ['Büyük Sultan Sarayı', 'Taht Salonu', 'Altın Kubbe', 'Son Ziyafet Sofası',
-      'Divan Odası', 'Hazine Kapısı', 'Sultan Kulesi', 'Saltanat Yolu', 'Saray Terası', 'Zafer Salonu']
+    bahce: [
+      'Gül Kapısı', 'Mermer Havuz', 'Altın Çeşme', 'Lale Tarhı', 'Servi Yolu',
+      'Gül Bahçesi', 'Fıskıye Avlusu', 'Bülbül Kafesi', 'Çini Köşk', 'Saray Kapısı',
+      'Hasbahçe', 'Sarmaşık Yolu', 'Beyaz Köşk', 'Selsebil', 'Gülhane',
+      'Kameriye', 'Sofa Çeşmesi', 'Sümbül Tarhı', 'Bülbül Yuvası', 'Nar Kapısı'],
+    baklava: [
+      'Fıstık Çarşısı', 'Baklava Sofrası', 'Kırk Kat Tepsi', 'Şerbet Çeşmesi', 'Antep Ambarı',
+      'Ceviz Ocağı', 'Baklava Kulesi', 'Tepsi Hanı', 'Fıstık Bahçesi', 'Şerbet Teknesi',
+      'Börek Hanı', 'Fıstık Değirmeni', 'Baklava Kervanı', 'Gül Suyu Teknesi', 'Tepsi Ustası',
+      'Ceviz Sandığı', 'Şerbet Kuyusu', 'Kırk Kat Kule', 'Baklava Pazarı', 'Fıstık Yolu'],
+    kunefe: [
+      'Künefe Ocağı', 'Kadayıf Köşkü', 'Peynir Teknesi', 'Tel Kadayıf Hanı', 'Fıstık Ağacı',
+      'Şerbet Havuzu', 'Künefe Platformu', 'Sıcak Tepsi', 'Kadayıf Çardağı', 'Peynir Ambarı',
+      'Tel Tel Yolu', 'Közde Tepsi', 'Kadayıf Köprüsü', 'Peynir Kulesi', 'Künefe Sofası',
+      'Şerbet Çardağı', 'Kadayıf Değirmeni', 'Sıcak Bakır', 'Fıstık Serası', 'Künefe Kervanı'],
+    serbet: [
+      'Tulumba Çeşmesi', 'Şerbet Hanı', 'Kestane Ocağı', 'Revani Bahçesi', 'Kapalıçarşı',
+      'Lokum Dükkânı', 'Helva Tezgâhı', 'Şeker Çarşısı', 'Tatlıcı Sokağı', 'Bakırcılar Hanı',
+      'Şerbet Kaldırımı', 'Helva Kazanı', 'Tulumba Sokağı', 'Revani Terası', 'Kestane Pazarı',
+      'Şeker Ambarı', 'Bakır Sini Hanı', 'Tatlı Su Çeşmesi', 'Helva Dükkânı', 'Şerbet Kervanı'],
+    lokum: [
+      'Lokum Sarayı', 'Gül Lokumu Odası', 'Helva Köşkü', 'Renkli Şeker Hanı', 'Sakızlı Oda',
+      'Meyve Lokumu Sofası', 'Kestane Şekeri Odası', 'Badem Ezmesi Odası', 'Şeker Kulesi', 'Lokum Bahçesi',
+      'Gül Suyu Odası', 'Nar Lokumu Sofası', 'Sakız Adası', 'Badem Bahçesi', 'Şeker Fıskiyesi',
+      'Meyve Hanı', 'Lokum Kervanı', 'Kestane Kulesi', 'Gül Şekeri Odası', 'Renkli Sofa'],
+    sofra: [
+      'Sultan Sofrası', 'Ziyafet Salonu', 'Altın Tepsi Hanı', 'Büyük Şölen', 'Közde Kahve Odası',
+      'Bakır Sini Sofası', 'Saray Mutfağı', 'Aşçıbaşı Odası', 'Tatlı Ziyafeti', 'Misafir Sofası',
+      'Kahve Ocağı', 'Şerbet Sini', 'Aşçılar Avlusu', 'Büyük Mutfak', 'Altın Sini',
+      'Ziyafet Kervanı', 'Kahve Köşesi', 'Sini Hanı', 'Aşçıbaşı Kulesi', 'Şölen Sofası'],
+    istanbul: [
+      'Boğaz Yalısı', 'Nazar Kulesi', 'Galata Çıkışı', 'Sultanahmet Meydanı', 'Çırağan Rıhtımı',
+      'Kız Kulesi', 'Mısır Çarşısı', 'Boğaz Köprüsü', 'Vapur İskelesi', 'Yalı Bahçesi',
+      'Balık Pazarı', 'Çamlıca Tepesi', 'Sarnıç Girişi', 'Sahil Yolu', 'Ada Vapuru',
+      'Rıhtım Hanı', 'Fener Yolu', 'Boğaz Sırtı', 'Kayık İskelesi', 'Yalı Sofası'],
+    sekerleme: [
+      'Şekerleme Diyarı', 'Lolipop Ormanı', 'Pamuk Şeker Bulutu', 'Karamel Şelalesi', 'Marshmallow Tepesi',
+      'Şeker Kamışı Yolu', 'Çikolata Nehri', 'Jöle Mağarası', 'Kraker Kalesi', 'Şeker Fıskiyesi',
+      'Nuga Vadisi', 'Şeker Tüneli', 'Karamel Köprüsü', 'Badem Şekeri Yolu', 'Pamuk Bulut',
+      'Meyveli Ada', 'Şeker Değirmeni', 'Lolipop Bahçesi', 'Kraker Kulesi', 'Tatlı Rüzgâr'],
+    harem: [
+      'Harem Bahçesi', 'Lale Sofası', 'Çini Odası', 'Gül Kokusu Avlusu', 'İnci Köşk',
+      'Sedef Kapı', 'Mum Işığı Salonu', 'İpek Perde Odası', 'Sultan Hamamı', 'Harem Fıskiyesi',
+      'Mermer Hamam', 'Sedef Sofa', 'İnci Kulesi', 'Gül Suyu Odası', 'Lale Kameriyesi',
+      'Mum Salonu', 'İpek Yolu', 'Çini Kulesi', 'Sedef Bahçesi', 'Harem Sofası'],
+    ulusaray: [
+      'Büyük Sultan Sarayı', 'Taht Salonu', 'Altın Kubbe', 'Son Ziyafet Sofası', 'Divan Odası',
+      'Hazine Kapısı', 'Sultan Kulesi', 'Saltanat Yolu', 'Saray Terası', 'Zafer Salonu',
+      'Kubbe Altı', 'Hazine Kulesi', 'Divan Sofası', 'Mermer Merdiven', 'Altın Kapı',
+      'Sultan Terası', 'Saltanat Sofası', 'Taht Kulesi', 'Büyük Kubbe', 'Son Zafer']
   };
 
   function levelName(n, region, cfg) {

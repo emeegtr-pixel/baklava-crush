@@ -132,6 +132,7 @@
         adDaily: s.adDaily || null,
         dailyGift: s.dailyGift || null,
         daily: s.daily || null,
+        taught: s.taught || null,
         bonusUnlocked: s.bonusUnlocked || {},
         bonusStars: s.bonusStars || {},
         seenIntro: !!s.seenIntro
@@ -161,6 +162,7 @@
         adDaily: d.adDaily || null,
         dailyGift: d.dailyGift || null,
         daily: d.daily || null,
+        taught: d.taught || null,
         bonusUnlocked: d.bonusUnlocked || {},
         bonusStars: d.bonusStars || {},
         seenIntro: !!d.seenIntro
@@ -214,6 +216,7 @@
       daily: (newer.daily && older.daily && newer.daily.date === older.daily.date)
         ? mergeDaily(newer.daily, older.daily)
         : (newer.daily || older.daily || null),
+      taught: maxMap(older.taught, newer.taught),
       bonusUnlocked: maxMap(older.bonusUnlocked, newer.bonusUnlocked),
       bonusStars: maxMap(older.bonusStars, newer.bonusStars),
       seenIntro: !!(a.data.seenIntro || b.data.seenIntro)
@@ -250,6 +253,7 @@
     s.adDaily = d.adDaily || null;
     s.dailyGift = d.dailyGift || null;
     s.daily = d.daily || null;
+    s.taught = d.taught || null;
     s.bonusUnlocked = d.bonusUnlocked || {};
     s.bonusStars = d.bonusStars || {};
 
@@ -259,7 +263,7 @@
         level: s.level, unlocked: s.unlocked, stars: s.stars, best: s.best,
         coins: s.coins, lives: s.lives, lastLifeAt: s.lastLifeAt,
         inventory: s.inventory, sound: s.sound, voice: s.voice,
-        adDaily: s.adDaily, dailyGift: s.dailyGift, daily: s.daily,
+        adDaily: s.adDaily, dailyGift: s.dailyGift, daily: s.daily, taught: s.taught,
         bonusUnlocked: s.bonusUnlocked, bonusStars: s.bonusStars,
         seenIntro: s.seenIntro, totalStars: s.totalStars,
         savedAt: snap.savedAt || now()

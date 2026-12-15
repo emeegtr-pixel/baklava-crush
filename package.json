@@ -31,7 +31,8 @@
     "ios:assets": "npm run icons && npm run shots && npm run ios:sync",
     "calibrate": "node dev/calibrate.js",
     "need": "node dev/need.js",
-    "trace": "node dev/trace.js"
+    "trace": "node dev/trace.js",
+    "perf": "node dev/perf.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",

@@ -288,10 +288,14 @@
           <span class="sb-label">Puan</span>
           <span class="sb-target" id="scoreSub">Hedef: 0</span>
         </div>
-        <strong class="sb-value" id="scoreVal">0</strong>
-        <div class="progress"><i id="scoreBar"></i><span class="progress-flag"></span></div>
+        <strong class="sb-value" id="scoreVal" aria-live="polite" aria-atomic="true">0</strong>
+        <div class="progress" role="progressbar" aria-labelledby="scoreSub" id="scoreProgress"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="scoreBar"></i><span class="progress-flag"></span></div>
       </div>
     </aside>
+
+    <!-- Ekran okuyucu duyuruları: puan, hedef ve hamle değişimleri -->
+    <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <div class="board-column">
       <div class="board-frame">

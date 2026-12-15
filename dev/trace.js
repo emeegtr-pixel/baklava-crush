@@ -133,9 +133,9 @@ while (moves-- > 0) {
       j: jellyLayers(b), c: b.goals.chain, r: b.goals.rock, k: b.goals.caramel
     };
     const out = applyMove(nb, p);
-    const v = (before.j - jellyLayers(nb)) * 3000 + (before.c - nb.goals.chain) * 3000 +
-      (before.r - nb.goals.rock) * 4000 + (before.k - nb.goals.caramel) * 1500 +
-      out.ing * 4000 + out.score * 1 + (out.near || 0) * 220;
+    const v = (before.j - jellyLayers(nb)) * 6000 + (before.c - nb.goals.chain) * 6000 +
+      (before.r - nb.goals.rock) * 6000 + (before.k - nb.goals.caramel) * 2500 +
+      out.ing * 6000 + Math.min(800, out.score * 0.25) + (out.near || 0) * 400;
     if (v > bestScore) {
       bestScore = v; best = p;
       bestInfo = { dj: before.j - jellyLayers(nb), score: out.score };

@@ -48,7 +48,8 @@
     voice: true,              /* anlatıcı sesi */
     adDaily: null,            /* { date, used } ödüllü reklam kotası */
     adMovesUsedFor: -1,       /* bu bölümde reklamla hamle alındı mı */
-    daily: null               /* { date, levels, hard, claim } günlük görevler */
+    daily: null,              /* { date, levels, hard, claim } günlük görevler */
+    taught: null              /* hedef türü → tanıtım gösterildi mi */
   };
 
   A.MAX_LIVES = 5;
@@ -97,6 +98,7 @@
       if (d.adDaily) s.adDaily = d.adDaily;
       if (d.dailyGift) s.dailyGift = d.dailyGift;
       if (d.daily) s.daily = d.daily;
+      if (d.taught) s.taught = d.taught;
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (d.seenIntro) s.seenIntro = true;
@@ -125,6 +127,7 @@
         adDaily: s.adDaily,
         dailyGift: s.dailyGift,
         daily: s.daily,
+        taught: s.taught,
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
@@ -952,6 +955,17 @@
     A._comboT = setTimeout(function () { el.classList.remove('show'); }, 1600);
   };
 
+  /* Ekran okuyucuya duyuru. Görsel toast'tan bağımsızdır: ses açık/kapalı
+     fark etmez, VoiceOver kullanıcısı da oyunu takip edebilir. */
+  A.announce = function (msg) {
+    if (!msg) return;
+    var el = A.$('srStatus');
+    if (!el) return;
+    /* aynı metin tekrar duyurulsun diye önce boşalt */
+    el.textContent = '';
+    setTimeout(function () { el.textContent = msg; }, 30);
+  };
+
   A.toast = function (msg, ms) {
     var el = A.el.toast;
     if (!el) return;
@@ -1041,9 +1055,12 @@
     }
     var bar = A.$('scoreBar');
     var sc2 = A.$('scoreSub');
+    var prog = A.$('scoreProgress');
     if (wantScore) {
       if (bar) bar.style.width = A.clamp((s.score / cfg.target) * 100, 0, 100) + '%';
       if (sc2) sc2.textContent = 'Hedef: ' + A.fmt(cfg.target);
+      if (prog) prog.setAttribute('aria-valuenow',
+        String(Math.round(A.clamp((s.score / cfg.target) * 100, 0, 100))));
     } else {
       var top = (cfg.stars && cfg.stars[2]) || cfg.target || 1;
       if (bar) bar.style.width = A.clamp((s.score / top) * 100, 0, 100) + '%';
@@ -1052,6 +1069,8 @@
       if (s.score >= cfg.stars[1]) got = 2;
       if (s.score >= cfg.stars[2]) got = 3;
       if (sc2) sc2.textContent = '★'.repeat(got) + '☆'.repeat(3 - got) + '  ' + A.fmt(s.score);
+      if (prog) prog.setAttribute('aria-valuenow',
+        String(Math.round(A.clamp((s.score / top) * 100, 0, 100))));
     }
 
     var moves = A.$('movesVal');

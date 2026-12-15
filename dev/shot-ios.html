@@ -94,6 +94,12 @@
         A.showScreen('map');
         A.Map.render();
         A.openSettings();
+      } else if (mode === 'teach') {
+        /* yeni hedef tanıtım kartı */
+        A.state.taught = A.state.taught || {};
+        A.startLevel(Number(level || 12));
+        A.state.taught = {};
+        A.startLevel(Number(level || 12));
       } else if (mode === 'quests') {
         A.showScreen('map');
         A.Map.render();
