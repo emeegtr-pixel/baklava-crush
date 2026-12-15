@@ -727,9 +727,73 @@
     return { clear: clear, specials: [], runs: [] };
   };
 
-  /* İki özel tatlı yan yana: ikisinin de etkisi */
+  /* İki özel tatlı yan yana: ikisinin de etkisi.
+     ÖZEL DURUM (gerçek hata): renk bombası + başka özel tatlı buraya
+     düşüyordu ve `effectCells('color')` yalnızca kendini döndürdüğü için
+     oyuncunun en güçlü hamlesi neredeyse hiçbir şey yapmıyordu.
+     Artık gerçek davranış:
+       • renk + renk   → tüm tahta
+       • renk + çizgili→ o rengin tamamı + her biri şerit etkisi
+       • renk + bomba  → o rengin tamamı + her biri 3×3 patlama
+       • diğer çiftler → ikisinin kendi etkisi (cross / iki satır) */
   Board.prototype.activate = function (keys) {
+    var a = parse(keys[0]), b = parse(keys[1]);
+    var ca = this.at(a.r, a.c), cb = this.at(b.r, b.c);
     var clear = {};
+
+    var colorA = ca && ca.special === 'color';
+    var colorB = cb && cb.special === 'color';
+
+    if (colorA && colorB) {
+      /* tüm tahta */
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 0; c < this.cols; c++) {
+          if (this.playable(r, c) && this.grid[r][c]) clear[k(r, c)] = true;
+        }
+      }
+      this.expand(clear);
+      return { clear: clear, specials: [], runs: [], mega: 'board' };
+    }
+
+    if (colorA || colorB) {
+      var colorPos = colorA ? a : b;
+      var otherPos = colorA ? b : a;
+      var other = colorA ? cb : ca;
+      var otherSpecial = other ? other.special : null;
+      /* hedef renk: öteki özel tatlı da bir renge sahiptir (çizgili/bomba) */
+      var targetType = other && other.type >= 0 ? other.type : -1;
+
+      clear[k(colorPos.r, colorPos.c)] = true;
+      clear[k(otherPos.r, otherPos.c)] = true;
+
+      /* aynı renkteki tüm tatlılar */
+      if (targetType >= 0) {
+        for (var rr = 0; rr < this.rows; rr++) {
+          for (var cc = 0; cc < this.cols; cc++) {
+            var o = this.grid[rr][cc];
+            if (o && this.isCandy(o) && o.type === targetType) clear[k(rr, cc)] = true;
+          }
+        }
+      }
+
+      /* renk bombası + özel: eşleşen her tatlı o etkiyi de tetikler */
+      if (otherSpecial === 'row' || otherSpecial === 'col' || otherSpecial === 'burst') {
+        var seeds = Object.keys(clear);
+        seeds.forEach(function (key) {
+          var p = parse(key);
+          var cell = this.at(p.r, p.c);
+          if (!cell || cell.special) return;      /* zaten tetiklenmiş */
+          cell.special = otherSpecial;             /* etkiyi kopyala */
+        }, this);
+      }
+
+      this.expand(clear);
+      return {
+        clear: clear, specials: [], runs: [],
+        mega: otherSpecial === 'burst' ? 'bomb' : (otherSpecial ? 'striped' : 'color')
+      };
+    }
+
     keys.forEach(function (key) { clear[key] = true; });
     this.expand(clear);
     return { clear: clear, specials: [], runs: [] };

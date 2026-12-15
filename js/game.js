@@ -371,7 +371,16 @@
             if (cell && cell.special === 'row') global.BaklavaFX.line(p.r, p.c, 'row', cell.type);
             if (cell && cell.special === 'col') global.BaklavaFX.line(p.r, p.c, 'col', cell.type);
           });
+          /* büyük kombin: tahta sarsılsın, oyuncu "bir şey oldu" desin */
+          if (res.mega) {
+            global.BaklavaFX.celebrate(0, res.mega === 'board' ? 6 : 4);
+            if (res.mega === 'board') A.Nida.say('combo');
+          }
         }
+        if (res.mega === 'board') A.toast('Tüm tahta süpürüldü!', 1800);
+        else if (res.mega === 'striped') A.toast('Renk bombası + şerit: hat boyu temizlik!', 1700);
+        else if (res.mega === 'bomb') A.toast('Renk bombası + bomba: zincirleme patlama!', 1700);
+        if (res.mega) A.announce('Büyük kombin!');
       } else {
         res = board.resolve([a, b]);
       }

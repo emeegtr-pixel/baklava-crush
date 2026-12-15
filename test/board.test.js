@@ -185,6 +185,93 @@ describe('karıştırma asla kilitli tahta bırakmaz', () => {
   });
 });
 
+describe('özel tatlı kombinleri', () => {
+  /* Yardımcı: boş tahta + istediğimiz hücrelere tatlı koy */
+  function emptyBoard(level) {
+    const { board } = makeBoard(level || 1);
+    for (let r = 0; r < board.rows; r++) {
+      for (let c = 0; c < board.cols; c++) {
+        if (board.playable(r, c)) {
+          board.grid[r][c] = {
+            id: 't' + r + '-' + c, type: 0, special: null, jelly: 0, chain: 0,
+            ingredient: false, fixed: false, caramel: 0
+          };
+        }
+      }
+    }
+    return board;
+  }
+
+  it('renk bombası + renk bombası tüm tahtayı siler', () => {
+    const board = emptyBoard();
+    board.grid[3][3].special = 'color';
+    board.grid[3][4].special = 'color';
+    const res = board.activate(['3,3', '3,4']);
+    expect(res.mega).toBe('board');
+    let playable = 0;
+    for (let r = 0; r < board.rows; r++) {
+      for (let c = 0; c < board.cols; c++) if (board.playable(r, c)) playable++;
+    }
+    expect(Object.keys(res.clear).length).toBe(playable);
+  });
+
+  it('renk bombası + şerit: hedef rengin tamamı + hat temizliği', () => {
+    const board = emptyBoard();
+    /* 3,3 renk bombası; 3,4 şeritli (tip 1); tahtada birkaç tip-1 tatlı */
+    board.grid[3][3].special = 'color';
+    board.grid[3][4].special = 'row';
+    board.grid[3][4].type = 1;
+    board.grid[1][1].type = 1;
+    board.grid[6][6].type = 1;
+
+    const res = board.activate(['3,3', '3,4']);
+    expect(res.mega).toBe('striped');
+    /* hedef renkteki her tatlı silinmeli */
+    expect(res.clear['1,1']).toBe(true);
+    expect(res.clear['6,6']).toBe(true);
+    expect(res.clear['3,4']).toBe(true);
+    /* şerit etkisi: satır temizliği de gelmeli (renk bombası hücresinin satırı) */
+    expect(res.clear['3,0']).toBe(true);
+  });
+
+  it('renk bombası + bomba: hedef renk + 3×3 patlama', () => {
+    const board = emptyBoard();
+    board.grid[4][4].special = 'color';
+    board.grid[4][5].special = 'burst';
+    board.grid[4][5].type = 2;
+    board.grid[1][7].type = 2;
+
+    const res = board.activate(['4,4', '4,5']);
+    expect(res.mega).toBe('bomb');
+    expect(res.clear['1,7'], 'hedef renk silinmeli').toBe(true);
+    expect(res.clear['3,5'], 'bomba 3×3 komşusu').toBe(true);
+    expect(res.clear['5,5'], 'bomba 3×3 komşusu').toBe(true);
+  });
+
+  it('renk bombası tek başına bir tatlıyla: o rengin tamamı', () => {
+    const board = emptyBoard();
+    board.grid[2][2].special = 'color';
+    board.grid[2][2].type = 3;
+    board.grid[5][1].type = 4;
+    board.grid[6][3].type = 4;
+
+    const res = board.colorBomb({ r: 2, c: 2 }, 4);
+    expect(res.clear['5,1']).toBe(true);
+    expect(res.clear['6,3']).toBe(true);
+    expect(res.clear['2,2']).toBe(true);
+  });
+
+  it('iki şerit: bir satır + bir sütun (cross)', () => {
+    const board = emptyBoard();
+    board.grid[3][3].special = 'row';
+    board.grid[3][4].special = 'col';
+    const res = board.activate(['3,3', '3,4']);
+    expect(res.clear['3,0'], 'satır').toBe(true);
+    expect(res.clear['0,4'], 'sütun').toBe(true);
+    expect(res.mega).toBeUndefined();
+  });
+});
+
 describe('temizlik kuralları', () => {
   it('bir engel aynı turda iki kez hasar almaz', () => {
     const { board } = makeBoard(1);
