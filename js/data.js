@@ -303,7 +303,7 @@
   /* Hedef bütçesi payı: 1 = hedefler hamle sayısının tamamını ister.
      dev/tune.js referans oyuncusu "gereken hamle / mevcut hamle" medyanını
      1.25 ölçtü; 0.8 pay bırakmak bölümleri bitirilebilir kılar. */
-  var GOAL_FIT = 0.52;
+  var GOAL_FIT = 0.42;
 
   /* Hedeflerin hamle maliyeti: denge simülatörüyle kalibre edildi.
      Hem elle yazılmış bölümler hem üreteç bu tek formülü kullanır. */
@@ -346,7 +346,7 @@
     if (n > 50) return 6;
     return 4;
   }
-  function fitGoals(goals, obstacles, budget, level) {
+  function fitGoals(goals, obstacles, budget, level, protectKinds) {
     var n = level || 1;
     var guard = 0;
     while (goalCost(goals, obstacles) > budget && guard++ < 12) {
@@ -360,10 +360,11 @@
       });
       if (!changed) break;
     }
-    /* hâlâ sığmıyorsa (asgari adetler) en pahalı hedeften başlayarak tür bırak */
+    /* hâlâ sığmıyorsa (asgari adetler) en pahalı hedeften başlayarak tür bırak.
+       Elle yazılmış bölümlerde türler korunur (protectKinds) — tema bozulmasın. */
     var dropOrder = ['ingredient', 'rock', 'caramel', 'chain'];
     var d = 0;
-    while (goalCost(goals, obstacles) > budget && d < dropOrder.length) {
+    while (!protectKinds && goalCost(goals, obstacles) > budget && d < dropOrder.length) {
       var kind = dropOrder[d++];
       if (goals[kind] && Object.keys(goals).length > 1) delete goals[kind];
     }
@@ -384,12 +385,8 @@
     if (n <= TEMPLATES.length) {
       var t = TEMPLATES[n - 1];
       /* Elle yazılmış bölümler bir NİYET taşır (tema + hedef türleri).
-         Hamle sayısı ve hedef adetleri burada dengelenir:
-           1) hedeflerin maliyeti ölçülür,
-           2) hamle sayısı 18..40 aralığına sıkıştırılır,
-           3) hedefler bu hamle bütçesine sığacak şekilde küçültülür.
-         Böylece hiçbir bölüm "68 hamle" gibi sıkıcı ya da "20 hamlede
-         15 jöle" gibi imkânsız olmuyor (ikisi de simülatörle ölçüldü). */
+         Bu yüzden önce hedeflerin ölçülen maliyetine göre hamle sayısı
+         seçilir, sonra ADETLER o bütçeye sığdırılır. Hedef türleri korunur. */
       var goals = {};
       Object.keys(t.goals || {}).forEach(function (k) { goals[k] = t.goals[k]; });
       var obstacles = {};
@@ -397,12 +394,16 @@
       /* Çift kat jöle yalnızca ferah tahtalarda (oylmalı tahtada sürünüyor) */
       if (t.board[0] !== 'full' && t.board[0] !== 'diamond') obstacles.jellyTier = 1;
 
-      /* Hedefin ölçülen maliyeti + oyuncuya nefes payı. Üst sınır 42:
-         daha uzun bölümler sıkıcı oluyor (43+ hamle = 3-4 dakika). */
-      var need = Math.round(goalCost(goals, obstacles) * shapeFactor(t.board[0]) * 1.02);
-      var moves = Math.max(t.moves, Math.min(need, 40), 18);
-      moves = Math.min(40, Math.round(moves * 1.05) + 1);
-      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * GOAL_FIT, n);
+      /* Elle yazılmış bölümler bir NİYET taşır: tema ve hedef türleri.
+         Bu yüzden hedef türleri korunur, yalnızca ADETLER bütçeye sığdırılır.
+         Hamle sayısı, hedeflerin ölçülen maliyetine göre 18..42 arasında
+         seçilir (tema için gerekiyorsa 42'ye kadar uzar). */
+      var bfT = shapeFactor(t.board[0]);
+      var need = Math.round(goalCost(goals, obstacles) * bfT / 0.62);
+      var moves = Math.max(t.moves, need, 18);
+      moves = Math.min(46, moves);
+      /* Bütçe yetmiyorsa (46 hamlede bile) hedefler küçülür; türler korunur. */
+      fitGoals(goals, obstacles, (moves / bfT) * 0.62, n, true);
 
       /* hedef puan, hamle sayısıyla birlikte ölçeklenir (yıldızlar aynı kalsın) */
       var target = t.moves > 0

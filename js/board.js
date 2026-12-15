@@ -149,17 +149,43 @@
       });
     }
 
-    /* Malzeme: tahtanın orta sıralarına, dağınık sütunlara yerleştir.
-       En üstten doğarsa yol çok uzundur; orta sıralar + yatay kaydırma
-       ile oyuncu uygun sütunu seçebilir. */
+    /* Malzeme: orta sıralara, sütunun AŞAĞISI AÇIK olan yerlere yerleştir.
+       En üstten doğarsa yol çok uzundur; orta sıralar + yatay kaydırma ile
+       oyuncu uygun sütunu seçebilir.
+
+       Kritik: gates/donut/ring gibi oymalı tahtalarda sütunun altında delik
+       olabilir. Oraya konan malzeme asla aşağı inemez → bölüm bitmez
+       (ölçüldü: gates bölümleri 70 hamlede bile bitmiyordu). */
     if (cfg.goals.ingredient) {
+      var selfIng = this;
+      /* Sütunun en alt oynanabilir satırı (ring/donut'ta son satır delik!) */
+      var bottomRow = function (col) {
+        for (var rr = selfIng.rows - 1; rr >= 0; rr--) if (selfIng.playable(rr, col)) return rr;
+        return -1;
+      };
+      var canFall = function (r, c) {
+        var bottom = bottomRow(c);
+        if (bottom < 0) return false;
+        for (var rr = r + 1; rr <= bottom; rr++) {
+          if (!selfIng.playable(rr, c)) return false;
+          var cc = selfIng.grid[rr][c];
+          if (cc && (cc.fixed || cc.ingredient)) return false;
+        }
+        /* satırda en az 5 oynanabilir hücre olsun: dar geçitlerde malzemenin
+           yanında eşleşme kurulamıyor ve malzeme yerinden oynamıyor
+           (ölçüldü: gates bölümünde malzeme 30 hamlede hiç kımıldamadı). */
+        var open = 0;
+        for (var cc2 = 0; cc2 < selfIng.cols; cc2++) if (selfIng.playable(r, cc2)) open++;
+        return open >= 5;
+      };
+
       var placed = 0;
       var spots = [];
-      /* orta sütunlar: kenar sütunlarda yatay eşleşme seçeneği azdır,
-         malzeme orada sıkışır */
+      /* orta sütunlar: kenar sütunlarda yatay eşleşme seçeneği azdır */
       for (r = 2; r <= 4; r++) {
         for (c = 2; c <= this.cols - 3; c++) {
-          if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed) spots.push({ r: r, c: c });
+          if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
+              canFall(r, c)) spots.push({ r: r, c: c });
         }
       }
       /* dar tahtalarda orta sütunlar yetersizse tüm sütunlara aç */
@@ -167,7 +193,17 @@
         spots.length = 0;
         for (r = 2; r <= 4; r++) {
           for (c = 0; c < this.cols; c++) {
-            if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed) spots.push({ r: r, c: c });
+            if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
+                canFall(r, c)) spots.push({ r: r, c: c });
+          }
+        }
+      }
+      /* hâlâ yoksa daha geniş satır aralığı (ama yine düşebilir olmalı) */
+      if (!spots.length) {
+        for (r = 1; r < this.rows - 1; r++) {
+          for (c = 0; c < this.cols; c++) {
+            if (this.playable(r, c) && this.grid[r][c] && !this.grid[r][c].fixed &&
+                canFall(r, c)) spots.push({ r: r, c: c });
           }
         }
       }
@@ -183,12 +219,12 @@
         };
         placed++;
       }
-      /* yetersizse üst sıraları tara */
+      /* yetersizse üst sıraları tara (yine düşebilirlik şartıyla) */
       var topRow = 0;
       while (placed < cfg.goals.ingredient && topRow < 2) {
         for (c = 0; c < this.cols && placed < cfg.goals.ingredient; c++) {
           if (!this.playable(topRow, c)) continue;
-          if (this.grid[topRow][c] && !this.grid[topRow][c].fixed) {
+          if (this.grid[topRow][c] && !this.grid[topRow][c].fixed && canFall(topRow, c)) {
             this.grid[topRow][c] = {
               id: 'i' + (++this.counter), type: -1, special: null,
               jelly: 0, chain: 0, rock: 0, ingredient: true, fixed: false, caramel: 0

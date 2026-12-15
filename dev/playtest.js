@@ -92,7 +92,11 @@ function nearJelly(b, keys) {
     for (var dr = -1; dr <= 1; dr++) {
       for (var dc = -1; dc <= 1; dc++) {
         if (!dr && !dc) continue;
-        if (b.jellyMap && b.jellyMap[(r + dr) + ',' + (c + dc)]) { near++; }
+        var nk = (r + dr) + ',' + (c + dc);
+        if (b.jellyMap && b.jellyMap[nk]) near++;
+        var nc2 = b.grid && b.grid[r + dr] && b.grid[r + dr][c + dc];
+        if (nc2 && nc2.chain) near++;
+        if (nc2 && nc2.ingredient) near += 2;
       }
     }
   }
