@@ -1,21 +1,21 @@
 /* ==========================================================================
-   dev/smoke-native.js â€” uygulama kabuÄŸu duman testi
+   dev/smoke-native.js — uygulama kabuğu duman testi
    ---------------------------------------------------------------------------
-   iOS derlemesi Windows'ta yapÄ±lamaz; ama uygulamanÄ±n JS tarafÄ±nÄ±n native
-   kabukta Ã‡Ã–KMEDÄ°ÄÄ°NÄ° burada kanÄ±tlayabiliriz. Betik:
+   iOS derlemesi Windows'ta yapılamaz; ama uygulamanın JS tarafının native
+   kabukta ÇÖKMEDİĞİNİ burada kanıtlayabiliriz. Betik:
 
-     1. GerÃ§ek Capacitor global'ini ve eklenti yÃ¼zeylerini taklit eden bir
-        Ã¶n betik Ã¼retir (AdMob v7, Haptics, LocalNotifications, StatusBar,
+     1. Gerçek Capacitor global'ini ve eklenti yüzeylerini taklit eden bir
+        ön betik üretir (AdMob v7, Haptics, LocalNotifications, StatusBar,
         App, GameCenter, SplashScreen).
-     2. index.html'in bir kopyasÄ±nÄ± bu Ã¶n betik enjekte edilmiÅŸ olarak
-        kÃ¶kte oluÅŸturur (gÃ¶reli yollar bozulmasÄ±n diye).
-     3. BÃ¶lÃ¼m aÃ§ar, hamle yapar, Ã¶dÃ¼llÃ¼ reklamÄ± tetikler, ayarlarÄ± ve
-        gizlilik penceresini aÃ§ar, haritaya dÃ¶ner, ilerlemeyi kaydeder.
-     4. Konsolda hata veya iÅŸlenmemiÅŸ promise reddi olursa 1 ile Ã§Ä±kar.
+     2. index.html'in bir kopyasını bu ön betik enjekte edilmiş olarak
+        kökte oluşturur (göreli yollar bozulmasın diye).
+     3. Bölüm açar, hamle yapar, ödüllü reklamı tetikler, ayarları ve
+        gizlilik penceresini açar, haritaya döner, ilerlemeyi kaydeder.
+     4. Konsolda hata veya işlenmemiş promise reddi olursa 1 ile çıkar.
 
-   BÃ¶ylece "App Store'da ilk aÃ§Ä±lÄ±ÅŸta Ã§Ã¶kÃ¼yor" sÄ±nÄ±fÄ± hatalar CI'da yakalanÄ±r.
+   Böylece "App Store'da ilk açılışta çöküyor" sınıfı hatalar CI'da yakalanır.
 
-   KullanÄ±m:  node dev/smoke-native.js
+   Kullanım:  node dev/smoke-native.js
    ========================================================================== */
 'use strict';
 
@@ -32,7 +32,7 @@ const PAGE_PATH = path.join(ROOT, PAGE);
 
 /* ------------------------------------------------------------------ shim */
 const SHIM = `
-/* ==== SAHTE CAPACITOR (yalnÄ±zca duman testi) ========================== */
+/* ==== SAHTE CAPACITOR (yalnızca duman testi) ========================== */
 (function () {
   var calls = [];
   window.__nativeCalls = calls;
@@ -120,7 +120,7 @@ const SHIM = `
     }
   };
 
-  /* hata toplayÄ±cÄ± */
+  /* hata toplayıcı */
   window.__errors = [];
   window.addEventListener('error', function (e) { window.__errors.push('ERROR ' + (e.message || e.type)); });
   window.addEventListener('unhandledrejection', function (e) {
@@ -131,7 +131,7 @@ const SHIM = `
 
 /* --------------------------------------------------------------- sonda */
 const PROBE = `
-/* ==== DUMAN TESTÄ° ADIMLARI ============================================ */
+/* ==== DUMAN TESTİ ADIMLARI ============================================ */
 (function () {
   var steps = [];
   function step(name, fn) {
@@ -220,6 +220,104 @@ const PROBE = `
       A.closeModal();
       return txt;
     });
+    step('karistirma kilidi acar', function () {
+      /* Kilitli tahta senaryosu: tüm tatlıları dama desenine çevir,
+         sonra karıştır. Sonuç: eşleşme yok + en az bir hamle var. */
+      var b = A.state.board;
+      var n = b.types.length;
+      for (var r = 0; r < b.rows; r++) {
+        for (var c = 0; c < b.cols; c++) {
+          var cell = b.grid[r][c];
+          if (cell && b.isCandy(cell)) { cell.type = (r + c) % n; cell.special = null; }
+        }
+      }
+      var dead = !b.hasMoves();
+      var ok = b.shuffle();
+      return { kilitliydi: dead, sonuc: ok, eslesme: b.runs().length, hamle: b.hasMoves() };
+    });
+    step('joker: havan 3x3 temizler', function () {
+      A.startLevel(14);
+      var b = A.state.board;
+      A.state.inventory.havan = 3;
+      A.onBoosterClick('havan');
+      var mode = A.state.boosterMode;
+      var cells = Array.prototype.slice.call(d.querySelectorAll('.tile'));
+      var target = cells.filter(function (el) {
+        return +el.dataset.r === 4 && +el.dataset.c === 4;
+      })[0];
+      if (!target) return { mod: mode, hata: 'karo yok' };
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 5, clientY: 5, pointerId: 3, isPrimary: true }));
+      target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 5, clientY: 5, pointerId: 3, isPrimary: true }));
+      return { mod: mode, kalanHavan: A.state.inventory.havan };
+    });
+    step('hedef cubugu tutarli', function () {
+      A.startLevel(57);   /* sadece jöle hedefli bölüm: puan hedefi dayatılmaz */
+      A.state.score = 10;
+      A.updateHUD();
+      var sub = d.getElementById('scoreSub');
+      var cfg = A.state.cfg;
+      var hasScore = cfg.goalList.some(function (g) { return g.type === 'score'; });
+      return { puanHedefiVar: hasScore, altYazi: sub ? sub.textContent.trim() : '' };
+    });
+    step('gunluk gorevler', function () {
+      /* Bugünün görevleri: 3 satır, ilerleme güne bağlı, ödül alınabilir */
+      A.showScreen('map');
+      var dl = A.state.daily;
+      var before = { date: dl ? dl.date : null, levels: dl ? Object.keys(dl.levels || {}).length : 0 };
+      A.startLevel(15);
+      A.state.score = Math.round(A.state.cfg.stars[2] * 1.2);
+      A.updateHUD();
+      A.finishLevel();
+      var modal = document.getElementById('modal');
+      var line = modal.querySelector('.daily-line');
+      A.closeModal();
+
+      /* görev listesini aç */
+      A.state.daily.levels = A.state.daily.levels || {};
+      [11, 12, 13, 14, 15].forEach(function (n) { A.state.daily.levels[n] = 3; });
+      A.state.daily.hard = A.state.daily.hard || {};
+      A.state.daily.claim = A.state.daily.claim || {};
+      A.refreshDailyDot();
+      var dot = document.getElementById('questsBtn');
+      /* openQuests gizli: düğmeye basarak aç */
+      if (dot) dot.click();
+      var rows = document.querySelectorAll('#modal .ls-goal').length;
+      var take = document.querySelectorAll('#modal .q-take').length;
+      if (take) document.querySelector('#modal .q-take').click();
+      var afterRows = document.querySelectorAll('#modal .ls-goal').length;
+      A.closeModal();
+      return {
+        gun: before.date, onceBolum: before.levels,
+        yeniBolum: Object.keys(A.state.daily.levels).length,
+        satir: rows, odulDugmesi: take, odulSonrasi: afterRows,
+        nokta: dot ? dot.classList.contains('has-dot') : null,
+        odulAlindi: !!(A.state.daily.claim && A.state.daily.claim.levels),
+        satirMetni: line ? line.textContent.trim().slice(0, 40) : ''
+      };
+    });
+    step('karo tazeleme img korunur', function () {
+      /* refreshTile kök <img>'i yeniden yaratmamalı: aynı data-URL'ün
+         tekrar çözülmesi mobilde gereksiz maliyet. */
+      A.startLevel(16);
+      var b = A.state.board;
+      var r = 0, c = 0, cell = null;
+      for (var rr = 0; rr < b.rows && !cell; rr++) {
+        for (var cc = 0; cc < b.cols; cc++) {
+          var t = b.grid[rr][cc];
+          if (t && b.isCandy(t) && !t.special) { r = rr; c = cc; cell = t; break; }
+        }
+      }
+      if (!cell) return 'karo yok';
+      var el = A.tiles[cell.id];
+      var img = el.querySelector('img');
+      cell.jelly = 2;
+      A.refreshTile(cell.id, cell);
+      var sameImg = A.tiles[cell.id].querySelector('img') === img;
+      var jelly = !!A.tiles[cell.id].querySelector('.jelly');
+      cell.jelly = 0;
+      A.refreshTile(cell.id, cell);
+      return { ayniImg: sameImg, joleEklendi: jelly, joleSilindi: !A.tiles[cell.id].querySelector('.jelly') };
+    });
     step('haritaya don', function () {
       A.showScreen('map');
       return { view: A.state.view, gameHidden: d.getElementById('gameScreen').hidden };
@@ -233,9 +331,9 @@ const PROBE = `
       return window.BAKLAVA_SAVE ? window.BAKLAVA_SAVE.endpoint : 'yok';
     });
 
-    /* Ã¶dÃ¼llÃ¼ reklam: gerÃ§ek AdMob akÄ±ÅŸÄ±nÄ± taklit eder.
-       SÃ¶zleÅŸme: Ads.rewardedLife(onDone) â†’ reklam Ã¶dÃ¼lÃ¼ gelince onDone()
-       Ã§aÄŸrÄ±lÄ±r; canÄ± EKLEYEN taraf oyundur (js/game.js). */
+    /* ödüllü reklam: gerçek AdMob akışını taklit eder.
+       Sözleşme: Ads.rewardedLife(onDone) → reklam ödülü gelince onDone()
+       çağrılır; canı EKLEYEN taraf oyundur (js/game.js). */
     try {
       A.state.lives = 2;
       window.BaklavaAds.rewardedLife(function () {
@@ -278,17 +376,17 @@ const PROBE = `
 })();
 `;
 
-/* ------------------------------------------------- mezun sayfa Ã¼retimi */
+/* ------------------------------------------------- mezun sayfa üretimi */
 function buildPage() {
   let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
-  /* 1) Capacitor ÅŸimini her ÅŸeyden Ã–NCE Ã§alÄ±ÅŸtÄ±r */
+  /* 1) Capacitor şimini her şeyden ÖNCE çalıştır */
   html = html.replace('<head>', '<head>\n<script>' + SHIM + '</script>');
 
-  /* 2) test adÄ±mlarÄ±nÄ± </body> Ã¶ncesine ekle */
+  /* 2) test adımlarını </body> öncesine ekle */
   html = html.replace('</body>', '<pre id="out">RUNNING</pre>\n<script>' + PROBE + '</script>\n</body>');
 
-  /* 3) Ã¶lÃ§Ã¼m iÃ§in iPhone geniÅŸliÄŸinde aÃ§ */
+  /* 3) ölçüm için iPhone genişliğinde aç */
   fs.writeFileSync(PAGE_PATH, html, 'utf8');
 }
 
@@ -303,7 +401,7 @@ function startServer() {
     (function check() {
       http.get({ host: '127.0.0.1', port: PORT, path: '/index.html' }, res => { res.resume(); resolve(srv); })
         .on('error', () => {
-          if (++tries > 40) { reject(new Error('sunucu aÃ§Ä±lmadÄ±')); return; }
+          if (++tries > 40) { reject(new Error('sunucu açılmadı')); return; }
           setTimeout(check, 150);
         });
     })();
@@ -319,7 +417,7 @@ function findChrome() {
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome'
   ].filter(Boolean).find(p => fs.existsSync(p));
-  if (!c) throw new Error('Chrome/Edge bulunamadÄ± â€” CHROME_PATH ver.');
+  if (!c) throw new Error('Chrome/Edge bulunamadı — CHROME_PATH ver.');
   return c;
 }
 
@@ -332,7 +430,7 @@ function findChrome() {
   let dom = '';
   const outFile = path.join(os.tmpdir(), 'bc-smoke-dom-' + process.pid + '.html');
   try {
-    /* --dump-dom Ã§Ä±ktÄ±sÄ± bÃ¼yÃ¼k olabilir; stdout yerine dosyaya yaz */
+    /* --dump-dom çıktısı büyük olabilir; stdout yerine dosyaya yaz */
     execFileSync(chrome, [
       '--headless=new',
       '--disable-gpu',
@@ -353,7 +451,7 @@ function findChrome() {
 
   const m = dom.match(/SMOKE_RESULT ([\s\S]*?)<\/pre>/);
   if (!m) {
-    console.error('âœ— duman testi Ã§alÄ±ÅŸmadÄ± (Ã§Ä±ktÄ± yok)');
+    console.error('✗ duman testi çalışmadı (çıktı yok)');
     process.exit(1);
   }
 
@@ -371,16 +469,16 @@ function findChrome() {
   });
 
   if (res.errors.length) {
-    console.log('\n\x1b[31mÃ‡alÄ±ÅŸma zamanÄ± hatalarÄ±:\x1b[0m');
-    res.errors.forEach(e => console.log('  Â· ' + e));
+    console.log('\n\x1b[31mÇalışma zamanı hataları:\x1b[0m');
+    res.errors.forEach(e => console.log('  · ' + e));
   }
 
   console.log('\n' + 'â”€'.repeat(50));
   if (res.failed || res.errors.length) {
-    console.log('\x1b[31mDuman testi BAÅARISIZ\x1b[0m (' + res.failed + ' adÄ±m, ' + res.errors.length + ' hata)');
+    console.log('\x1b[31mDuman testi BAŞARISIZ\x1b[0m (' + res.failed + ' adım, ' + res.errors.length + ' hata)');
     process.exit(1);
   }
-  console.log('\x1b[32mDuman testi geÃ§ti\x1b[0m â€” native kabukta Ã§Ã¶kme yok.');
+  console.log('\x1b[32mDuman testi geçti\x1b[0m — native kabukta çökme yok.');
 })().catch(err => {
   console.error('âœ— ' + ((err && err.message) || err));
   process.exit(1);

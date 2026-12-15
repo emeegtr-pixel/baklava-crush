@@ -238,11 +238,45 @@ dev/smoke-native.js            native kabuk duman testi
 - **Tasarım dokümanı:** [`DESIGN.md`](DESIGN.md) — mekanikler, ilk 50 bölümün
   şablon tablosu, hamle bütçesi modeli, düşme dengesi, joker mimarisi,
   **reklam mimarisi**, **efekt/ses kataloğu** ve simülasyon sonuçları.
-- **Dengeyi ölçmek için:** `node dev/sim.js 100 1 50 120 220 500`
+- **Dengeyi ölçmek için:** `npm run balance` (`node dev/balance.js`)
+  → 500 bölümü başsız oynatır; kazanma oranı, yıldız dağılımı, dünya bazında
+  zorluk ve "hiç kazanılamayan bölüm" listesi.
+- **Zorluğu kalibre etmek için:** `npm run tune` (`node dev/tune.js`)
+  → daha güçlü bir referans oyuncu; her bölümün gerçekten kaç hamle istediğini
+  ölçer (`--all`, `--report=dev/tune-report.json`).
 - **Şablon tablosunu üretmek için:** `node dev/gen-template-table.js`
 - **Seviye JSON'larını dışa aktarmak için:** `node dev/export-levels.js`
   → `levels-1-50.json` (117 KB) ve `levels-500.json` (1.2 MB); her bölümün
   tahta maskesi, hedefleri, engelleri, yıldız eşikleri ve tohumu.
+- **Türkçe metin bozulursa:** `npm run fix-encoding` — PowerShell'in
+  `Get-Content | Set-Content` zinciri UTF-8 dosyayı CP1254 ile yeniden yazıp
+  "Bahçe"yi "BahÃ§e" yapabiliyor. Araç bunu satır satır geri alır.
+
+## Motor garanti listesi (v1.1)
+
+Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
+
+| Sorun | Etkisi | Çözüm |
+|---|---|---|
+| Jöle tatlıyla birlikte kayıyordu | Jöle hedefi kendiliğinden düşüyor, çift kat jöle tek vuruşta yok oluyordu | Jöle artık **tahta konumuna** bağlı (`jellyMap`), yerçekimi sonrası yeniden yansıtılıyor |
+| Karamel hedefi "kalan blok" idi | Karamel yeniden yayıldıkça hedef asla sıfırlanmıyordu → bölüm bitmiyordu | Hedef "kırılan blok" sayısı (`caramelLeft`) |
+| Ölü kilit denetimi yanlıştı | Renk bombası tek başına "hamle var" sayılıyor, malzeme kaydırması atlanıyordu | Tek kaynak: `canSwap` (oyun kurallarıyla birebir) |
+| Karıştırma hamlesiz tahta bırakabiliyordu | Oyuncu kilitleniyordu | Karıştırma artık **hamle zengini** tahta arar (`minMoves`, 200 deneme + yapıcı yedek) |
+| Bölüm kurulumu düz tahta üretebiliyordu | 52 hücrede 9 hamle: oyuncu sıkışıyor | Kurulumda en az 6–12 geçerli hamle garantisi |
+| `kahve` jokeri boşa gidiyordu | Eşleşmeyen takas geri alınıyor, joker tükeniyordu | Bedava hamlede takas kalıcı |
+| `tepsi` oyuncunun seçimini yok sayıyordu | Rastgele hücreye bomba konuyordu | Seçilen tatlıya konur |
+| `serbet` açıklaması yanlıştı | "Satır **veya** sütun" yazıyordu, ikisini de siliyor | Metin koda uyduruldu, `tepsi`/`kahve` açıklamaları da |
+| Gizli zorunlu puan hedefi | Tüm jöleler bitse de bölüm kaybediliyordu (sebebi görünmüyordu) | Puan hedefi yalnızca HUD'da görünüyorsa zorunlu |
+| Bölüm adı dünyayla çelişiyordu | "Bölüm 132 · Baklava Sofrası" ama altında "Künefe Bahçesi" | Ad havuzu dünyaya göre |
+| 5–10. dünyaların fonu yoktu | Oyunun yarısı düz SVG siluet | 6 fon, mevcut boyalı sahnelerden renk derecelendirmesiyle türetildi |
+| Yıldızlar hep 1'de kalıyordu | Hedef dolunca bölüm bittiği için skor hedefe eşitti; 3 yıldız imkânsızdı | Kalan hamle/süre ödülü (hamle × 160, saniye × 25) |
+| Jöle/zincir alt sıralara konuyordu | Alt sıralar yerçekimi yüzünden neredeyse hiç eşleşmiyor | Hedefler yalnızca eşleşebilir, alt iki sıra dışı hücrelere |
+| `towers` maskesi 2 sütunluk şeritti | Yatay eşleşme kurulamıyordu | Her kule en az 3 sütun |
+| Parçacık sayısı sınırsızdı | Büyük kombolar telefonu ısıtıyordu | 420 parçacık / 64 halka tavanı + gradyan sprite önbelleği |
+| Günlük görevler kariyer istatistiğiydi | "Bugünün Hedefleri" hiç sıfırlanmıyordu | Gerçek günlük görevler: 3 görev, gece yarısı yenilenir, altın ödüllü |
+
+Testler: `npm run verify` (33 test) · native kabuk: `npm run smoke` ·
+yayın öncesi: `npm run preflight`.
 
 Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
 (`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve

@@ -27,7 +27,15 @@
   function seedInventory() {
     var inv = A.state.inventory;
     if (!Object.keys(inv).length) {
-      A.state.inventory = { merdane: 2, kahve: 1, serbet: 1, tepsi: 1, havan: 1, kahve5: 2 };
+      /* Başlangıç çantası joker tanımından türetilir: `uses` alanı ne
+         diyorsa o kadar verilir. Elle yazılan çanta tanımla çelişiyordu
+         (kahve 2 yazıyordu, oyuncuya 1 veriliyordu). */
+      var start = { merdane: 2 };
+      for (var i = 0; i < D.boosters.length; i++) {
+        var b = D.boosters[i];
+        if (start[b.id] == null) start[b.id] = b.uses || 1;
+      }
+      A.state.inventory = start;
       A.save();
     }
   }
@@ -41,6 +49,7 @@
     s.level = n;
     s.cfg = D.generateLevel(n);
     s.score = 0;
+    s.winBonus = 0;
     s.moves = s.cfg.moves;
     s.timeLeft = s.cfg.seconds || 0;
     s.combo = 0;
@@ -94,6 +103,7 @@
     s.level = after;
     s.cfg = cfg;
     s.score = 0;
+    s.winBonus = 0;
     s.moves = cfg.moves;
     s.timeLeft = 0;
     s.combo = 0;
@@ -290,6 +300,17 @@
       }
 
       if (!res) {
+        if (free) {
+          /* Bedava hamle (Közde Kahve): eşleşme şart değil. Taşlar yerinde
+             kalır, hamle harcanmaz — joker boşa gitmez. */
+          A.Sound.click();
+          A.syncTiles();
+          return A.wait(160).then(function () {
+            if (gen !== s.gen) return;
+            s.busy = false;
+            startHint();
+          });
+        }
         board.swap(a, b);
         A.syncTiles();
         A.Sound.fail();
@@ -518,11 +539,20 @@
   }
 
   /* ------------------------------------------------------------- hedefler */
+  /* Puan hedefi YALNIZCA listede görünüyorsa zorunludur. Eskiden her bölümde
+     zorunluydu ama HUD puan hedefini yalnızca "sadece puan" bölümlerinde
+     gösteriyordu: oyuncu tüm jöleleri bitirip kaybediyor, sebebini
+     göremiyordu. Artık oynadığın hedef = gördüğün hedef. */
   function goalsMet() {
     var s = A.state, cfg = s.cfg, g = s.board.goals;
-    if (s.score < cfg.target) return false;
-    for (var i = 0; i < cfg.goalList.length; i++) {
-      var goal = cfg.goalList[i];
+    var list = cfg.goalList || [];
+    var wantScore = !list.length;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].type === 'score') { wantScore = true; break; }
+    }
+    if (wantScore && s.score < cfg.target) return false;
+    for (var j = 0; j < list.length; j++) {
+      var goal = list[j];
       if (goal.type === 'score') continue;
       if (goal.type === 'jelly' && g.jelly > 0) return false;
       if (goal.type === 'chain' && g.chain > 0) return false;
@@ -566,6 +596,21 @@
     A.Sound.win();
     A.Nida.say(s.cfg.hard || s.cfg.boss ? 'hardWin' : 'win');
 
+    /* Kalan hamle/süre ödülü. Hedefler dolunca bölüm bittiği için oyuncu
+       hedefe "tam" ulaşıyor ve neredeyse hep 1 yıldız alıyordu; hızlı
+       bitirmek ödüllendirilmiyordu. Artık erken bitiş puan + yıldız getirir. */
+    var timeBonus = 0;
+    if (s.cfg.timed) {
+      timeBonus = Math.max(0, Math.round(s.timeLeft)) * 18;
+    } else {
+      timeBonus = Math.max(0, s.moves) * 120;
+    }
+    if (timeBonus > 0) {
+      s.score += timeBonus;
+      A.updateHUD();
+      s.winBonus = timeBonus;
+    }
+
     var stars = starCount();
     var cur = s.level;
     var isBonus = !!s.cfg.bonus;
@@ -604,6 +649,13 @@
     var reward = 30 + stars * 20 + (s.cfg.hard ? 25 : 0) + (s.cfg.boss ? 150 : 0);
     s.coins += reward;
 
+    /* Günlük görev ilerlemesi: aynı bölümün tekrarı sayacı şişirmez. */
+    var daily = dailyState();
+    var prevDailyStars = daily.levels[cur] || 0;
+    if (stars > prevDailyStars) daily.levels[cur] = stars;
+    if (s.cfg.hard || s.cfg.boss) daily.hard[cur] = true;
+    A.refreshDailyDot();
+
     /* 3 yıldız → gizli "Sultan Sevgisi" bonusunu aç */
     var unlockedBonus = null;
     var bonusMeta = D.bonusFor(cur);
@@ -639,9 +691,12 @@
       '<div class="stat-grid">' +
         '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
         '<div class="stat"><span>Kazanç</span><strong>+' + reward + ' 🪙</strong></div>' +
+        (s.winBonus ? '<div class="stat"><span>Kalan ' + (s.cfg.timed ? 'süre' : 'hamle') +
+          '</span><strong>+' + A.fmt(s.winBonus) + '</strong></div>' : '') +
         '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
         '<div class="stat"><span>Bölge</span><strong>' + s.cfg.region.name + '</strong></div>' +
       '</div>' +
+      dailyLine() +
       '<div class="actions">' +
         (unlockedBonus ? '<button class="btn reward wide" id="bnGo">✦ Gizli Bölümü Oyna</button>' : '') +
         (last ? '<button class="btn wide" id="toMap">Haritaya Dön</button>'
@@ -820,7 +875,11 @@
       return;
     }
     if (id === 'tepsi') {
-      useColorBomb();
+      /* Altın Tepsi artık oyuncunun seçtiği tatlıya yerleşir */
+      s.boosterMode = id;
+      pendingBooster = null;
+      A.markBoosterMode();
+      A.Sound.click();
       return;
     }
     if (s.boosterMode === id) {
@@ -855,6 +914,23 @@
       A.markBoosterMode();
       stopHint();
       attemptSwap(a, { r: r, c: c }, true);
+      return;
+    }
+
+    if (id === 'tepsi') {
+      var bombCell = board.at(r, c);
+      if (!bombCell || !board.isCandy(bombCell) || bombCell.chain || bombCell.special) {
+        A.toast('Zincirsiz bir tatlı seç.');
+        return;
+      }
+      consume(id);
+      s.boosterMode = null;
+      A.markBoosterMode();
+      bombCell.special = 'color';
+      A.refreshTile(bombCell.id, bombCell);
+      if (global.BaklavaFX) global.BaklavaFX.bless(r, c, bombCell.type);
+      A.Sound.special();
+      A.toast('Altın tepsi yerleşti! Bir tatlıyla değiştir.', 2200);
       return;
     }
 
@@ -926,27 +1002,6 @@
     });
 
     return resolveLoop(res, null, gen);
-  }
-
-  function useColorBomb() {
-    var s = A.state, board = s.board;
-    if (s.busy) return;
-    var spots = [];
-    for (var r = 0; r < board.rows; r++) {
-      for (var c = 0; c < board.cols; c++) {
-        var cell = board.grid[r][c];
-        if (cell && board.isCandy(cell) && !cell.chain && !cell.special) spots.push({ r: r, c: c });
-      }
-    }
-    if (!spots.length) return;
-    var p = spots[Math.floor(Math.random() * spots.length)];
-    consume('tepsi');
-    var cell = board.at(p.r, p.c);
-    cell.special = 'color';
-    A.refreshTile(cell.id, cell);
-    if (global.BaklavaFX) global.BaklavaFX.bless(p.r, p.c, cell.type);
-    A.Sound.special();
-    A.toast('Altın tepsi tahtada! Bir tatlıyla değiştir.', 2200);
   }
 
   function useExtraMoves() {
@@ -1135,6 +1190,122 @@
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
 
+  /* Bugünün görev kaydı. Tarih değişince kendiliğinden sıfırlanır; böylece
+     "Bugünün Hedefleri" gerçekten her gün yenilenir (eskiden yalnızca kariyer
+     istatistiklerini gösteriyordu, sıfırlanmıyordu).
+     • levels: { bölümNo: yıldız } — aynı bölümü tekrar oynamak ilerlemeyi
+       şişirmez, ama dün oynanan bölüm bugünün sayacına girmez.
+     • hard  : { bölümNo: true }   — kurukafa bölümleri. */
+  function dailyState() {
+    var s = A.state;
+    var k = todayKey();
+    if (!s.daily || s.daily.date !== k) {
+      s.daily = { date: k, levels: {}, hard: {}, claim: {} };
+      A.save();
+    }
+    if (!s.daily.levels) s.daily.levels = {};
+    if (!s.daily.hard) s.daily.hard = {};
+    if (!s.daily.claim) s.daily.claim = {};
+    return s.daily;
+  }
+
+  var DAILY_MISSIONS = [
+    { id: 'levels', need: 5, reward: 80, icon: '✦', label: 'Bölüm tamamla' },
+    { id: 'stars', need: 12, reward: 120, icon: '★', label: 'Yıldız topla' },
+    { id: 'hard', need: 2, reward: 200, icon: '♛', label: 'Kurukafa bölümü bitir' }
+  ];
+
+  function dailyValue(d, id) {
+    if (id === 'levels') return Object.keys(d.levels).length;
+    if (id === 'hard') return Object.keys(d.hard).length;
+    if (id === 'stars') {
+      var sum = 0;
+      Object.keys(d.levels).forEach(function (k) { sum += d.levels[k] || 0; });
+      return sum;
+    }
+    return 0;
+  }
+
+  function dailyDone(d, m) { return dailyValue(d, m.id) >= m.need; }
+
+  /* Bölüm sonu penceresinde görev ilerlemesini tek satırda gösterir. */
+  function dailyLine() {
+    var d = dailyState();
+    var parts = [];
+    DAILY_MISSIONS.forEach(function (m) {
+      var v = dailyValue(d, m.id);
+      parts.push(m.icon + ' ' + Math.min(v, m.need) + '/' + m.need);
+    });
+    var ready = DAILY_MISSIONS.some(function (m) {
+      return dailyDone(d, m) && !d.claim[m.id];
+    });
+    return '<p class="daily-line' + (ready ? ' ready' : '') + '">' +
+      'Bugünün görevleri · ' + parts.join(' · ') +
+      (ready ? ' · <b>Ödül hazır!</b>' : '') + '</p>';
+  }
+
+  /* Harita alt çubuğundaki görev düğmesinde "alınacak ödül var" noktası */
+  A.refreshDailyDot = function () {
+    var btn = A.$('questsBtn') || A.$('dailyBtn');
+    if (!btn) return;
+    var d = dailyState();
+    var ready = DAILY_MISSIONS.some(function (m) {
+      return dailyDone(d, m) && !d.claim[m.id];
+    });
+    btn.classList.toggle('has-dot', !!ready);
+  };
+
+  function openQuests() {
+    var s = A.state;
+    var d = dailyState();
+
+    function row(m) {
+      var have = Math.min(dailyValue(d, m.id), m.need);
+      var done = have >= m.need;
+      var claimed = !!d.claim[m.id];
+      var pct = m.need ? Math.round(have / m.need * 100) : 0;
+      var right = claimed
+        ? '<b class="q-claimed">Alındı</b>'
+        : (done
+          ? '<button class="q-take" data-quest="' + m.id + '">+' + m.reward + ' 🪙</button>'
+          : '<b>' + have + '/' + m.need + '</b>');
+      return '<li class="ls-goal' + (done ? ' done' : '') + '">' +
+        '<span class="ls-ico">' + m.icon + '</span>' +
+        '<span class="ls-lbl">' + m.label + '<i class="q-bar"><span style="width:' + pct + '%"></span></i></span>' +
+        right + '</li>';
+    }
+
+    A.openModal(
+      '<div class="eyebrow">Saray Görevleri · Bugün</div>' +
+      '<h2>Bugünün Hedefleri</h2>' +
+      '<p class="lede">Her gün tazelenen üç görev. Gece yarısı yeniden kurulur.</p>' +
+      '<ul class="ls-goals">' + DAILY_MISSIONS.map(row).join('') + '</ul>' +
+      '<div class="actions"><button class="btn soft wide" id="qClose">Kapat</button></div>',
+      'quests'
+    );
+
+    Array.prototype.forEach.call(
+      A.el.modal.querySelectorAll('[data-quest]'),
+      function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-quest');
+          var m = DAILY_MISSIONS.filter(function (x) { return x.id === id; })[0];
+          if (!m || d.claim[id] || !dailyDone(d, m)) return;
+          d.claim[id] = true;
+          s.coins += m.reward;
+          A.save();
+          A.updateChrome();
+          A.refreshDailyDot();
+          A.Sound.reward();
+          A.toast('+' + m.reward + ' altın! Görev tamam.', 1900);
+          openQuests();          /* liste tazelensin */
+        });
+      }
+    );
+
+    A.bindModal('qClose', function () { A.closeModal(); });
+  }
+
   function openDailyGift() {
     var s = A.state;
     var claimed = s.dailyGift === todayKey();
@@ -1182,36 +1353,6 @@
       A.toast('+60 altın ve +1 can! Afiyet olsun.', 2000);
     });
     A.bindModal('dgLater', function () { A.closeModal(); });
-  }
-
-  function openQuests() {
-    var s = A.state;
-    var completed = Object.keys(s.stars).length;
-    var stars = 0;
-    Object.keys(s.stars).forEach(function (k) { stars += s.stars[k] || 0; });
-
-    function row(label, have, need, icon) {
-      var pct = Math.min(100, Math.round(have / need * 100));
-      var done = have >= need;
-      return '<li class="ls-goal' + (done ? ' done' : '') + '">' +
-        '<span class="ls-ico">' + icon + '</span>' +
-        '<span class="ls-lbl">' + label + '<i class="q-bar"><span style="width:' + pct + '%"></span></i></span>' +
-        '<b>' + Math.min(have, need) + '/' + need + '</b></li>';
-    }
-
-    A.openModal(
-      '<div class="eyebrow">Saray Görevleri</div>' +
-      '<h2>Bugünün Hedefleri</h2>' +
-      '<p class="lede">Sarayda her başarı bir ziyafetle taçlanır.</p>' +
-      '<ul class="ls-goals">' +
-        row('10 bölüm tamamla', completed, 10, '✦') +
-        row('25 yıldız topla', stars, 25, '★') +
-        row('Bölüm 50’ye ulaş', Math.min(s.unlocked, 50), 50, '♛') +
-      '</ul>' +
-      '<div class="actions"><button class="btn soft wide" id="qClose">Kapat</button></div>',
-      'quests'
-    );
-    A.bindModal('qClose', function () { A.closeModal(); });
   }
 
   function openSettings() {

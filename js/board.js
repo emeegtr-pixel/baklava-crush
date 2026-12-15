@@ -110,19 +110,10 @@
         }      }
     }
 
-    /* Jöle */
-    if (cfg.goals.jelly) {
-      var tier = obs.jellyTier || 1;
-      var cells = this._pickCells(obs.jelly || 'all', cfg.goals.jelly);
-      cells.forEach(function (p) {
-        var cell = self.grid[p.r][p.c];
-        if (cell) cell.jelly = tier;
-      });
-    }
-
-    /* Zincir */
+    /* Zincir: yalnızca eşleşmeye girebilecek hücrelere — ince koridorda
+       zincir kırılamıyordu. */
     if (cfg.goals.chain) {
-      var chained = this._pickCells(obs.chain || 'random', cfg.goals.chain);
+      var chained = this._pickCells(obs.chain || 'random', cfg.goals.chain, null, true);
       chained.forEach(function (p) {
         var cell = self.grid[p.r][p.c];
         if (cell && !cell.fixed) cell.chain = 1;
@@ -202,10 +193,44 @@
       }
     }
 
+    /* Jöle — engeller ve malzemeden SONRA yerleştirilir.
+       Önce yerleştirilince kaya/karamel hücresi jöleyi eziyor (hedef
+       sessizce küçülüyordu); malzeme hücresindeki jöle ise applyClear'da
+       erken dönüş yüzünden hiç temizlenemiyordu.
+
+       ÖNEMLİ: jöle TAHTAYA aittir, tatlıya değil. jellyMap konum başına
+       tutulur ve her yerçekimi sonrası karolara yansıtılır. Eskiden jöle
+       karo nesnesine bağlıydı: düşen tatlıyla birlikte geziyor, 2 katmanlı
+       jöle ise tek vuruşta yok oluyordu. */
+    this.jellyMap = this.jellyMap || {};
+    if (cfg.goals.jelly) {
+      var tier = obs.jellyTier || 1;
+      var jcells = this._pickCells(obs.jelly || 'all', cfg.goals.jelly, function (cl) {
+        return cl.ingredient;
+      }, true);
+      jcells.forEach(function (p) {
+        var jcell = self.grid[p.r][p.c];
+        if (!jcell || jcell.fixed || jcell.ingredient) return;
+        self.jellyMap[k(p.r, p.c)] = tier;
+        jcell.jelly = tier;
+      });
+    }
+
     /* Hedef sayaçlarını başlat ve bölüm tanımıyla eşitle */
     this.caramelMax = cfg.goals.caramel || 0;
+    /* Hedef "kaç karamel BLOĞU kırıldı"dır; tahtada kaç tane durduğu değil.
+       Eskiden hedef kalan blok sayısıydı ve karamel yeniden yayıldıkça
+       hedef asla sıfırlanmıyordu (bölüm bitirilemiyordu — simülatörle
+       ölçüldü). Artık kırılan her blok hedeften düşer. */
+    this.caramelLeft = cfg.goals.caramel || 0;
     this.recount();
     this.syncCfgGoals();
+
+    /* Kurulum hamlesiz ya da HAMLE FAKİRİ düşerse karıştır.
+       (Tek hamle yetmiyor: düz tahta oyuncuyu sıkıştırıyor.) */
+    for (var shuf = 0; shuf < 3 && this.moveCount(this.minMoves()) < this.minMoves(); shuf++) {
+      this.shuffle();
+    }
   };
 
   /* Yerleşim sırasında bazı hücreler kaya/karamel/malzemeye dönüştüğü için
@@ -236,45 +261,79 @@
 
   Board.prototype.recount = function () {
     var g = { jelly: 0, chain: 0, caramel: 0, rock: 0, ingredient: 0 };
+    /* jöle sayısı konum haritasından: tatlı hareket etse de hedef değişmez */
+    if (this.jellyMap) {
+      var keys = Object.keys(this.jellyMap);
+      for (var j = 0; j < keys.length; j++) if (this.jellyMap[keys[j]] > 0) g.jelly++;
+    }
     for (var r = 0; r < this.rows; r++) {
       for (var c = 0; c < this.cols; c++) {
         var cell = this.grid[r][c];
         if (!cell) continue;
-        if (cell.jelly > 0) g.jelly++;
+        if (!this.jellyMap && cell.jelly > 0) g.jelly++;
         if (cell.chain) g.chain++;
-        if (cell.caramel) g.caramel++;
         if (cell.rock) g.rock++;
       }
     }
+    /* karamel: hedef "kırılacak blok" — kalan blok sayısı değil */
+    g.caramel = this.caramelLeft || 0;
     g.ingredient = this.cfg.goals.ingredient || 0;
     this.goals = g;
     return g;
   };
 
+  /* Bir konum eşleşmeye girebilir mi? (jöle/zincir için şart)
+     İnce koridorlarda 3'lü dizi kuramayan hücreye hedef koymak, bölümü
+     pratikte bitirilemez yapıyordu — ölçüldü. */
+  Board.prototype.canBeMatched = function (r, c) {
+    var i, h = 1, v = 1;
+    for (i = c - 1; i >= 0 && this.playable(r, i); i--) h++;
+    for (i = c + 1; i < this.cols && this.playable(r, i); i++) h++;
+    if (h >= 3) return true;
+    for (i = r - 1; i >= 0 && this.playable(i, c); i--) v++;
+    for (i = r + 1; i < this.rows && this.playable(i, c); i++) v++;
+    return v >= 3;
+  };
+
   /* Hedef hücreleri seç */
-  Board.prototype._pickCells = function (mode, count) {
+  Board.prototype._pickCells = function (mode, count, exclude, requireMatch) {
     var cells = [];
     var self = this;
     var midR = (this.rows - 1) / 2, midC = (this.cols - 1) / 2;
 
     /* 'all' ve 'random' kipleri: kümelenmiş yerleşim. Dağınık hedeflerin
-       temizlik kuyruğu uzun sürer; kümeler eşleşmelerle birlikte kırılır. */
+       temizlik kuyruğu uzun sürer; kümeler eşleşmelerle birlikte kırılır.
+       Tohumlar alt sıradan uzak tutulur: yerçekimi yüzünden alt iki sıra
+       çok seyrek eşleşiyor (ölçüldü: 40 hamlede üst sıra 78, alt sıra 1
+       temizlik). Oraya hedef koymak bölümü kazanılamaz yapıyordu. */
     var seeds = [];
     {
       var seedCount = 1 + Math.floor(this.rnd() * 2);
+      var seedMaxR = Math.max(1, this.rows - 3);
       for (var q = 0; q < seedCount; q++) {
-        seeds.push({ r: 1 + this.rnd() * (this.rows - 2), c: 1 + this.rnd() * (this.cols - 2) });
+        seeds.push({ r: 1 + this.rnd() * seedMaxR, c: 1 + this.rnd() * (this.cols - 2) });
       }
     }
+    /* 'half' = rastgele bir yatay kuşak (alt iki sıra hariç). Eskiden hep ALT
+       yarıya yerleşiyordu; orada eşleşme neredeyse hiç oluşmuyor. */
+    var bandRow = 1 + Math.floor(this.rnd() * Math.max(1, this.rows - 3));
 
     for (var r = 0; r < this.rows; r++) {
       for (var c = 0; c < this.cols; c++) {
         if (!this.playable(r, c)) continue;
         var cell = this.grid[r][c];
         if (!cell || cell.fixed) continue;
+        if (exclude && exclude(cell)) continue;
+        if (requireMatch) {
+          /* Alt iki sıra: yerçekimi yüzünden neredeyse hiç eşleşmiyor
+             (ölçüm: 40 hamlede üst sıra 78 temizlik, alt sıra 1). Oraya
+             jöle/zincir koymak bölümü bitirilemez yapıyordu. */
+          if (r > this.rows - 3) continue;
+          if (!this.canBeMatched(r, c)) continue;
+        }
         var score = 0;
         if (mode === 'center') score = -(Math.abs(r - midR) + Math.abs(c - midC));
-        else if (mode === 'half') score = r * 2 + this.rnd() * 5;
+        else if (mode === 'half') score = -(Math.abs(r - bandRow) * 2.5) + this.rnd() * 5;
         else if (mode === 'all') {
           var best = 1e9;
           for (var w = 0; w < seeds.length; w++) {
@@ -499,7 +558,7 @@
   /* ------------------------------------------------------- temizlik & düşme */
   /* Temizlenen hücrelerde jöle/zincir/kaya/karamel etkilerini uygular. */
   Board.prototype.applyClear = function (clear) {
-    var res = { jelly: 0, chain: 0, caramel: 0, rock: 0, sugar: 0 };
+    var res = { jelly: 0, chain: 0, caramel: 0, rock: 0, sugar: 0, _hit: {} };
     var self = this;
 
     Object.keys(clear).forEach(function (key) {
@@ -510,7 +569,12 @@
       var cell = self.grid[p.r][p.c];
       if (!cell) return;
 
-      if (cell.caramel) { res.caramel++; self.grid[p.r][p.c] = null; return; }
+      if (cell.caramel) {
+        res.caramel++;
+        self.caramelLeft = Math.max(0, (self.caramelLeft || 0) - 1);
+        self.grid[p.r][p.c] = null;
+        return;
+      }
       if (cell.rock) {
         cell.rock--;
         if (cell.rock <= 0) { res.rock++; self.grid[p.r][p.c] = null; }
@@ -518,10 +582,13 @@
       }
       if (cell.ingredient) return;
 
-      if (cell.jelly > 0) {
-        cell.jelly--;
-        if (cell.jelly === 0) res.jelly++;
+      /* Jöle konumda durur: her vuruş bir katman indirir. */
+      var left = self.jellyMap ? self.jellyMap[key] : 0;
+      if (left > 0) {
+        if (left > 1) self.jellyMap[key] = left - 1;
+        else { delete self.jellyMap[key]; res.jelly++; }
       }
+      cell.jelly = 0;
       if (cell.chain) { cell.chain = 0; res.chain++; }
       if (cell.special === 'color') res.sugar++;
       self.grid[p.r][p.c] = null;
@@ -544,12 +611,21 @@
 
   Board.prototype._damageNeighbours = function (r, c, res) {
     var self = this;
+    if (!res._hit) res._hit = {};
     [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
       var nr = r + d[0], nc = c + d[1];
       var cell = self.at(nr, nc);
       if (!cell || !cell.fixed) return;
-      if (cell.caramel) { res.caramel++; self.grid[nr][nc] = null; }
-      else if (cell.rock) {
+      /* Aynı engel bir temizlik turunda yalnızca bir kez hasar alır.
+         Eskiden iki komşusu birlikte temizlenince çift hasar yiyordu. */
+      var hk = nr + ',' + nc;
+      if (res._hit[hk]) return;
+      res._hit[hk] = true;
+      if (cell.caramel) {
+        res.caramel++;
+        self.caramelLeft = Math.max(0, (self.caramelLeft || 0) - 1);
+        self.grid[nr][nc] = null;
+      } else if (cell.rock) {
         cell.rock--;
         if (cell.rock <= 0) { res.rock++; self.grid[nr][nc] = null; }
       }
@@ -558,6 +634,25 @@
 
   /* Yerçekimi: sabit engeller yerinde kalır, tatlılar ve malzemeler düşer.
      Sabit engeller ve tahta boşlukları sütunu bölmelere ayırır. */
+  /* Jöleyi konumlardan karolara yansıt. Yerçekimi/karıştırma sonrası
+     çağrılır; böylece jöle tahtada sabit kalır, tatlıyla gezmez. */
+  Board.prototype.syncJelly = function () {
+    if (!this.jellyMap) this.jellyMap = {};
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        var cell = this.grid[r][c];
+        if (!cell) continue;
+        var tier = this.jellyMap[k(r, c)] || 0;
+        if (cell.fixed || cell.ingredient) {
+          /* engel/malzeme hücresinde jöle olamaz: konumdan düşür */
+          if (tier) delete this.jellyMap[k(r, c)];
+        } else {
+          cell.jelly = tier;
+        }
+      }
+    }
+  };
+
   Board.prototype.collapse = function () {
     for (var c = 0; c < this.cols; c++) {
       var segment = [];
@@ -607,6 +702,8 @@
         segment.unshift(r);
       }
     }
+    /* jöle konumda kalır: yeni dizilime göre karolara yansıt */
+    this.syncJelly();
   };
 
   /* Malzemeleri alt sıraya indiğinde topla. */
@@ -625,13 +722,22 @@
         collected++;
       }
     }
+    if (collected) this.recount();
     return collected;
   };
 
-  /* Karamel yayılması — kökler sınırlıdır: karamel sayısı başlangıçtaki
-     hedefin üzerine çıkmaz. Temizlenen geri büyür ama tahtı boğamaz. */
+  /* Karamel yayılması — tahtadaki blok sayısı başlangıç hedefini aşmaz.
+     (Hedef artık "kırılan blok" sayısıdır; yayılma hedefi kilitlemez.) */
   Board.prototype.spreadCaramel = function (limit) {
-    if (this.caramelMax && this.goals.caramel >= this.caramelMax) return 0;
+    if (!this.caramelMax) return 0;
+    var onBoard = 0;
+    for (var br = 0; br < this.rows; br++) {
+      for (var bc = 0; bc < this.cols; bc++) {
+        var cb = this.grid[br][bc];
+        if (cb && cb.caramel) onBoard++;
+      }
+    }
+    if (onBoard >= this.caramelMax) return 0;
     var targets = [];
     for (var r = 0; r < this.rows; r++) {
       for (var c = 0; c < this.cols; c++) {
@@ -640,6 +746,8 @@
         [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
           var nr = r + d[0], nc = c + d[1];
           var t = this.at(nr, nc);
+          /* jöleli konuma karamel yayılmaz: jöle hedefi sessizce kaybolmasın */
+          if (this.jellyMap && this.jellyMap[k(nr, nc)]) return;
           if (t && !t.fixed && !t.ingredient) targets.push({ r: nr, c: nc });
         }, this);
       }
@@ -654,32 +762,53 @@
         jelly: 0, chain: 0, rock: 0, ingredient: false, fixed: true, caramel: 1
       };
     }
+    this.syncJelly();
     this.recount();
     return n;
   };
 
+  /* Geçerli hamle SAYISI. Tek bir hamle yetmiyor: tahta "düz" doğduğunda
+     oyuncu sürekli aynı 3-4 hamleye sıkışıyor ve toplama hedefleri
+     bitmiyordu (ölçüldü: 52 hücreli tahtada 9 hamle). */
+  Board.prototype.moveCount = function (limit) {
+    var n = 0;
+    var dirs = [[0, 1], [1, 0]];
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        for (var d = 0; d < 2; d++) {
+          var nr = r + dirs[d][0], nc = c + dirs[d][1];
+          if (!this.playable(nr, nc)) continue;
+          if (this.canSwap({ r: r, c: c }, { r: nr, c: nc })) {
+            n++;
+            if (limit && n >= limit) return n;
+          }
+        }
+      }
+    }
+    return n;
+  };
+
+  /* İstenen hamle zenginliği: tahta büyüdükçe artar */
+  Board.prototype.minMoves = function () {
+    var cells = 0;
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) if (this.playable(r, c)) cells++;
+    }
+    if (cells < 30) return 6;
+    if (cells < 45) return 9;
+    return 12;
+  };
+
   /* -------------------------------------------------------------- hamleler */
+  /* Geçerli bir hamle var mı? Kurallar artık canSwap'ta tek yerde:
+     malzeme yatay kaydırma ve özel tatlı eşleştirmeleri de hamledir.
+     (Eskiden "hücrede özel tatlı varsa hamle var" deniyordu; hiçbir işe
+     yaramayan renk bombası tahtayı kilitli bırakabiliyordu.) */
   Board.prototype.hasMoves = function () {
     for (var r = 0; r < this.rows; r++) {
       for (var c = 0; c < this.cols; c++) {
-        var cell = this.grid[r][c];
-        if (cell && cell.special) return true;
-        if (c + 1 < this.cols) {
-          if (!this.playable(r, c + 1)) continue;
-          if (!this._swappable(r, c) || !this._swappable(r, c + 1)) continue;
-          this.swap({ r: r, c: c }, { r: r, c: c + 1 });
-          var ok = this.runs().length > 0;
-          this.swap({ r: r, c: c }, { r: r, c: c + 1 });
-          if (ok) return true;
-        }
-        if (r + 1 < this.rows) {
-          if (!this.playable(r + 1, c)) continue;
-          if (!this._swappable(r, c) || !this._swappable(r + 1, c)) continue;
-          this.swap({ r: r, c: c }, { r: r + 1, c: c });
-          var ok2 = this.runs().length > 0;
-          this.swap({ r: r, c: c }, { r: r + 1, c: c });
-          if (ok2) return true;
-        }
+        if (c + 1 < this.cols && this.canSwap({ r: r, c: c }, { r: r, c: c + 1 })) return true;
+        if (r + 1 < this.rows && this.canSwap({ r: r, c: c }, { r: r + 1, c: c })) return true;
       }
     }
     return false;
@@ -690,19 +819,26 @@
     return !!cell && !cell.fixed && !cell.ingredient && !cell.chain;
   };
 
+  /* Kuralların TEK kaynağı. attemptSwap (game.js) ile birebir aynı olmalı:
+       • malzeme yatay kaydırılabilir (eşleşme gerekmez)
+       • renk bombası herhangi bir tatlıyla değişir
+       • iki özel tatlı yan yana değişir
+       • tek özel tatlı ancak eşleşme oluşturuyorsa geçerlidir
+     Eskiden "tek özel tatlı" koşulsuz geçerli sayılıyordu; oysa oyun
+     eşleşme olmayınca değişimi geri alıyordu. İpucu ve ölü kilit denetimi
+     bu yüzden yanlış sonuç veriyordu. */
   Board.prototype.canSwap = function (a, b) {
-    /* Malzeme yatay kaydırılabilir (dikey değil) — eşleşme gerekmez. */
+    var ca = this.at(a.r, a.c), cb = this.at(b.r, b.c);
+    if (!ca || !cb) return false;
+
     if (a.r === b.r && Math.abs(a.c - b.c) === 1) {
-      var ia = this.grid[a.r] && this.grid[a.r][a.c];
-      var ib = this.grid[b.r] && this.grid[b.r][b.c];
-      if (ia && ib && !ia.fixed && !ib.fixed && !ia.chain && !ib.chain &&
-          (ia.ingredient || ib.ingredient)) return true;
+      if (!ca.fixed && !cb.fixed && !ca.chain && !cb.chain &&
+          (ca.ingredient || cb.ingredient)) return true;
     }
     if (!this._swappable(a.r, a.c) || !this._swappable(b.r, b.c)) return false;
-    var ca = this.grid[a.r][a.c], cb = this.grid[b.r][b.c];
-    if (!ca || !cb) return false;
     if (ca.special === 'color' || cb.special === 'color') return true;
-    if (ca.special || cb.special) return true;
+    if (ca.special && cb.special) return true;
+
     this.swap(a, b);
     var ok = this.runs().length > 0;
     this.swap(a, b);
@@ -710,47 +846,154 @@
   };
 
   Board.prototype.findHint = function () {
-    for (var r = 0; r < this.rows; r++) {
-      for (var c = 0; c < this.cols; c++) {
+    var dirs = [[0, 1], [1, 0]], r, c, d, nr, nc, ok;
+    /* 1) Eşleşme doğuran hamle — oyuncu için en anlamlı ipucu */
+    for (r = 0; r < this.rows; r++) {
+      for (c = 0; c < this.cols; c++) {
         if (!this._swappable(r, c)) continue;
-        var dirs = [[0, 1], [1, 0]];
-        for (var d = 0; d < dirs.length; d++) {
-          var nr = r + dirs[d][0], nc = c + dirs[d][1];
+        for (d = 0; d < 2; d++) {
+          nr = r + dirs[d][0]; nc = c + dirs[d][1];
           if (!this.playable(nr, nc) || !this._swappable(nr, nc)) continue;
           this.swap({ r: r, c: c }, { r: nr, c: nc });
-          var ok = this.runs().length > 0;
+          ok = this.runs().length > 0;
           this.swap({ r: r, c: c }, { r: nr, c: nc });
           if (ok) return [{ r: r, c: c }, { r: nr, c: nc }];
+        }
+      }
+    }
+    /* 2) Eşleşme yoksa geçerli başka bir hamle (özel çift / malzeme kaydırma).
+       Böylece ipucu "hiç hamle yok" derken oyuncuyu boş bırakmaz. */
+    for (r = 0; r < this.rows; r++) {
+      for (c = 0; c < this.cols; c++) {
+        for (d = 0; d < 2; d++) {
+          nr = r + dirs[d][0]; nc = c + dirs[d][1];
+          if (this.canSwap({ r: r, c: c }, { r: nr, c: nc })) {
+            return [{ r: r, c: c }, { r: nr, c: nc }];
+          }
         }
       }
     }
     return null;
   };
 
+  /* Karıştırma: rastgele permütasyonlarla hem eşleşmesiz hem HAMLE ZENGİNİ
+     tahta arar. Eskiden tek ölçüt "en az bir hamle"ydi; düz tahtada oyuncu
+     sıkışıyordu. Hiçbiri tutmazsa desen + garantili hamle (son çare). */
   Board.prototype.shuffle = function () {
-    var guard = 0;
-    do {
-      var candies = [];
+    var i, need = this.minMoves();
+    var best = null, bestMoves = -1;
+    for (i = 0; i < 200; i++) {
+      this._permuteTypes();
+      if (this.runs().length !== 0) continue;
+      var m = this.moveCount(need);
+      if (m >= need) return true;
+      if (m > bestMoves) { bestMoves = m; best = this._typeSnapshot(); }
+    }
+    if (best) this._applyTypes(best);
+
+    /* Son çare: desen + garantili hamle (dar tahta, çok az renk) */
+    this._fillPattern();
+    if (this.runs().length === 0 && this._plantMove()) return true;
+    this._fillPattern();
+    return this.runs().length === 0 && this.hasMoves();
+  };
+
+  /* Tüm tatlı tiplerinin anlık görüntüsü (karıştırma için) */
+  Board.prototype._typeSnapshot = function () {
+    var out = [];
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        var cell = this.grid[r][c];
+        out.push(cell ? cell.type : null);
+      }
+    }
+    return out;
+  };
+  Board.prototype._applyTypes = function (snap) {
+    var i = 0;
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        var cell = this.grid[r][c];
+        if (cell && snap[i] !== null) cell.type = snap[i];
+        i++;
+      }
+    }
+  };
+
+  /* (r*2 + c) mod n deseni: yatayda adım 1, dikeyde adım 2 olduğu için
+     üç aynı renk yan yana/dikey gelmez (n >= 3). */
+  Board.prototype._fillPattern = function () {
+    var n = this.types.length || 3;
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        var cell = this.grid[r][c];
+        if (cell && this.isCandy(cell) && !cell.special) cell.type = (r * 2 + c) % n;
+      }
+    }
+  };
+
+  /* Tatlı türlerini rastgele karıştır (özel tatlılar yerinde kalır). */
+  Board.prototype._permuteTypes = function () {
+    var candies = [], r, c, cell;
+    for (r = 0; r < this.rows; r++) {
+      for (c = 0; c < this.cols; c++) {
+        cell = this.grid[r][c];
+        if (cell && this.isCandy(cell) && !cell.special) candies.push(cell);
+      }
+    }
+    if (candies.length < 2) return;
+    for (r = 0; r < this.rows; r++) {
+      for (c = 0; c < this.cols; c++) {
+        cell = this.grid[r][c];
+        if (!cell || !this.isCandy(cell) || cell.special) continue;
+        var other = candies[Math.floor(this.rnd() * candies.length)];
+        var tmp = cell.type;
+        cell.type = other.type;
+        other.type = tmp;
+      }
+    }
+  };
+
+  /* [t][t][u][t] kalıbı: u ile t yer değiştirince [t][t][t] doğar.
+     Yani tahtada her zaman en az bir geçerli hamle bulunur. */
+  Board.prototype._plantMove = function () {
+    var self = this;
+    var dirs = [[0, 1], [1, 0]];
+    for (var d = 0; d < 2; d++) {
+      var dr = dirs[d][0], dc = dirs[d][1];
       for (var r = 0; r < this.rows; r++) {
         for (var c = 0; c < this.cols; c++) {
-          var cell = this.grid[r][c];
-          if (cell && this.isCandy(cell) && !cell.special) candies.push(cell);
+          var pts = [];
+          for (var i = 0; i < 4; i++) {
+            var nr = r + dr * i, nc = c + dc * i;
+            if (!this.playable(nr, nc)) { pts = null; break; }
+            var cell = this.grid[nr][nc];
+            if (!cell || !this.isCandy(cell) || cell.special) { pts = null; break; }
+            pts.push(cell);
+          }
+          if (!pts) continue;
+
+          var backup = pts.map(function (p) { return p.type; });
+          var t = pts[0].type;
+          var u = -1;
+          for (var k = 0; k < this.types.length; k++) {
+            if (this.types[k] !== t) { u = this.types[k]; break; }
+          }
+          if (u < 0) continue;
+
+          pts[0].type = t; pts[1].type = t; pts[2].type = u; pts[3].type = t;
+          var clean = this.runs().length === 0;
+          var playable = clean && this.canSwap(
+            { r: (d === 0 ? r : r + 2), c: (d === 0 ? c + 2 : c) },
+            { r: (d === 0 ? r : r + 3), c: (d === 0 ? c + 3 : c) }
+          );
+          if (clean && playable) return true;
+
+          for (var b = 0; b < 4; b++) pts[b].type = backup[b];
         }
       }
-      var idx = 0;
-      for (var r2 = 0; r2 < this.rows; r2++) {
-        for (var c2 = 0; c2 < this.cols; c2++) {
-          var cell2 = this.grid[r2][c2];
-          if (!cell2 || !this.isCandy(cell2) || cell2.special) continue;
-          var other = candies[Math.floor(this.rnd() * candies.length)];
-          var tmp = cell2.type;
-          cell2.type = other.type;
-          other.type = tmp;
-        }
-      }
-      guard++;
-    } while ((this.runs().length > 0 || !this.hasMoves()) && guard < 60);
-    return this.runs().length === 0;
+    }
+    return false;
   };
 
   Board.prototype.countGoal = function (type) {

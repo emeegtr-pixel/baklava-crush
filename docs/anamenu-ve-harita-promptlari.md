@@ -104,7 +104,7 @@ left/right heroes cropped at the edges, large empty sky band at the top for the 
 
 ---
 
-## 3. HİKÂYE AKIŞI (10 dünya = 10 harita)
+## 3. H�K�YE AKI�I (10 d�nya = 10 harita)
 
 **Ana hat:** Saray mutfağının çırağı, büyük ziyafete hazırlanırken büyükannesinden kalan
 **"Altın Tarif Defteri"**nin 10 sayfası dağılır. Her dünya bir sayfayı geri kazandırır;

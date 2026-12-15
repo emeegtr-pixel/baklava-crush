@@ -47,7 +47,8 @@
     bonusStars: {},           /* bonusId → 0..3 */
     voice: true,              /* anlatıcı sesi */
     adDaily: null,            /* { date, used } ödüllü reklam kotası */
-    adMovesUsedFor: -1        /* bu bölümde reklamla hamle alındı mı */
+    adMovesUsedFor: -1,       /* bu bölümde reklamla hamle alındı mı */
+    daily: null               /* { date, levels, hard, claim } günlük görevler */
   };
 
   A.MAX_LIVES = 5;
@@ -95,6 +96,7 @@
       if (typeof d.voice === 'boolean') s.voice = d.voice;
       if (d.adDaily) s.adDaily = d.adDaily;
       if (d.dailyGift) s.dailyGift = d.dailyGift;
+      if (d.daily) s.daily = d.daily;
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (d.seenIntro) s.seenIntro = true;
@@ -122,6 +124,7 @@
         voice: s.voice,
         adDaily: s.adDaily,
         dailyGift: s.dailyGift,
+        daily: s.daily,
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
@@ -792,10 +795,20 @@
     if (!b) return;
     var r, c, cell, el;
     if (only) {
+      /* Tek tek A.cellPos(id) çağırmak O(rows*cols) tarama yapıyordu;
+         bir kez dizin kurup O(1) bak. Büyük tahtada doğan taş sayısı
+         arttığında kare maliyet oluşuyordu. */
+      var index = {};
+      for (r = 0; r < b.rows; r++) {
+        for (c = 0; c < b.cols; c++) {
+          cell = b.grid[r][c];
+          if (cell) index[cell.id] = { r: r, c: c };
+        }
+      }
       for (var i = 0; i < only.length; i++) {
         el = only[i];
-        var pos = A.cellPos(el.dataset.id);
-        if (pos) A.placeTile(el, pos.r, pos.c);
+        var at = index[el.dataset.id];
+        if (at) A.placeTile(el, at.r, at.c);
       }
       return;
     }
@@ -829,18 +842,79 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
   };
 
+  /* Bir karoyu yerinde günceller: kök düğüm ve <img> korunur.
+     Eskiden her tazelemede yeni bir <img> yaratılıyordu; aynı data-URL
+     yeniden çözülüyor, 64 karolu tahtada gereksiz decode/GC oluşuyordu.
+     Burada yalnızca değişen sınıf/çocuk düğüm güncellenir. */
   A.refreshTile = function (id, cell) {
     var el = A.tiles[id];
     if (!el) return;
-    var fresh = A.createTile(cell);
-    fresh.style.transform = el.style.transform;
-    fresh.dataset.r = el.dataset.r;
-    fresh.dataset.c = el.dataset.c;
-    if (el.parentNode) el.parentNode.replaceChild(fresh, el);
-    A.tiles[id] = fresh;
+
+    var isCaramel = !!(cell.fixed && cell.caramel);
+    var isRock = !!(cell.fixed && cell.rock);
+    var isIng = !!cell.ingredient;
+    var cls = 'tile';
+    if (isCaramel) cls += ' blocker caramel';
+    else if (isRock) cls += ' blocker rock rock-' + cell.rock;
+    else if (isIng) cls += ' ingredient';
+    else {
+      cls += ' candy';
+      if (cell.special) cls += ' special';
+    }
+    if (el.className !== cls) el.className = cls;
+
+    if (isCaramel || isRock || isIng) {
+      /* engel/malzeme: tek şekil çocuğu yeter */
+      var wantShape = isCaramel ? 'caramel-fill' : (isRock ? 'rock-shape' : 'ing-shape');
+      var shape = el.firstElementChild;
+      if (!shape || !shape.classList.contains(wantShape) || el.children.length !== 1) {
+        el.innerHTML = '<span class="' + wantShape + '"></span>';
+      }
+      if (isRock) el.classList.add('rock-' + cell.rock);
+      return;
+    }
+
+    /* tatlı: <img> korunur, yalnızca kaynak değişince yazılır */
+    var img = el.querySelector('img');
+    if (!img) {
+      img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      el.appendChild(img);
+    }
+    var src = R.sprite(cell.type, cell.special);
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', D.sweets[cell.type] ? D.sweets[cell.type].name : 'Tatlı');
+
+    /* jöle katmanı */
+    var jelly = el.querySelector('.jelly');
+    if (cell.jelly > 0) {
+      if (!jelly) {
+        jelly = document.createElement('span');
+        el.appendChild(jelly);
+      }
+      var jcls = 'jelly jelly-' + cell.jelly;
+      if (jelly.className !== jcls) jelly.className = jcls;
+    } else if (jelly) {
+      jelly.parentNode.removeChild(jelly);
+    }
+
+    /* zincir katmanı */
+    var chain = el.querySelector('.chain');
+    if (cell.chain && !chain) {
+      chain = document.createElement('span');
+      chain.className = 'chain';
+      el.appendChild(chain);
+    } else if (!cell.chain && chain) {
+      chain.parentNode.removeChild(chain);
+    }
+
     if (cell.special) {
-      fresh.classList.add('spawn');
-      setTimeout(function () { fresh.classList.remove('spawn'); }, 420);
+      el.classList.remove('spawn');
+      void el.offsetWidth;          /* animasyonu yeniden başlat */
+      el.classList.add('spawn');
+      setTimeout(function () { el.classList.remove('spawn'); }, 420);
     }
   };
 
@@ -942,6 +1016,8 @@
       var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
       dg.classList.toggle('has-dot', s.dailyGift !== key);
     }
+    /* görev düğmesinde alınacak ödül varsa nokta */
+    if (A.refreshDailyDot) A.refreshDailyDot();
   };
 
   A.updateHUD = function () {
@@ -954,11 +1030,29 @@
     if (nm) nm.textContent = cfg.name;
     var sc = A.$('scoreVal');
     if (sc) sc.textContent = A.fmt(s.score);
-    var bar = A.$('scoreBar');
-    if (bar) bar.style.width = A.clamp((s.score / cfg.target) * 100, 0, 100) + '%';
 
+    /* Puan hedefi yalnızca bölüm tanımında "puan" hedefi varsa gösterilir.
+       Diğer bölümlerde üst şerit yıldız ilerlemesini anlatır: oyuncuya
+       kazanmak için gerekmeyen bir sayı dayatılmaz. */
+    var wantScore = false;
+    var glist = cfg.goalList || [];
+    for (var gi = 0; gi < glist.length; gi++) {
+      if (glist[gi].type === 'score') { wantScore = true; break; }
+    }
+    var bar = A.$('scoreBar');
     var sc2 = A.$('scoreSub');
-    if (sc2) sc2.textContent = 'Hedef: ' + A.fmt(cfg.target);
+    if (wantScore) {
+      if (bar) bar.style.width = A.clamp((s.score / cfg.target) * 100, 0, 100) + '%';
+      if (sc2) sc2.textContent = 'Hedef: ' + A.fmt(cfg.target);
+    } else {
+      var top = (cfg.stars && cfg.stars[2]) || cfg.target || 1;
+      if (bar) bar.style.width = A.clamp((s.score / top) * 100, 0, 100) + '%';
+      var got = 0;
+      if (s.score >= cfg.stars[0]) got = 1;
+      if (s.score >= cfg.stars[1]) got = 2;
+      if (s.score >= cfg.stars[2]) got = 3;
+      if (sc2) sc2.textContent = '★'.repeat(got) + '☆'.repeat(3 - got) + '  ' + A.fmt(s.score);
+    }
 
     var moves = A.$('movesVal');
     var movesLabel = A.$('movesLabel');

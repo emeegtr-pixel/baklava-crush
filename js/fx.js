@@ -11,8 +11,18 @@
   var FX = {};
   var canvas = null, ctx = null;
   var parts = [], rings = [], beams = [];
+  /* Üst sınırlar — çerçeve başına maliyeti sabit tutar (mobil ısınma/GC) */
+  var MAX_PARTS = 420, MAX_RINGS = 64;
   var w = 1, h = 1, dpr = 1;
   var running = false, lastT = 0;
+
+  /* Hareket azaltma tercihi: sistem ayarında "hareketi azalt" açıksa
+     parçacık sayısı kısılır. Efekt kaybolmaz, sadeleşir. */
+  var REDUCE = (function () {
+    try {
+      return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
+  })();
 
   var GOLD = '#e8c766';
   var GOLD_DEEP = '#c9a227';
@@ -148,6 +158,7 @@
 
   function spawnShards(candy, cx, cy, tile, power) {
     var n = Math.round((6 + power * 2.5) * (tile / 64));
+    if (REDUCE) n = Math.min(3, Math.round(n * 0.3));
     for (var i = 0; i < n; i++) {
       var ang = rand(0, Math.PI * 2);
       var spd = rand(1.6, 4.8) * (0.72 + power * 0.2);
@@ -173,6 +184,7 @@
   /* metal parıltı yağmuru */
   function metalRain(cx, cy, tile, power) {
     var n = Math.round(6 + power * 3);
+    if (REDUCE) n = Math.round(n * 0.35);
     for (var i = 0; i < n; i++) {
       var steel = Math.random() > 0.55;
       parts.push(sparkle(
@@ -572,15 +584,44 @@
     ctx.restore();
   }
 
+  /* ------------------------------------------------------- yumuşak sprite önbelleği
+     Radyal gradyanlar çerçeve başına yeniden üretiliyordu; her parçacık için
+     createRadialGradient ayırmak mobilde GC baskısı ve ısınma yapıyordu.
+     Artık her renk için bir kez 64×64 sprite üretilir, kare başına yalnızca
+     drawImage çağrılır. */
+  var SPRITE = 64;
+  var spriteCache = {};
+
+  function softSprite(key, stops) {
+    if (spriteCache[key]) return spriteCache[key];
+    if (!global.document || !global.document.createElement) return null;
+    var c = global.document.createElement('canvas');
+    c.width = SPRITE; c.height = SPRITE;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    var rg = g.createRadialGradient(SPRITE / 2, SPRITE / 2, 0, SPRITE / 2, SPRITE / 2, SPRITE / 2);
+    for (var i = 0; i < stops.length; i++) rg.addColorStop(stops[i][0], stops[i][1]);
+    g.fillStyle = rg;
+    g.fillRect(0, 0, SPRITE, SPRITE);
+    spriteCache[key] = c;
+    return c;
+  }
+
+  function blitSprite(sprite, x, y, r) {
+    if (!sprite) return false;
+    ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+    return true;
+  }
+
   function drawDust(p) {
     var a = p.a * Math.min(1, (p.life - p.t) * 3);
     ctx.save();
     ctx.globalAlpha = a * 0.85;
-    var rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-    rg.addColorStop(0, p.color);
-    rg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    var sp = softSprite('dust:' + p.color, [[0, p.color], [1, 'rgba(255,255,255,0)']]);
+    if (!blitSprite(sp, p.x, p.y, p.size)) {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -589,12 +630,10 @@
     ctx.save();
     ctx.globalAlpha = a;
     ctx.globalCompositeOperation = 'screen';
-    var rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.6);
-    rg.addColorStop(0, '#fff3cf');
-    rg.addColorStop(0.35, p.color);
-    rg.addColorStop(1, 'rgba(255,140,60,0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2); ctx.fill();
+    var sp = softSprite('ember:' + p.color, [
+      [0, '#fff3cf'], [0.35, p.color], [1, 'rgba(255,140,60,0)']
+    ]);
+    blitSprite(sp, p.x, p.y, p.size * 2.6);
     ctx.restore();
   }
 
@@ -604,12 +643,10 @@
     ctx.save();
     ctx.globalAlpha = a;
     var rr = p.size * (1 + k * 1.1);
-    var rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
-    rg.addColorStop(0, 'rgba(255,255,255,.95)');
-    rg.addColorStop(0.6, 'rgba(255,255,255,.45)');
-    rg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.fill();
+    var sp = softSprite('steam', [
+      [0, 'rgba(255,255,255,.95)'], [0.6, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']
+    ]);
+    blitSprite(sp, p.x, p.y, rr);
     ctx.restore();
   }
 
@@ -695,20 +732,17 @@
     } else if (ring.kind === 'glow') {
       ctx.globalAlpha = alpha * 0.75;
       ctx.globalCompositeOperation = 'screen';
-      var rg = ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, Math.max(1, r));
-      rg.addColorStop(0, 'rgba(255,255,255,.95)');
-      rg.addColorStop(0.45, ring.color);
-      rg.addColorStop(1, 'rgba(255,200,120,0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(ring.x, ring.y, Math.max(1, r), 0, Math.PI * 2); ctx.fill();
+      var r2 = Math.max(1, r);
+      var gsp = softSprite('glow:' + ring.color, [
+        [0, 'rgba(255,255,255,.95)'], [0.45, ring.color], [1, 'rgba(255,200,120,0)']
+      ]);
+      blitSprite(gsp, ring.x, ring.y, r2);
     } else if (ring.kind === 'steam') {
       ctx.globalAlpha = alpha * 0.55;
-      var sg = ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, Math.max(1, r));
-      sg.addColorStop(0, 'rgba(255,255,255,.9)');
-      sg.addColorStop(0.55, 'rgba(255,255,255,.4)');
-      sg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(ring.x, ring.y, Math.max(1, r), 0, Math.PI * 2); ctx.fill();
+      var ssp = softSprite('steam', [
+        [0, 'rgba(255,255,255,.9)'], [0.55, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']
+      ]);
+      blitSprite(ssp, ring.x, ring.y, Math.max(1, r));
     } else {
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = 'screen';
@@ -749,6 +783,12 @@
     if (!lastT) lastT = now;
     var dt = Math.min(0.045, (now - lastT) / 1000);
     lastT = now;
+
+    /* Parçacık tavanı: büyük kombolarda binlerce parçacık birikip
+       çerçeve süresini ve bellek çöpünü şişiriyordu. En eski parçacıklar
+       atılır; görsel yoğunluk korunur, maliyet sabitlenir. */
+    if (parts.length > MAX_PARTS) parts.splice(0, parts.length - MAX_PARTS);
+    if (rings.length > MAX_RINGS) rings.splice(0, rings.length - MAX_RINGS);
 
     ctx.clearRect(0, 0, w, h);
 

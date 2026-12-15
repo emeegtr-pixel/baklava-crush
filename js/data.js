@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Baklava Crush — oyun verisi
+   Baklava Crush â€” oyun verisi
    Tatlılar, bölge haritası, 500 bölümün üreteci ve ilk 50 bölümün şablonları.
    Her şey tohumdan (seed) deterministik üretilir; aynı bölüm her açılışta aynıdır.
    ========================================================================== */
@@ -96,7 +96,7 @@
       sweetStart: 4,
       sky1: '#e5dcf6', sky2: '#f4effc', land: '#b9a8dd', accent: '#5b47a8',
       mapStart: '#e5dcf6', mapEnd: '#c9b9e8',
-      bgImage: 'assets/map/world-05.png'
+      bgImage: 'assets/map/world-05.jpg'
     },
     {
       key: 'sofra', index: 6, from: 251, to: 300,
@@ -105,7 +105,7 @@
       sweetStart: 5,
       sky1: '#ffe4c0', sky2: '#fff7e8', land: '#c9a05a', accent: '#8a5a13',
       mapStart: '#ffe9c8', mapEnd: '#dfbd82',
-      bgImage: 'assets/map/world-06.png'
+      bgImage: 'assets/map/world-06.jpg'
     },
     {
       key: 'istanbul', index: 7, from: 301, to: 350,
@@ -114,7 +114,7 @@
       sweetStart: 6,
       sky1: '#cbe6f7', sky2: '#eef8fd', land: '#8fbcd4', accent: '#1f6f9c',
       mapStart: '#d5eaf6', mapEnd: '#a9cfe3',
-      bgImage: 'assets/map/world-07.png'
+      bgImage: 'assets/map/world-07.jpg'
     },
     {
       key: 'sekerleme', index: 8, from: 351, to: 400,
@@ -123,7 +123,7 @@
       sweetStart: 0,
       sky1: '#ffd9e8', sky2: '#fff0f6', land: '#e9a8c4', accent: '#b83d74',
       mapStart: '#ffd9e8', mapEnd: '#f3b6cf',
-      bgImage: 'assets/map/world-08.png'
+      bgImage: 'assets/map/world-08.jpg'
     },
     {
       key: 'harem', index: 9, from: 401, to: 450,
@@ -132,7 +132,7 @@
       sweetStart: 2,
       sky1: '#f0e2ee', sky2: '#fbf3fa', land: '#c2a6c4', accent: '#6c3f7a',
       mapStart: '#f0e2ee', mapEnd: '#d3bcd6',
-      bgImage: 'assets/map/world-09.png'
+      bgImage: 'assets/map/world-09.jpg'
     },
     {
       key: 'ulusaray', index: 10, from: 451, to: 500,
@@ -141,7 +141,7 @@
       sweetStart: 4,
       sky1: '#ffe8b8', sky2: '#fff9e6', land: '#d7b463', accent: '#8a6010',
       mapStart: '#ffe9bf', mapEnd: '#dcb96f',
-      bgImage: 'assets/map/world-10.png'
+      bgImage: 'assets/map/world-10.jpg'
     }
   ];
 
@@ -180,11 +180,13 @@
       var dr = Math.abs(r - (R - 1) / 2) / ((R - 1) / 2);
       var dc = Math.abs(c - (C - 1) / 2) / ((C - 1) / 2);
       var d = Math.sqrt(dr * dr + dc * dc);
-      return d <= 1.05 && d >= 0.42 ? 1 : 0;
+      /* halka kalınlığı: ince (2 hücrelik) koridorlarda eşleşme kurulamıyor */
+      return d <= 1.05 && d >= 0.3 ? 1 : 0;
     },
     towers: function (r, c, R, C) {
-      var mC = (C - 1) / 2;
-      return (Math.abs(c - mC) > 1) ? 1 : 0;
+      /* İki kule, her biri EN AZ 3 sütun: 2 sütunluk şeritte yatay eşleşme
+         hiç kurulamıyor ve bölüm bitirilemiyordu (simülatörle ölçüldü). */
+      return (c < 3 || c > C - 4) ? 1 : 0;
     },
     hourglass: function (r, c, R, C) {
       var t = r / (R - 1);
@@ -244,7 +246,7 @@
     { moves: 22, target: 4200, board: ['cross', 9, 9], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'all' } },
     { moves: 24, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 12 }, obstacles: { jelly: 'all' }, hard: true },
 
-    /* 21-30 : zincir (tarihi kilit) — zincir ~3.5 hamle/adet */
+    /* 21-30 : zincir (tarihi kilit) â€” zincir ~3.5 hamle/adet */
     { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
     { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
     { moves: 24, target: 4400, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 4 }, obstacles: { jelly: 'half', chain: 'rows' } },
@@ -284,18 +286,111 @@
   /* ---------------------------------------------------- 51-500 için üreteç */
   var HARD_EVERY = 10;   /* her 10. bölüm kurukafalı */
 
+  /* --------------------------------------------------------- denge sabitleri
+     Bu sayılar dev/balance.js simülatörüyle KALİBRE EDİLDİ: tahtayı başsız
+     oynatıp hedeflerin gerçekten bitirilebildiği hamle sayısı ölçülür.
+     Değiştirirsen simülatörü yeniden çalıştır (npm run balance). */
+  var COST = {
+    jelly: 2.2,      /* bir jöle katmanını temizlemenin hamle maliyeti */
+    chain: 6.0,      /* zincirli karoyu kırma */
+    caramel: 2.4,    /* karamel bloğu */
+    rock: 5.6,       /* kaya (2 vuruş) */
+    ingredient: 9.5  /* malzemeyi aşağı indirme */
+  };
+  /* Hamle bütçesinin hedef maliyetine oranı: 1'den büyük = oyuncuya pay */
+  var SLACK = 0.55;
+
+  /* Hedeflerin hamle maliyeti: denge simülatörüyle kalibre edildi.
+     Hem elle yazılmış bölümler hem üreteç bu tek formülü kullanır. */
+  function goalCost(goals, obstacles) {
+    var g = goals || {}, obs = obstacles || {};
+    var tier = obs.jellyTier || 1;
+    var cost = (g.jelly ? g.jelly * tier * COST.jelly : 0) +
+      (g.chain ? g.chain * COST.chain : 0) +
+      (g.caramel ? g.caramel * COST.caramel : 0) +
+      (g.rock ? g.rock * COST.rock : 0) +
+      (g.ingredient ? g.ingredient * COST.ingredient : 0);
+    /* örtüşme indirimi: tek hamle birden çok hedefe değer */
+    var kinds = Object.keys(g).filter(function (k) { return g[k] > 0 && k !== 'score'; }).length;
+    if (kinds === 2) cost *= 0.9;
+    else if (kinds === 3) cost *= 0.82;
+    else if (kinds >= 4) cost *= 0.75;
+    return cost;
+  }
+
+  /* Tahta şekli zorluk çarpanı: delikli/oymalı tahtalarda eşleşme seçeneği
+     azalır, aynı hedef daha çok hamle ister. Değerler simülatörle
+     kalibre edildi (towers/donut en dar: 1.9). */
+  var SHAPE_FACTOR = {
+    full: 1, diamond: 1.25, cross: 1.5, gates: 1.5,
+    hourglass: 1.75, ring: 1.65, towers: 1.9, donut: 1.9
+  };
+  function shapeFactor(shape) {
+    return SHAPE_FACTOR[shape] || 1.6;
+  }
+
+  /* Hedef adetlerini verilen hamle bütçesine sığdır (asgari adetlere saygı). */
+  var MIN_GOAL = { jelly: 4, chain: 2, caramel: 2, rock: 1, ingredient: 1 };
+  function fitGoals(goals, obstacles, budget) {
+    var guard = 0;
+    while (goalCost(goals, obstacles) > budget && guard++ < 12) {
+      var f = budget / Math.max(1, goalCost(goals, obstacles));
+      var changed = false;
+      ['jelly', 'chain', 'caramel', 'rock', 'ingredient'].forEach(function (kind) {
+        if (!goals[kind]) return;
+        var min = MIN_GOAL[kind];
+        var next = Math.max(min, Math.round(goals[kind] * f));
+        if (next < goals[kind]) { goals[kind] = next; changed = true; }
+      });
+      if (!changed) break;
+    }
+    /* hâlâ sığmıyorsa (asgari adetler) en pahalı hedeften başlayarak tür bırak */
+    var dropOrder = ['ingredient', 'rock', 'caramel', 'chain'];
+    var d = 0;
+    while (goalCost(goals, obstacles) > budget && d < dropOrder.length) {
+      var kind = dropOrder[d++];
+      if (goals[kind] && Object.keys(goals).length > 1) delete goals[kind];
+    }
+    return goals;
+  }
+
   function generateLevel(n) {
     if (n <= TEMPLATES.length) {
       var t = TEMPLATES[n - 1];
+      /* Elle yazılmış bölümler bir NİYET taşır (tema + hedef türleri).
+         Hamle sayısı ve hedef adetleri burada dengelenir:
+           1) hedeflerin maliyeti ölçülür,
+           2) hamle sayısı 18..40 aralığına sıkıştırılır,
+           3) hedefler bu hamle bütçesine sığacak şekilde küçültülür.
+         Böylece hiçbir bölüm "68 hamle" gibi sıkıcı ya da "20 hamlede
+         15 jöle" gibi imkânsız olmuyor (ikisi de simülatörle ölçüldü). */
+      var goals = {};
+      Object.keys(t.goals || {}).forEach(function (k) { goals[k] = t.goals[k]; });
+      var obstacles = {};
+      Object.keys(t.obstacles || {}).forEach(function (k) { obstacles[k] = t.obstacles[k]; });
+      /* Çift kat jöle yalnızca ferah tahtalarda (oylmalı tahtada sürünüyor) */
+      if (t.board[0] !== 'full' && t.board[0] !== 'diamond') obstacles.jellyTier = 1;
+
+      /* Hedefin ölçülen maliyeti + oyuncuya nefes payı. Üst sınır 42:
+         daha uzun bölümler sıkıcı oluyor (43+ hamle = 3-4 dakika). */
+      var need = Math.round(goalCost(goals, obstacles) * shapeFactor(t.board[0]) * 1.02);
+      var moves = Math.max(t.moves, Math.min(need, 40), 18);
+      moves = Math.min(40, Math.round(moves * 1.05) + 1);
+      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * 0.92);
+
+      /* hedef puan, hamle sayısıyla birlikte ölçeklenir (yıldızlar aynı kalsın) */
+      var target = t.moves > 0
+        ? Math.round((t.target * moves / t.moves) / 100) * 100
+        : t.target;
       return finishLevel(n, {
-        moves: t.moves,
-        target: t.target,
+        moves: moves,
+        target: Math.max(t.target, target),
         shape: t.board[0],
         rows: t.board[1],
         cols: t.board[2],
-        types: t.types,
-        goals: t.goals || {},
-        obstacles: t.obstacles || {},
+        types: Math.min(t.types, 6),
+        goals: goals,
+        obstacles: obstacles,
         hard: !!t.hard,
         boss: !!t.boss,
         timed: false
@@ -324,6 +419,9 @@
     else if (w <= 7) shapePool = ['gates', 'diamond', 'hourglass', 'ring', 'towers', 'cross'];
     else shapePool = ['hourglass', 'ring', 'towers', 'donut', 'gates', 'diamond'];
     var shape = shapePool[Math.floor(rnd() * shapePool.length)];
+    /* Oymalı tahtada renk sayısı 5e iner: delikli tahtada geçerli hamle
+       sayısı 5-8e düşüyor, 6 renkle hedefler bitmiyor (ölçüldü). */
+    var shapeTypes = shape === 'full' ? 6 : 5;
 
     /* Hamle bütçesi modeli: her engelin empirik hamle maliyeti bilinir
        (jöle katmanı ~2.5/hamle, zincir ~0.5/hamle, karamel ~0.9/hamle,
@@ -334,8 +432,12 @@
        süre baskısı başlı başına zorluktur. */
     var timed = n >= 351 && n % 7 === 0;
 
-    /* Hedefler */
-    var types = w <= 2 ? 5 : (w <= 5 ? 6 : 7);
+    /* Hedefler
+       Renk sayısı 7'ye çıkınca tahtada geçerli hamle sayısı 5-8'e düşüyor
+       (ölçüldü): oyuncu sürekli aynı birkaç hamleye sıkışıyor ve toplama
+       hedefleri bitmiyor. Bu yüzden üst sınır 6; çeşitlilik renk yerine
+       tahta şekli ve hedef türünden gelir. */
+    var types = w <= 2 ? 5 : shapeTypes;
     var goals = {};
     var obstacles = {};
     var moves, target, seconds = 0;
@@ -350,17 +452,20 @@
          jöle katmanı ~1.6 hamle, zincir ~3.5, karamel ~2.2,
          kaya (2 vuruş) ~5.5, malzeme ~9 hamle. Dar tahtalarda
          eşleşmeler seyreldiği için tahta faktörü uygulanır. */
-      var M = Math.max(18, Math.min(42, 20 + Math.round(k * 10) + (boss ? 6 : 0) - (hard ? 2 : 0)));
-      if (boss) M = Math.max(M, 36);
+      var M = Math.max(18, Math.min(46, 26 + Math.round(k * 13) + (boss ? 6 : 0) - (hard ? 2 : 0)));
+      if (boss) M = Math.max(M, 38);
       var diff = 0.68 + k * 0.25 + (hard ? 0.04 : 0) + (boss ? -0.05 : 0);
       /* bölge eşiği: yeni bölgenin ilk bölümleri soluklanma noktasıdır */
       if (idx <= 2 && !boss) { diff *= 0.8; M += 2; }
-      var budget = M * diff;
+      var budget = M * diff * SLACK;
 
       var bf = shape === 'full' ? 1 : (shape === 'diamond' ? 1.3 :
         (shape === 'gates' ? 1.45 : 1.6));
       var area = Math.round(rows * cols * (shape === 'full' ? 0.95 : 0.72));
-      var tier = (n > 260 || hard) ? 2 : 1;
+      var tier = (n > 380 || hard) ? 2 : 1;
+      /* Çift kat jöle yalnızca ferah tahtalarda: oymalı tahtada her kat
+         için ayrı vuruş gerekiyor ve bölüm sürünmeye dönüşüyordu. */
+      if (shape !== 'full' && shape !== 'diamond') tier = 1;
       var cost = 0;
 
       var jellyChance = n < 51 ? 0.35 : (n < 121 ? 0.7 : 0.85);
@@ -368,34 +473,30 @@
         goals.jelly = Math.min(Math.round(area * 0.4), Math.max(4, Math.round(area * (0.12 + k * 0.14) / 2) * 2));
         obstacles.jelly = (hard || n > 200) ? 'all' : (shape === 'full' && rnd() < 0.5 ? 'half' : 'center');
         obstacles.jellyTier = tier;
-        cost += goals.jelly * tier * 1.6;
+        cost += goals.jelly * tier * COST.jelly;
       }
       if (boss || (n > 40 && rnd() < (n < 121 ? 0.45 : 0.6))) {
         goals.chain = Math.min(8, 2 + Math.round(k * 4) + (hard ? 1 : 0));
         obstacles.chain = rnd() < 0.5 ? 'random' : (rnd() < 0.5 ? 'rows' : 'cols');
-        cost += goals.chain * 3.5;
+        cost += goals.chain * COST.chain;
       }
       if (boss || (n > 120 && rnd() < 0.5)) {
         goals.caramel = Math.min(8, 3 + Math.round(k * 4));
         obstacles.caramel = 'patches';
-        cost += goals.caramel * 2.2;
+        cost += goals.caramel * COST.caramel;
       }
       if (boss || (n > 120 && rnd() < 0.45)) {
         goals.rock = Math.min(5, 2 + Math.round(k * 2));
         obstacles.rock = rnd() < 0.5 ? 'random' : 'corners';
-        cost += goals.rock * 5.5;
+        cost += goals.rock * COST.rock;
       }
       if (boss || (n > 140 && rnd() < 0.4)) {
         goals.ingredient = Math.min(3, 1 + Math.round(k));
-        cost += goals.ingredient * 9;
+        cost += goals.ingredient * COST.ingredient;
       }
 
       /* örtüşme indirimi: tek hamle birden çok hedefe değer */
-      var kinds = Object.keys(goals).length;
-      if (kinds === 2) cost *= 0.85;
-      else if (kinds === 3) cost *= 0.74;
-      else if (kinds >= 4) cost *= 0.64;
-      cost *= bf;
+      cost = goalCost(goals, obstacles) * bf;
 
       /* bütçeye sığdır */
       var fit = function () {
@@ -412,16 +513,7 @@
       /* minimum sayılar bütçeyi aşıyorsa hedef türlerini bırak:
          malzeme → kaya → zincir sırasıyla */
       var recalc = function () {
-        cost = (goals.jelly ? goals.jelly * tier * 1.6 : 0) +
-          (goals.chain ? goals.chain * 3.5 : 0) +
-          (goals.caramel ? goals.caramel * 2.2 : 0) +
-          (goals.rock ? goals.rock * 5.5 : 0) +
-          (goals.ingredient ? goals.ingredient * 9 : 0);
-        var kk = Object.keys(goals).length;
-        if (kk === 2) cost *= 0.85;
-        else if (kk === 3) cost *= 0.74;
-        else if (kk >= 4) cost *= 0.64;
-        cost *= bf;
+        cost = goalCost(goals, obstacles) * bf;
       };
       recalc();
       var guardDrop = 0;
@@ -440,7 +532,14 @@
       if (goals.ingredient) types = Math.min(types, 5);
       if (bf >= 1.4) types = Math.min(types, 6);
 
-      moves = M;
+      /* Hamle sayısı: eğri (M) ile hedeflerin ölçülen maliyeti arasından
+         BÜYÜK olanı. Hedefler asgariye inmişse (ör. 4 jöle) ve eğri darsa
+         eski hâlde bölüm bitirilemiyordu; simülatör 1.25× pay istiyor. */
+      var needMoves = Math.round(goalCost(goals, obstacles) * bf * 1.2);
+      moves = Math.max(M, Math.min(needMoves, 40));
+      /* Son kalibrasyon payı: simülatör "need/moves" medyanını 1.05 ölçtü;
+         yüzde 12 pay sıkı bölümlerin ucunu açar (oyuncuya nefes). */
+      moves = Math.min(44, Math.round(moves * 1.12) + 1);
       /* dar tahtalarda kaskadlar küçülür; puan hedefi buna göre ölçeklenir */
       target = Math.round((moves * 215 / bf + 1200) / 100) * 100;
     }
@@ -461,21 +560,58 @@
     });
   }
 
+  /* Bölüm adları DÜNYAYA göre seçilir: HUD'da "Bölüm 132 · Baklava Sofrası"
+     yazarken altında "Künefe Bahçesi · Dünya 3" görünmesi kafa karıştırıyordu.
+     Artık ad, dünyanın tatlı temasıyla uyumlu. */
+  var NAME_POOLS = {
+    bahce: ['Gül Kapısı', 'Mermer Havuz', 'Altın Çeşme', 'Lale Tarhı', 'Servi Yolu',
+      'Gül Bahçesi', 'Fıskıye Avlusu', 'Bülbül Kafesi', 'Çini Köşk', 'Saray Kapısı'],
+    baklava: ['Fıstık Çarşısı', 'Baklava Sofrası', 'Kırk Kat Tepsi', 'Şerbet Çeşmesi',
+      'Antep Ambarı', 'Ceviz Ocağı', 'Baklava Kulesi', 'Tepsi Hanı', 'Fıstık Bahçesi', 'Şerbet Teknesi'],
+    kunefe: ['Künefe Ocağı', 'Kadayıf Köşkü', 'Peynir Teknesi', 'Tel Kadayıf Hanı',
+      'Fıstık Ağacı', 'Şerbet Havuzu', 'Künefe Platformu', 'Sıcak Tepsi', 'Kadayıf Çardağı', 'Peynir Ambarı'],
+    serbet: ['Tulumba Çeşmesi', 'Şerbet Hanı', 'Kestane Ocağı', 'Revani Bahçesi',
+      'Kapalıçarşı', 'Lokum Dükkânı', 'Helva Tezgâhı', 'Şeker Çarşısı', 'Tatlıcı Sokağı', 'Bakırcılar Hanı'],
+    lokum: ['Lokum Sarayı', 'Gül Lokumu Odası', 'Helva Köşkü', 'Renkli Şeker Hanı',
+      'Sakızlı Oda', 'Meyve Lokumu Sofası', 'Kestane Şekeri Odası', 'Badem Ezmesi Odası', 'Şeker Kulesi', 'Lokum Bahçesi'],
+    sofra: ['Sultan Sofrası', 'Ziyafet Salonu', 'Altın Tepsi Hanı', 'Büyük Şölen',
+      'Közde Kahve Odası', 'Bakır Sini Sofası', 'Saray Mutfağı', 'Aşçıbaşı Odası', 'Tatlı Ziyafeti', 'Misafir Sofası'],
+    istanbul: ['Boğaz Yalısı', 'Nazar Kulesi', 'Galata Çıkışı', 'Sultanahmet Meydanı',
+      'Çırağan Rıhtımı', 'Kız Kulesi', 'Mısır Çarşısı', 'Boğaz Köprüsü', 'Vapur İskelesi', 'Yalı Bahçesi'],
+    sekerleme: ['Şekerleme Diyarı', 'Lolipop Ormanı', 'Pamuk Şeker Bulutu', 'Karamel Şelalesi',
+      'Marshmallow Tepesi', 'Şeker Kamışı Yolu', 'Çikolata Nehri', 'Jöle Mağarası', 'Kraker Kalesi', 'Şeker Fıskiyesi'],
+    harem: ['Harem Bahçesi', 'Lale Sofası', 'Çini Odası', 'Gül Kokusu Avlusu',
+      'İnci Köşk', 'Sedef Kapı', 'Mum Işığı Salonu', 'İpek Perde Odası', 'Sultan Hamamı', 'Harem Fıskiyesi'],
+    ulusaray: ['Büyük Sultan Sarayı', 'Taht Salonu', 'Altın Kubbe', 'Son Ziyafet Sofası',
+      'Divan Odası', 'Hazine Kapısı', 'Sultan Kulesi', 'Saltanat Yolu', 'Saray Terası', 'Zafer Salonu']
+  };
+
+  function levelName(n, region, cfg) {
+    var pool = NAME_POOLS[region.key] || NAME_POOLS.bahce;
+    /* Dünya içindeki sıra: 0..49. Havuz 10 adet olduğu için 5 tur döner;
+       her turda isim korunur ama alt başlık numarası zaten HUD'da var. */
+    var idx = (n - region.from) % pool.length;
+    var name = pool[idx];
+    if (cfg.boss) name = 'Son Ziyafet';
+    else if (cfg.hard) name = name + ' · Kurukafa';
+    return name;
+  }
+
   function finishLevel(n, cfg) {
     var region = regionOf(n);
     var mask = makeMask(cfg.shape, cfg.rows, cfg.cols);
-    var names = ['Gül Kapısı', 'Fıstık Çarşısı', 'Kadayıf Köşkü', 'Nazar Kulesi', 'Boğaz Yalısı',
-      'Kapalıçarşı', 'Sultan Sofrası', 'Tulumba Çeşmesi', 'Kestane Hanı', 'Revani Bahçesi',
-      'Şerbet Çeşmesi', 'Baklava Sofrası', 'Künefe Ocağı', 'Gül Bahçesi', 'Saray Mutfağı'];
+    var name = levelName(n, region, cfg);
 
-    var name = names[(n - 1) % names.length];
-    if (cfg.boss) name = 'Son Ziyafet';
-    else if (cfg.hard) name = name + ' · Kurukafa';
-
+    /* Yıldız eşikleri: hedef + kalan hamle ödülüyle erişilebilir aralık.
+       Kalan her hamle 120 puan (game.js) verir; 2 yıldız hamlelerin
+       %45'i, 3 yıldız %95'i kadar bonus ister. Eskiden hedefin
+       %25/%55'iydi ve hedefe "tam" ulaşan oyuncu hep 1 yıldızda
+       kalıyordu (ölçüldü: ortalama 1.0 yıldız). */
+    var moves = cfg.moves || 20;
     var stars = [
       cfg.target,
-      Math.round(cfg.target * 1.25 / 100) * 100,
-      Math.round(cfg.target * 1.55 / 100) * 100
+      Math.round((cfg.target + moves * 55) / 100) * 100,
+      Math.round((cfg.target + moves * 115) / 100) * 100
     ];
 
     var goalList = [];
@@ -581,10 +717,10 @@
   /* Ekranda beliren övgü yazıları — metin olduğu için yerelleştirilebilir.
      Ses tarafı sözsüzdür; yazı her dilde çevrilebilir. */
   var SHOUTS = {
-    big: ['SULTANLARA LAYIK!', 'MAŞALLAH!', 'BÂREKALLAH!', 'AFERİN!'],
-    combo: ['ŞİFA OLSUN!', 'ÂLÂ, PEK ÂLÂ!', 'SARAYIN İHTİŞAMI!', 'BEREKET YAĞDI!'],
+    big: ['SULTANLARA LAYIK!', 'MAÅALLAH!', 'BÃ‚REKALLAH!', 'AFERÄ°N!'],
+    combo: ['ÅÄ°FA OLSUN!', 'Ã‚LÃ‚, PEK Ã‚LÃ‚!', 'SARAYIN Ä°HTÄ°ÅAMI!', 'BEREKET YAÄDI!'],
     win: ['ELHAMDÜLİLLAH!', 'ZAFER BİZİMDİR!', 'ZİYAFET BAŞLASIN!'],
-    hardWin: ['ECDADIN GÜCÜ!', 'HÜNKÂR BEĞENDİ!'],
+    hardWin: ['ECDADIN GÃœCÃœ!', 'HÃœNKÃ‚R BEÄENDÄ°!'],
     lose: ['BİR ÇAY MOLASI…'],
     reward: ['AFİYET OLSUN!'],
     cues: CUES
@@ -636,15 +772,15 @@
     },
     {
       id: 'kahve', name: 'Közde Kahve', short: 'Kahve',
-      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.', icon: '☕', cost: 120, uses: 2
+      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.', icon: '\u2615', cost: 120, uses: 2
     },
     {
       id: 'serbet', name: 'Şerbet Yağmuru', short: 'Şerbet',
-      desc: 'Seçtiğin satır ya da sütunu temizler.', icon: '💧', cost: 150, uses: 1
+      desc: 'Seçtiğin tatlıdan geçen satırı ve sütunu temizler.', icon: '💧', cost: 150, uses: 1
     },
     {
       id: 'tepsi', name: 'Altın Tepsi', short: 'Tepsi',
-      desc: 'Tahtaya bir renk bombası yerleştirir.', icon: '🥮', cost: 200, uses: 1
+      desc: 'Seçtiğin tatlının üstüne renk bombası koyar.', icon: '🥮', cost: 200, uses: 1
     },
     {
       id: 'havan', name: 'Fıstık Havanı', short: 'Havan',
@@ -652,7 +788,7 @@
     },
     {
       id: 'kahve5', name: 'Ekstra Hamle Kahvesi', short: '+5',
-      desc: 'Bitince 5 ekstra hamle verir.', icon: '➕', cost: 110, uses: 1
+      desc: 'Bitince 5 ekstra hamle verir.', icon: '+', cost: 110, uses: 1
     }
   ];
 

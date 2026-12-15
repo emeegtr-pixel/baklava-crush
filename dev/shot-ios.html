@@ -62,6 +62,18 @@
       if (mode === 'map') {
         A.showScreen('map');
         A.Map.render();
+        /* world=6 → o dünyanın sahnesine kaydır (vitrin görüntüsü için).
+           Map.render() önce geçerli bölüme yumuşak kaydırma başlatır; bu
+           yüzden hedefe kaydırma kısa bir gecikmeyle ve anında yapılır. */
+        var world = Number(q.get('world') || 0);
+        if (world > 0) {
+          setTimeout(function () {
+            var band = w.document.querySelector('.sc-band[data-world="' + world + '"]');
+            if (!band) return;
+            var top = band.getBoundingClientRect().top + (w.scrollY || 0);
+            w.scrollTo({ top: Math.max(0, Math.round(top - 8)), behavior: 'instant' });
+          }, 900);
+        }
       } else if (mode === 'level') {
         A.startLevel(Number(level || 12));
       } else if (mode === 'win') {
@@ -82,6 +94,19 @@
         A.showScreen('map');
         A.Map.render();
         A.openSettings();
+      } else if (mode === 'quests') {
+        A.showScreen('map');
+        A.Map.render();
+        /* vitrin: iki görev tamam, biri yarım — ödül düğmesi görünsün */
+        A.state.daily = {
+          date: new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate(),
+          levels: { 58: 3, 59: 2, 60: 3, 61: 3, 62: 2 },
+          hard: { 60: true },
+          claim: {}
+        };
+        if (A.refreshDailyDot) A.refreshDailyDot();
+        var qb = w.document.getElementById('questsBtn');
+        if (qb) qb.click();
       }
     } catch (e) { /* laboratuvar */ }
   }

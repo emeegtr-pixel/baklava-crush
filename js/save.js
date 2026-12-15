@@ -131,6 +131,7 @@
         voice: s.voice,
         adDaily: s.adDaily || null,
         dailyGift: s.dailyGift || null,
+        daily: s.daily || null,
         bonusUnlocked: s.bonusUnlocked || {},
         bonusStars: s.bonusStars || {},
         seenIntro: !!s.seenIntro
@@ -159,6 +160,7 @@
         voice: d.voice !== false,
         adDaily: d.adDaily || null,
         dailyGift: d.dailyGift || null,
+        daily: d.daily || null,
         bonusUnlocked: d.bonusUnlocked || {},
         bonusStars: d.bonusStars || {},
         seenIntro: !!d.seenIntro
@@ -181,6 +183,18 @@
     return out;
   }
 
+  /* Günlük görev kayıtlarını birleştir: aynı gün ise bölüm/yıldız ilerlemesi
+     ve alınan ödüller birleşir; farklı gün ise daha yeni tarih kazanır. */
+  function mergeDaily(a, b) {
+    var out = {
+      date: a.date,
+      levels: maxMap(a.levels, b.levels),
+      hard: maxMap(a.hard, b.hard),
+      claim: maxMap(a.claim, b.claim)
+    };
+    return out;
+  }
+
   function mergeData(a, b) {
     var newer = (b.savedAt || 0) >= (a.savedAt || 0) ? b.data : a.data;
     var older = newer === b.data ? a.data : b.data;
@@ -197,6 +211,9 @@
       voice: newer.voice !== false,
       adDaily: newer.adDaily,
       dailyGift: newer.dailyGift,
+      daily: (newer.daily && older.daily && newer.daily.date === older.daily.date)
+        ? mergeDaily(newer.daily, older.daily)
+        : (newer.daily || older.daily || null),
       bonusUnlocked: maxMap(older.bonusUnlocked, newer.bonusUnlocked),
       bonusStars: maxMap(older.bonusStars, newer.bonusStars),
       seenIntro: !!(a.data.seenIntro || b.data.seenIntro)
@@ -232,6 +249,7 @@
     s.voice = d.voice !== false;
     s.adDaily = d.adDaily || null;
     s.dailyGift = d.dailyGift || null;
+    s.daily = d.daily || null;
     s.bonusUnlocked = d.bonusUnlocked || {};
     s.bonusStars = d.bonusStars || {};
 
@@ -241,7 +259,7 @@
         level: s.level, unlocked: s.unlocked, stars: s.stars, best: s.best,
         coins: s.coins, lives: s.lives, lastLifeAt: s.lastLifeAt,
         inventory: s.inventory, sound: s.sound, voice: s.voice,
-        adDaily: s.adDaily, dailyGift: s.dailyGift,
+        adDaily: s.adDaily, dailyGift: s.dailyGift, daily: s.daily,
         bonusUnlocked: s.bonusUnlocked, bonusStars: s.bonusStars,
         seenIntro: s.seenIntro, totalStars: s.totalStars,
         savedAt: snap.savedAt || now()

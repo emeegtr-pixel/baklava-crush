@@ -38,7 +38,9 @@ const SCENES = [
   { id: '02-bolum', mode: 'level', level: 12, title: 'Bölüm 12 · Baklava Sofrası' },
   { id: '03-engel', mode: 'level', level: 58, title: 'Şerbet Odası · engeller' },
   { id: '04-joker', mode: 'level', level: 132, title: 'Baklava Atölyesi · jokerler' },
-  { id: '05-bolum-sonu', mode: 'win', level: 12, title: 'Bölüm sonu ödülü' }
+  { id: '05-bolum-sonu', mode: 'win', level: 12, title: 'Bölüm sonu ödülü' },
+  { id: '06-harita-6', mode: 'map', world: 6, u: 300, title: 'Sultan Sofrası' },
+  { id: '07-gunluk-gorev', mode: 'quests', title: 'Günlük görevler' }
 ];
 
 /* --------------------------------------------------------------- sunucu */
@@ -119,7 +121,8 @@ function shoot(chrome, url, cssW, cssH, outFile, scale) {
       for (const sc of SCENES) {
         if (onlyScene && sc.id.indexOf(onlyScene) === -1) continue;
 
-        const q = '?m=' + sc.mode + '&native=1' + (sc.level ? '&n=' + sc.level : '');
+        const q = '?m=' + sc.mode + '&native=1' + (sc.level ? '&n=' + sc.level : '') +
+          (sc.world ? '&world=' + sc.world : '') + (sc.u ? '&u=' + sc.u : '');
         const url = 'http://localhost:' + PORT + '/dev/shot-ios.html' + q +
           '&w=' + dim.css[0] + '&h=' + dim.css[1];
         const file = path.join(dir, sc.id + '.png');

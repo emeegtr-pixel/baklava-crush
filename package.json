@@ -7,8 +7,17 @@
     "build": "node dev/build-www.js",
     "serve": "node dev/build-www.js && npx serve www -l 8765",
     "preflight": "node dev/preflight.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint js dev test",
+    "verify": "npm run lint && npm test",
     "check": "node dev/preflight.js && node dev/smoke-native.js",
     "smoke": "node dev/smoke-native.js",
+    "balance": "node dev/balance.js",
+    "tune": "node dev/tune.js",
+    "worlds": "node dev/make-worlds.js",
+    "worlds:derive": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-world-derivatives.ps1",
+    "fix-encoding": "node dev/fix-encoding.js",
     "shots": "node dev/appstore-shots.js",
     "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-brand.ps1",
     "domain:check": "node dev/check-domain.js",
@@ -31,6 +40,12 @@
     "@capacitor/status-bar": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@eslint/js": "^9.39.5",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.9"
   }
 }

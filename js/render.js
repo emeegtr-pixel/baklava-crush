@@ -10,12 +10,12 @@
   /* ------------------------------------------------------------- ölçek (LOD)
      Ekran yoğunluğuna göre sprite çözünürlüğü seçilir. 3× üretim yapılmaz;
      yalnızca aktif yoğunluk üretilir (PERF.md §2). */
-  var BASE = 176;
+  var BASE_SIZE = 176;
   var LOD = (function () {
     var dpr = 1;
     try { dpr = Math.min(3, Math.max(1, global.devicePixelRatio || 1)); } catch (e) {}
     /* 1x → 128, 2x → 176, 3x → 220 */
-    var size = dpr >= 2.5 ? 220 : (dpr >= 1.5 ? BASE : 128);
+    var size = dpr >= 2.5 ? 220 : (dpr >= 1.5 ? BASE_SIZE : 128);
     return { dpr: dpr, size: size };
   })();
 
