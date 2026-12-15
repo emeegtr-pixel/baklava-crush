@@ -412,18 +412,7 @@ function buildSvg(r, kind) {
 
 /* ------------------------------------------------------------------ chrome */
 function findChrome() {
-  const cands = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium'
-  ].filter(Boolean);
-  for (const c of cands) if (fs.existsSync(c)) return c;
-  throw new Error('Chrome/Edge bulunamadı — CHROME_PATH ver.');
+  return require('./chrome-path').findChromeOrThrow();
 }
 
 function main() {
@@ -450,7 +439,7 @@ function main() {
 
     const png = path.join(OUT, `world-${String(r.index).padStart(2, '0')}.png`);
     execFileSync(chrome, [
-      '--headless=new', '--disable-gpu', '--hide-scrollbars',
+      '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
       '--force-device-scale-factor=1',
       `--window-size=${W},${H}`,
       '--virtual-time-budget=4000',

@@ -41,7 +41,9 @@ const SCENES = [
   { id: '05-bolum-sonu', mode: 'win', level: 12, title: 'Bölüm sonu ödülü' },
   { id: '06-harita-6', mode: 'map', world: 6, u: 300, title: 'Sultan Sofrası' },
   { id: '07-gunluk-gorev', mode: 'quests', title: 'Günlük görevler' },
-  { id: '08-yeni-hedef', mode: 'teach', level: 12, title: 'Yeni hedef tanıtımı' }
+  { id: '08-yeni-hedef', mode: 'teach', level: 12, title: 'Yeni hedef tanıtımı' },
+  { id: '09-sekerleme', mode: 'level', level: 370, title: 'Şekerleme Diyarı · Dünya 8' },
+  { id: '10-buyuk-saray', mode: 'level', level: 480, title: 'Büyük Sultan Sarayı · Dünya 10' }
 ];
 
 /* --------------------------------------------------------------- sunucu */
@@ -68,24 +70,13 @@ function startServer() {
 
 /* ---------------------------------------------------------------- chrome */
 function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium'
-  ].filter(Boolean);
-  for (const c of candidates) if (fs.existsSync(c)) return c;
-  throw new Error('Chrome/Edge bulunamadı — CHROME_PATH ortam değişkeni ver.');
+  return require('./chrome-path').findChromeOrThrow();
 }
 
 function shoot(chrome, url, cssW, cssH, outFile, scale) {
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const args = [
-    '--headless=new',
+    '--headless=new', '--no-sandbox',
     '--disable-gpu',
     '--hide-scrollbars',
     '--force-device-scale-factor=' + scale,

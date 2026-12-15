@@ -38,7 +38,8 @@
     "text-audit": "node dev/text-audit.js",
     "trivial": "node dev/trivial.js",
     "score-model": "node dev/score-model.js",
-    "catalog": "node dev/make-catalog.js"
+    "catalog": "node dev/make-catalog.js",
+    "catalog:check": "node dev/check-catalog.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",
@@ -57,6 +58,7 @@
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
     "jsdom": "^25.0.1",
+    "playwright-core": "^1.66.0",
     "vitest": "^2.1.9"
   }
 }

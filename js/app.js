@@ -1041,7 +1041,13 @@
     var lvl = A.$('hudLevel');
     if (lvl) lvl.textContent = cfg.number;
     var nm = A.$('hudName');
-    if (nm) nm.textContent = cfg.name;
+    if (nm) {
+      nm.textContent = cfg.name;
+      /* uzun adlar (ör. "Zafer Salonu · Kurukafa") kırpılmasın: sığmazsa
+         yazı bir kademe küçülür */
+      nm.classList.toggle('long', cfg.name.length > 16);
+      nm.classList.toggle('xlong', cfg.name.length > 22);
+    }
     var sc = A.$('scoreVal');
     if (sc) sc.textContent = A.fmt(s.score);
 

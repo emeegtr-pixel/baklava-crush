@@ -70,29 +70,36 @@ const BOT = `
     });
   }
 
-  /* kare sürelerini topla */
+  /* kare sürelerini topla. Tüm hamleler boyunca birikir; ortam kaynaklı
+     tek seferlik duraklamalar (ör. başsız tarayıcıda 900 ms'lik bir
+     zamanlayıcı duraklaması) p95'i bozmasın diye ayrı sayılır. */
   function FrameMeter() {
     this.times = [];
     this.on = false;
+    this._last = 0;
     var self = this;
-    var last = 0;
     this.loop = function (t) {
       if (!self.on) return;
-      if (last) self.times.push(t - last);
-      last = t;
+      if (self._last) self.times.push(t - self._last);
+      self._last = t;
       requestAnimationFrame(self.loop);
     };
   }
   FrameMeter.prototype.start = function () {
-    this.times = []; this.on = true; this.lastT = 0;
+    this.on = true;
+    this._last = 0;
     requestAnimationFrame(this.loop.bind(this));
   };
   FrameMeter.prototype.stop = function () {
     this.on = false;
-    var a = this.times.filter(function (x) { return x > 0.5; }).sort(function (p, q) { return p - q; });
-    if (!a.length) return { n: 0 };
+  };
+  FrameMeter.prototype.summary = function () {
+    var raw = this.times.filter(function (x) { return x > 0.5; });
+    var stalls = raw.filter(function (x) { return x > 250; }).length;
+    var a = raw.filter(function (x) { return x <= 250; }).sort(function (p, q) { return p - q; });
+    if (!a.length) return { n: 0, stalls: stalls };
     var p = function (q) { return a[Math.min(a.length - 1, Math.floor(a.length * q))]; };
-    return { n: a.length, p50: p(0.5), p95: p(0.95), max: a[a.length - 1] };
+    return { n: a.length, p50: p(0.5), p95: p(0.95), max: a[a.length - 1], stalls: stalls };
   };
 
   async function run() {
@@ -102,6 +109,16 @@ const BOT = `
     if (!A) { send({ errors: ['BaklavaApp yok'] }, true); return; }
     A.state.seenIntro = true;
     A.state.lives = 9;
+
+    /* Isınma turu: ilk bölüm yüklemesi JIT/font/önbellek maliyeti taşır;
+       ölçüme girmesin. */
+    A.state.taught = { jelly: true, chain: true, caramel: true, rock: true, ingredient: true };
+    A.closeModal();
+    A.startLevel(LEVELS[0]);
+    A.closeModal();
+    await wait(700);
+    A.state.board.findHint && A.state.board.findHint();
+    await wait(400);
 
     for (var li = 0; li < LEVELS.length; li++) {
       var n = LEVELS[li];
@@ -152,7 +169,7 @@ const BOT = `
         await wait(80);
       }
 
-      var frames = meter.times.length ? meter.stop() : { n: 0 };
+      var frames = meter.summary();
       moveTimes.sort(function (a, b) { return a - b; });
 
       out.levels.push({
@@ -234,16 +251,7 @@ function startResultServer() {
 }
 
 function findChrome() {
-  const c = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome'
-  ].filter(Boolean).find((p) => fs.existsSync(p));
-  if (!c) throw new Error('Chrome/Edge bulunamadı — CHROME_PATH ver.');
-  return c;
+  return require('./chrome-path').findChromeOrThrow();
 }
 
 (async function main() {
@@ -254,6 +262,7 @@ function findChrome() {
   const server = await startServer();
   const resultSrv = await startResultServer();
   const chrome = findChrome();
+  const chromeSource = require('./chrome-path').find().source;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-perf-'));
 
   const data = await new Promise((resolve) => {
@@ -262,7 +271,7 @@ function findChrome() {
     const timer = setTimeout(() => finish({ levels: [], errors: ['zaman aşımı'] }), timeoutMs);
     resultSrv.on('final', finish);
     chromeProc = spawn(chrome, [
-      '--headless=new',
+      '--headless=new', '--no-sandbox',
       '--disable-gpu',
       '--hide-scrollbars',
       '--mute-audio',
@@ -279,16 +288,26 @@ function findChrome() {
   try { fs.unlinkSync(PAGE_PATH); } catch (e) { /* yoksay */ }
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) { /* yoksay */ }
 
-  /* ---- rapor + eşik kontrolü ---- */
-  const LIMITS = { setupMs: 250, moveAvg: 1150, p95: 22, p95max: 40 };
+  /* ---- rapor + eşik kontrolü ----
+     Eşikler tarayıcıya göre:
+       • Donanım hızlandırmalı Chrome → sıkı (p95 22 ms, 60 fps)
+       • Playwright Chromium (yazılım raster, GPU yok) → gevşek (p95 40 ms);
+         bu ortamda kare süresi donanımdan değil yazılım çiziminden gelir. */
+  const software = chromeSource !== 'sistem' && chromeSource !== 'CHROME_PATH';
+  const LIMITS = software
+    ? { setupMs: 300, moveAvg: 1400, p95: 40 }
+    : { setupMs: 250, moveAvg: 1150, p95: 22 };
   let failed = 0;
 
-  console.log('\n── Performans (Chrome, 430×932) ──');
-  console.log('bölüm  kurulum  karo  düğüm  hamle  hamle+anim(ms)  kare p95  kare max');
+  console.log('\n── Performans (' + (software ? 'Playwright Chromium · yazılım raster' : 'Chrome · donanım') +
+    ', 430×932) ──');
+  console.log('bölüm  kurulum  karo  düğüm  hamle  hamle+anim(ms)  kare p95  kare max  duraklama');
   (data.levels || []).forEach((l) => {
     const f = l.frames || {};
+    /* ortam kaynaklı tek seferlik duraklamalar (ör. başsız tarayıcının
+       zamanlayıcı duraklatması) p95'e girmez, ayrı sayılır; 2'den fazlaysa uyarı */
     const bad = l.setupMs > LIMITS.setupMs || l.moveAvg > LIMITS.moveAvg ||
-      (f.p95 || 0) > LIMITS.p95;
+      (f.p95 || 0) > LIMITS.p95 || (f.stalls || 0) > 2;
     if (bad) failed++;
     console.log(
       (bad ? '  ✗ ' : '  ✓ ') + String(l.level).padEnd(6) +
@@ -298,7 +317,8 @@ function findChrome() {
       String(l.moves).padStart(7) +
       (l.moveAvg + ' / ' + l.moveMax).padStart(16) +
       (f.p95 != null ? String(f.p95.toFixed(1)).padStart(9) : '        -') +
-      (f.max != null ? String(f.max.toFixed(0)).padStart(10) : '         -')
+      (f.max != null ? String(f.max.toFixed(0)).padStart(10) : '         -') +
+      String(f.stalls || 0).padStart(10)
     );
   });
   if (data.heapMB) console.log('\nJS yığını: ~' + data.heapMB + ' MB');

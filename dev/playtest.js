@@ -406,17 +406,7 @@ function startResultServer() {
 }
 
 function findChrome() {
-  const c = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome'
-  ].filter(Boolean).find((p) => fs.existsSync(p));
-  if (!c) throw new Error('Chrome/Edge bulunamadı — CHROME_PATH ver.');
-  return c;
+  return require('./chrome-path').findChromeOrThrow();
 }
 
 (async function main() {
@@ -446,6 +436,7 @@ function findChrome() {
 
     chromeProc = spawn(chrome, [
       '--headless=new',
+      '--no-sandbox',
       '--disable-gpu',
       '--hide-scrollbars',
       '--mute-audio',

@@ -27,7 +27,7 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function main() {
   await new Promise(r => server.listen(8793, r));
   const child = spawn(CHROME, [
-    '--headless=new', '--disable-gpu', '--hide-scrollbars',
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
     '--remote-debugging-port=' + port,
     '--user-data-dir=' + path.join(OUT, 'cdp-diag-' + port),
     'about:blank'
