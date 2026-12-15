@@ -37,7 +37,8 @@
     "test:all": "npm run lint && npm test && npm run playtest && npm run sweep",
     "text-audit": "node dev/text-audit.js",
     "trivial": "node dev/trivial.js",
-    "score-model": "node dev/score-model.js"
+    "score-model": "node dev/score-model.js",
+    "catalog": "node dev/make-catalog.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",
