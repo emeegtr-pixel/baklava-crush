@@ -57,12 +57,26 @@ describe('500 bölümün veri sözleşmesi', () => {
     expect(collectLevels).toBeGreaterThan(0);
   });
 
-  it('yıldız eşikleri artan sırada ve ilki hedefe eşit', () => {
+  it('yıldız eşikleri artan sırada ve makul aralıkta', () => {
     for (let n = 1; n <= D.maxLevel; n++) {
       const cfg = D.generateLevel(n);
-      expect(cfg.stars[0], `bölüm ${n}`).toBe(cfg.target);
-      expect(cfg.stars[1]).toBeGreaterThan(cfg.stars[0]);
+      expect(cfg.stars[1], `bölüm ${n}`).toBeGreaterThan(cfg.stars[0]);
       expect(cfg.stars[2]).toBeGreaterThan(cfg.stars[1]);
+      /* 1. yıldız ne çok kolay ne imkânsız: hedefin %50–110'u arası.
+         Puan bölümlerinde tam hedef, toplama bölümlerinde daha düşük. */
+      expect(cfg.stars[0], `bölüm ${n} 1. yıldız`).toBeGreaterThanOrEqual(Math.round(cfg.target * 0.5));
+      expect(cfg.stars[0], `bölüm ${n} 1. yıldız`).toBeLessThanOrEqual(Math.round(cfg.target * 1.1));
+    }
+  });
+
+  it('toplama bölümlerinde jöle hedefi dünyayla birlikte artar', () => {
+    /* 4 jöle ile bölüm 2 hamlede bitebiliyordu (oynatma testiyle ölçüldü). */
+    const jellyAt = (n) => (D.generateLevel(n).goals || {}).jelly || 0;
+    for (let n = 60; n <= 500; n += 37) {
+      const cfg = D.generateLevel(n);
+      if (!(cfg.goals || {}).jelly) continue;
+      const min = n > 350 ? 10 : (n > 200 ? 9 : (n > 100 ? 8 : 7));
+      expect(jellyAt(n), `bölüm ${n} jöle hedefi`).toBeGreaterThanOrEqual(min);
     }
   });
 

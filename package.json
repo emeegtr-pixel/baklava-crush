@@ -15,6 +15,7 @@
     "smoke": "node dev/smoke-native.js",
     "balance": "node dev/balance.js",
     "tune": "node dev/tune.js",
+    "playtest": "node dev/playtest.js",
     "worlds": "node dev/make-worlds.js",
     "worlds:derive": "powershell -NoProfile -ExecutionPolicy Bypass -File dev/make-world-derivatives.ps1",
     "fix-encoding": "node dev/fix-encoding.js",

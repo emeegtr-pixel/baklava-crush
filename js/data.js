@@ -331,14 +331,25 @@
 
   /* Hedef adetlerini verilen hamle bütçesine sığdır (asgari adetlere saygı). */
   var MIN_GOAL = { jelly: 4, chain: 2, caramel: 2, rock: 1, ingredient: 1 };
-  function fitGoals(goals, obstacles, budget) {
+  /* Dünya ilerledikçe asgari jöle artar: 4 jöle ile bölüm 2 hamlede
+     bitebiliyordu (ölçüldü: bölüm 58/132/470 = 2-6 dokunma). */
+  function minGoalFor(kind, n) {
+    if (kind !== 'jelly') return MIN_GOAL[kind];
+    if (n > 350) return 10;
+    if (n > 200) return 9;
+    if (n > 100) return 8;
+    if (n > 50) return 7;
+    return 4;
+  }
+  function fitGoals(goals, obstacles, budget, level) {
+    var n = level || 1;
     var guard = 0;
     while (goalCost(goals, obstacles) > budget && guard++ < 12) {
       var f = budget / Math.max(1, goalCost(goals, obstacles));
       var changed = false;
       ['jelly', 'chain', 'caramel', 'rock', 'ingredient'].forEach(function (kind) {
         if (!goals[kind]) return;
-        var min = MIN_GOAL[kind];
+        var min = minGoalFor(kind, n);
         var next = Math.max(min, Math.round(goals[kind] * f));
         if (next < goals[kind]) { goals[kind] = next; changed = true; }
       });
@@ -376,7 +387,7 @@
       var need = Math.round(goalCost(goals, obstacles) * shapeFactor(t.board[0]) * 1.02);
       var moves = Math.max(t.moves, Math.min(need, 40), 18);
       moves = Math.min(40, Math.round(moves * 1.05) + 1);
-      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * 0.92);
+      fitGoals(goals, obstacles, (moves / shapeFactor(t.board[0])) * 0.92, n);
 
       /* hedef puan, hamle sayısıyla birlikte ölçeklenir (yıldızlar aynı kalsın) */
       var target = t.moves > 0
@@ -470,7 +481,7 @@
 
       var jellyChance = n < 51 ? 0.35 : (n < 121 ? 0.7 : 0.85);
       if (boss || rnd() < jellyChance) {
-        goals.jelly = Math.min(Math.round(area * 0.4), Math.max(4, Math.round(area * (0.12 + k * 0.14) / 2) * 2));
+        goals.jelly = Math.min(Math.round(area * 0.45), Math.max(minGoalFor('jelly', n), Math.round(area * (0.12 + k * 0.14) / 2) * 2));
         obstacles.jelly = (hard || n > 200) ? 'all' : (shape === 'full' && rnd() < 0.5 ? 'half' : 'center');
         obstacles.jellyTier = tier;
         cost += goals.jelly * tier * COST.jelly;
@@ -502,7 +513,7 @@
       var fit = function () {
         if (cost > budget && cost > 0) {
           var f = budget / cost;
-          if (goals.jelly) goals.jelly = Math.max(4, Math.round(goals.jelly * f));
+          if (goals.jelly) goals.jelly = Math.max(minGoalFor('jelly', n), Math.round(goals.jelly * f));
           if (goals.chain) goals.chain = Math.max(2, Math.round(goals.chain * f));
           if (goals.caramel) goals.caramel = Math.max(2, Math.round(goals.caramel * f));
           if (goals.rock) goals.rock = Math.max(1, Math.round(goals.rock * f));
@@ -537,9 +548,9 @@
          eski hâlde bölüm bitirilemiyordu; simülatör 1.25× pay istiyor. */
       var needMoves = Math.round(goalCost(goals, obstacles) * bf * 1.2);
       moves = Math.max(M, Math.min(needMoves, 40));
-      /* Son kalibrasyon payı: simülatör "need/moves" medyanını 1.05 ölçtü;
-         yüzde 12 pay sıkı bölümlerin ucunu açar (oyuncuya nefes). */
-      moves = Math.min(44, Math.round(moves * 1.12) + 1);
+      /* Hedefler zaten bütçeye sığdırıldı (fitGoals): ek pay küçük tutulur.
+         Eskiden %12 pay vardı ve bölümler 44 hamleye şişiyordu. */
+      moves = Math.min(40, Math.round(moves * 1.03) + 1);
       /* dar tahtalarda kaskadlar küçülür; puan hedefi buna göre ölçeklenir */
       target = Math.round((moves * 215 / bf + 1200) / 100) * 100;
     }
@@ -602,16 +613,17 @@
     var mask = makeMask(cfg.shape, cfg.rows, cfg.cols);
     var name = levelName(n, region, cfg);
 
-    /* Yıldız eşikleri: hedef + kalan hamle ödülüyle erişilebilir aralık.
-       Kalan her hamle 120 puan (game.js) verir; 2 yıldız hamlelerin
-       %45'i, 3 yıldız %95'i kadar bonus ister. Eskiden hedefin
-       %25/%55'iydi ve hedefe "tam" ulaşan oyuncu hep 1 yıldızda
-       kalıyordu (ölçüldü: ortalama 1.0 yıldız). */
-    var moves = cfg.moves || 20;
+    /* Yıldız eşikleri. Kalan her hamle 120 puan verir (game.js).
+       • Yalnızca puan hedefli bölüm: eşik doğrudan hedeftir.
+       • Toplama hedefli bölüm: kazanmak puan gerektirmez, bu yüzden eşikler
+         hedefin %62/%85/%110'u. Eskiden hedefin %100'ü 1. yıldızdı ve
+         jöleyi bitiren oyuncu 0 yıldız alıyordu (ölçüldü). */
+    var hasScore = !!cfg.goals.score || Object.keys(cfg.goals || {}).length === 0;
+    var base = hasScore ? cfg.target : Math.round(cfg.target * 0.62 / 100) * 100;
     var stars = [
-      cfg.target,
-      Math.round((cfg.target + moves * 55) / 100) * 100,
-      Math.round((cfg.target + moves * 115) / 100) * 100
+      base,
+      Math.round((base + (cfg.moves || 20) * 55) / 100) * 100,
+      Math.round((base + (cfg.moves || 20) * 115) / 100) * 100
     ];
 
     var goalList = [];

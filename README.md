@@ -274,9 +274,19 @@ Bu sürümde motor ve denge tarafında kapatılan gerçek hatalar:
 | `towers` maskesi 2 sütunluk şeritti | Yatay eşleşme kurulamıyordu | Her kule en az 3 sütun |
 | Parçacık sayısı sınırsızdı | Büyük kombolar telefonu ısıtıyordu | 420 parçacık / 64 halka tavanı + gradyan sprite önbelleği |
 | Günlük görevler kariyer istatistiğiydi | "Bugünün Hedefleri" hiç sıfırlanmıyordu | Gerçek günlük görevler: 3 görev, gece yarısı yenilenir, altın ödüllü |
+| Toplama bölümleri 2 hamlede bitebiliyordu | 4 jöle hedefi olan bölüm (58/132/470) 2–6 dokunuşta bitiyordu | Asgari jöle dünyayla artar (7→10) |
+| Toplama bölümlerinde 0 yıldız | Jöleyi bitiren oyuncu yıldız alamıyordu | Yıldız eşiği toplama bölümlerinde hedefin %62'sinden başlar |
 
-Testler: `npm run verify` (33 test) · native kabuk: `npm run smoke` ·
-yayın öncesi: `npm run preflight`.
+Testler: `npm run verify` (34 test) · gerçek arayüzde oynatma: `npm run playtest` ·
+native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
+
+### Üç katmanlı doğrulama
+
+| Katman | Araç | Ne ölçer |
+|---|---|---|
+| Kural | `npm run verify` | Motor sözleşmeleri: eşleşme, jöle/karamel sayaçları, ölü kilit, kayıt birleştirme, erişilebilirlik |
+| Denge | `npm run balance` / `npm run tune` | 500 bölüm başsız oynanır: kazanma oranı, gerçek hamle ihtiyacı |
+| Arayüz | `npm run playtest` | Chrome'da gerçek DOM'a dokunur: pointer olayları, busy kilidi, joker, bölüm sonu penceresi |
 
 Tatlı görselleri yalnızca masaüstündeki `Tatlı` klasöründeki 7 render'dan
 (`1.jpeg`–`7.jpeg`) işlendi: damalı zemin temizliği, kenar yumuşatma ve
