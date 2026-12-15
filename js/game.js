@@ -590,14 +590,16 @@
          adımı sabit 600 ms bekliyordu, 3 adımlı kaskad 1.8 s sürüyor ve oyun
          "ağır" hissettiriyordu (ölçüldü: hamle 1.0-1.3 s). Artık adım
          ~380-440 ms; animasyonlar yine görünür ama akış akıcı. */
-      return A.wait(combo === 1 ? 200 : 170).then(function () {
+      /* Kaskad temposu: ilk adımlar okunaklı, uzun zincirler hızlanır.
+         Sabit tempo 6 adımlı kaskadda hamleyi 1.6 s'ye çıkarıyordu
+         (ölçüldü). Oyuncu ilk iki adımı görür, sonrası hızlı akar. */
+      var stepWait = combo <= 2 ? 250 : 130;
+      return A.wait(combo === 1 ? 200 : 160).then(function () {
         if (gen !== s.gen) return;
         s.board.collapse();
         A.syncTiles();
         A.updateHUD();
-        /* karo düşme geçişi 260 ms; 250 ms bekleyip bir sonraki adıma geç:
-           kısa bindirme akıcı hissettirir, uzun bekleme oyunu ağırlaştırır */
-        return A.wait(250);
+        return A.wait(stepWait);
       }).then(function () {
         if (gen !== s.gen) return;
         A.realignTiles();

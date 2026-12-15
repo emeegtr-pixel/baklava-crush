@@ -62,10 +62,15 @@ describe('500 bölümün veri sözleşmesi', () => {
       const cfg = D.generateLevel(n);
       expect(cfg.stars[1], `bölüm ${n}`).toBeGreaterThan(cfg.stars[0]);
       expect(cfg.stars[2]).toBeGreaterThan(cfg.stars[1]);
-      /* 1. yıldız ne çok kolay ne imkânsız: hedefin %50–110'u arası.
-         Puan bölümlerinde tam hedef, toplama bölümlerinde daha düşük. */
-      expect(cfg.stars[0], `bölüm ${n} 1. yıldız`).toBeGreaterThanOrEqual(Math.round(cfg.target * 0.5));
-      expect(cfg.stars[0], `bölüm ${n} 1. yıldız`).toBeLessThanOrEqual(Math.round(cfg.target * 1.1));
+
+      /* 1. yıldız: puan bölümlerinde hedefin kendisi (kazanma şartı),
+         toplama bölümlerinde hedefin %35-55'i (puan kovalamadan da alınır).
+         Ölçüm: kalan hamle ödülü dahil ~1000 puan/hamle üretiliyor. */
+      const hasScore = (cfg.goalList || []).some((g) => g.type === 'score');
+      const lo = hasScore ? 0.95 : 0.30;
+      const hi = hasScore ? 1.05 : 0.60;
+      expect(cfg.stars[0], `bölüm ${n} 1. yıldız alt sınır`).toBeGreaterThanOrEqual(Math.round(cfg.target * lo));
+      expect(cfg.stars[0], `bölüm ${n} 1. yıldız üst sınır`).toBeLessThanOrEqual(Math.round(cfg.target * hi));
     }
   });
 

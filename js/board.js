@@ -258,11 +258,56 @@
       });
     }
 
-    /* Karamel barikat */
+    /* Karamel barikat — bloklar ARALIKLI yerleştirilir.
+       Yan yana konan blokları tek bir eşleşme birlikte kırıyordu (ölçüm:
+       2 blokluk bölüm tek dokunuşta bitti). Aralık sayesinde her blok ayrı
+       hamle ister. */
     if (cfg.goals.caramel) {
-      var car = this._pickCells('patches', cfg.goals.caramel);
-      car.forEach(function (p) {
-        self.grid[p.r][p.c] = {
+      var selfCar = this;
+      var carPool = [];
+      for (var cr0 = 1; cr0 <= this.rows - 2; cr0++) {
+        for (var cc0 = 1; cc0 <= this.cols - 2; cc0++) {
+          if (!this.playable(cr0, cc0)) continue;
+          var ccell = this.grid[cr0][cc0];
+          if (!ccell || ccell.fixed || ccell.ingredient) continue;
+          var openC = 0;
+          [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+            if (selfCar.playable(cr0 + d[0], cc0 + d[1])) openC++;
+          });
+          if (openC < 3) continue;
+          carPool.push({ r: cr0, c: cc0 });
+        }
+      }
+      if (carPool.length < cfg.goals.caramel) {
+        carPool = this._pickCells('patches', cfg.goals.caramel);
+      }
+      for (var cs4 = carPool.length - 1; cs4 > 0; cs4--) {
+        var cj = Math.floor(this.rnd() * (cs4 + 1));
+        var ct = carPool[cs4]; carPool[cs4] = carPool[cj]; carPool[cj] = ct;
+      }
+
+      var minGap = cfg.goals.caramel <= 3 ? 3 : 2;
+      var carPicked = [];
+      var farEnough = function (pt, gap) {
+        for (var q = 0; q < carPicked.length; q++) {
+          var d0 = Math.max(Math.abs(pt.r - carPicked[q].r), Math.abs(pt.c - carPicked[q].c));
+          if (d0 < gap) return false;
+        }
+        return true;
+      };
+
+      var gapPasses = [minGap, minGap - 1, 1];
+      for (var gp = 0; gp < gapPasses.length && carPicked.length < cfg.goals.caramel; gp++) {
+        for (var ci2 = 0; ci2 < carPool.length && carPicked.length < cfg.goals.caramel; ci2++) {
+          var pt2 = carPool[ci2];
+          if (carPicked.indexOf(pt2) !== -1) continue;
+          if (!farEnough(pt2, gapPasses[gp])) continue;
+          carPicked.push(pt2);
+        }
+      }
+
+      carPicked.forEach(function (p2) {
+        self.grid[p2.r][p2.c] = {
           id: 'm' + (++self.counter), type: -1, special: null,
           jelly: 0, chain: 0, rock: 0, ingredient: false, fixed: true, caramel: 1
         };
@@ -394,7 +439,17 @@
      bir hamlede 3-4 hedef birden temizlenir. Dağınık yerleşimde tek bir
      hücreyi vurabilmek ~14 hamle sürüyordu (ölçüldü: towers tahtasında
      7 jöle 100 hamlede bitti). */
+  /* Hedefleri KOMPAKT KÜMELER halinde seç.
+     Tek küme sakıncalı: büyük bir kaskad tüm hedefi tek hamlede süpürüyor
+     ve bölüm 1-2 dokunuşta bitiyordu (ölçüldü). 2-3 küme hem hâlâ
+     ulaşılabilir (her küme açık bölgede, eşleşmeye girebilen hücreler)
+     hem de oyuncuya birkaç hamle bırakır.
+
+     Dönen dizi: {r, c} listesi. */
   Board.prototype._blobCells = function (count, accept) {
+    var self = this;
+    var taken = {};
+
     var pool = [];
     for (var r = 0; r < this.rows; r++) {
       for (var c = 0; c < this.cols; c++) {
@@ -407,56 +462,71 @@
     }
     if (!pool.length) return [];
 
-    /* tohum seçimi: hem merkeze yakın hem de ETRAFI AÇIK hücre.
-       Yalnızca merkeze bakınca oymalı tahtalarda (cross/diamond/towers)
-       jöle dar bir boğaza düşüyor ve bölüm 50+ hamle sürüyordu. */
+    /* tohum kalitesi: merkeze yakın + etrafı açık (dar boğazda hedef
+       koymak bölümü 50+ hamleye çıkarıyordu) */
     var midR = (this.rows - 1) / 2, midC = (this.cols - 1) / 2;
     var freedom = {};
-    var selfF = this;
-    pool.forEach(function (p) {
+    pool.forEach(function (pt) {
       var h = 1, v = 1, i;
-      for (i = p.c - 1; i >= 0 && selfF.playable(p.r, i); i--) h++;
-      for (i = p.c + 1; i < selfF.cols && selfF.playable(p.r, i); i++) h++;
-      for (i = p.r - 1; i >= 0 && selfF.playable(i, p.c); i--) v++;
-      for (i = p.r + 1; i < selfF.rows && selfF.playable(i, p.c); i++) v++;
-      freedom[p.r + ',' + p.c] = Math.min(h, 9) + Math.min(v, 9);
+      for (i = pt.c - 1; i >= 0 && self.playable(pt.r, i); i--) h++;
+      for (i = pt.c + 1; i < self.cols && self.playable(pt.r, i); i++) h++;
+      for (i = pt.r - 1; i >= 0 && self.playable(i, pt.c); i--) v++;
+      for (i = pt.r + 1; i < self.rows && self.playable(i, pt.c); i++) v++;
+      freedom[pt.r + ',' + pt.c] = Math.min(h, 9) + Math.min(v, 9);
     });
     pool.sort(function (a, b) {
       var fa = freedom[a.r + ',' + a.c] - (Math.abs(a.r - midR) + Math.abs(a.c - midC)) * 0.6;
       var fb = freedom[b.r + ',' + b.c] - (Math.abs(b.r - midR) + Math.abs(b.c - midC)) * 0.6;
       return fb - fa;
     });
-    var seedIdx = Math.floor(this.rnd() * Math.min(pool.length, Math.max(1, Math.round(pool.length * 0.35))));
-    var start = pool[seedIdx];
 
-    var out = [], seen = {}, queue = [start];
-    while (queue.length && out.length < count) {
-      var p = queue.shift();
-      var key = k(p.r, p.c);
-      if (seen[key]) continue;
-      seen[key] = true;
-      if (!this.playable(p.r, p.c)) continue;
-      var cell = this.grid[p.r][p.c];
-      if (!cell || cell.fixed) continue;
-      if (accept && !accept(cell, p.r, p.c)) continue;
-      out.push(p);
-      /* komşuları sırayla ekle (BFS: küme kompakt büyür) */
-      var self = this;
-      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
-        var nr = p.r + d[0], nc = p.c + d[1];
-        if (!self.playable(nr, nc)) return;
-        var kk = k(nr, nc);
-        if (!seen[kk]) queue.push({ r: nr, c: nc });
+    /* kaç küme? 4'e kadar tek küme, sonra 2-3 küme */
+    var clusters = count <= 4 ? 1 : (count <= 8 ? 2 : 3);
+    var perCluster = Math.ceil(count / clusters);
+    var out = [];
+
+    for (var ci = 0; ci < clusters && out.length < count; ci++) {
+      /* her küme için havuzun farklı bir bölgesinden tohum seç */
+      var candidates = pool.filter(function (pt) {
+        return !taken[pt.r + ',' + pt.c];
       });
+      if (!candidates.length) break;
+      var seedSpan = Math.max(1, Math.round(candidates.length * 0.5));
+      var seedIdx = Math.floor(this.rnd() * seedSpan);
+      var seed = candidates[seedIdx];
+
+      /* BFS: tohumdan büyüyen kompakt küme */
+      var queue = [seed];
+      var localSeen = {};
+      var want = Math.min(perCluster, count - out.length);
+      var added = 0;
+      while (queue.length && added < want) {
+        var pt2 = queue.shift();
+        var key = k(pt2.r, pt2.c);
+        if (localSeen[key]) continue;
+        localSeen[key] = true;
+        if (taken[key]) continue;
+        if (!this.playable(pt2.r, pt2.c)) continue;
+        var cell2 = this.grid[pt2.r][pt2.c];
+        if (!cell2 || cell2.fixed) continue;
+        if (accept && !accept(cell2, pt2.r, pt2.c)) continue;
+
+        taken[key] = true;
+        out.push(pt2);
+        added++;
+        [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+          var nr = pt2.r + d[0], nc = pt2.c + d[1];
+          if (!self.playable(nr, nc)) return;
+          if (!localSeen[k(nr, nc)]) queue.push({ r: nr, c: nc });
+        });
+      }
     }
-    /* kalan varsa havuzdan tamamla */
+
+    /* eksik kaldıysa havuzdan tamamla (kümeleri bozmadan) */
     for (var i = 0; i < pool.length && out.length < count; i++) {
       var q = pool[i], qk = k(q.r, q.c);
-      if (seen[qk]) continue;
-      seen[qk] = true;
-      var qc = this.grid[q.r][q.c];
-      if (!qc || qc.fixed) continue;
-      if (accept && !accept(qc, q.r, q.c)) continue;
+      if (taken[qk]) continue;
+      taken[qk] = true;
       out.push(q);
     }
     return out;

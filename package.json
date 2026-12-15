@@ -34,7 +34,10 @@
     "trace": "node dev/trace.js",
     "perf": "node dev/perf.js",
     "sweep": "node dev/sweep.js",
-    "test:all": "npm run lint && npm test && npm run playtest && npm run sweep"
+    "test:all": "npm run lint && npm test && npm run playtest && npm run sweep",
+    "text-audit": "node dev/text-audit.js",
+    "trivial": "node dev/trivial.js",
+    "score-model": "node dev/score-model.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.0",
