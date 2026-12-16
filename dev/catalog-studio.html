@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Katalog stüdyosu</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  html, body { background: transparent; margin: 0; }
+  body { padding: 12px; }
+  #studio { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .cell { width: 150px; height: 150px; position: relative; }
+  /* oyun tahtasındaki karo ölçüsünü sabitle */
+  #studio .tile { position: relative; width: 150px; height: 150px; transition: none; will-change: auto; }
+  #studio .tile img { filter: drop-shadow(0 1px 1px rgba(90, 80, 60, .25)) drop-shadow(0 7px 8px rgba(110, 120, 140, .28)) drop-shadow(0 0 8px rgba(255, 255, 255, .9)); }
+  #studio .tile.special img { filter: drop-shadow(0 0 12px rgba(255, 236, 158, .95)) drop-shadow(0 0 22px rgba(232, 199, 102, .6)) drop-shadow(0 6px 7px rgba(110, 120, 140, .3)); }
+  /* joker ikonu: katalogda tek başına kartta duracak; gölge/çerçeve yok */
+  .bwrap { width: 132px; height: 132px; display: grid; place-items: center; }
+  .bwrap .booster { width: 132px; min-width: 0; padding: 0; }
+  .bwrap .booster-plate {
+    max-width: none; width: 132px; height: 132px; aspect-ratio: auto;
+    background: none; border: 0; box-shadow: none; border-radius: 0;
+  }
+  .bwrap .booster-icon { font-size: 5.4rem; line-height: 1; filter: drop-shadow(0 6px 8px rgba(90, 70, 20, .28)); }
+  .bwrap .booster-count { display: none; }
+</style></head>
+<body>
+<div id="studio"></div>
+<script src="../js/data.js"></script>
+<script src="../js/render.js"></script>
+<script>
+(function () {
+  var D = window.BaklavaData;
+  var R = window.BaklavaRender;
+  var host = document.getElementById('studio');
+
+  function tile(id, cls, inner, sweetIdx, special) {
+    var el = document.createElement('div');
+    el.className = 'cell';
+    var t = document.createElement('div');
+    t.id = id;
+    t.className = 'tile ' + cls;
+    if (sweetIdx != null) {
+      var img = document.createElement('img');
+      img.src = R.sprite(sweetIdx, special || null);
+      img.alt = '';
+      t.appendChild(img);
+    }
+    if (inner) t.insertAdjacentHTML('beforeend', inner);
+    el.appendChild(t);
+    host.appendChild(el);
+    return t;
+  }
+
+  R.preload().then(function () { return R.whenReady(); }).then(function () {
+    /* engeller (oyun içi createTile ile aynı yapı) */
+    tile('t-jelly1', 'candy', '<span class="jelly jelly-1"></span>', 0);
+    tile('t-jelly2', 'candy', '<span class="jelly jelly-2"></span>', 2);
+    tile('t-chain', 'candy', '<span class="chain"></span>', 1);
+    tile('t-rock2', 'blocker rock rock-2', '<span class="rock-shape"></span>');
+    tile('t-rock1', 'blocker rock rock-1', '<span class="rock-shape"></span>');
+    tile('t-caramel', 'blocker caramel', '<span class="caramel-fill"></span>');
+    tile('t-ing', 'ingredient', '<span class="ing-shape"></span>');
+
+    /* özel tatlılar (render.js süslemeleriyle) */
+    tile('t-sp-row', 'candy special', '', 0, 'row');
+    tile('t-sp-col', 'candy special', '', 3, 'col');
+    tile('t-sp-burst', 'candy special', '', 4, 'burst');
+    tile('t-sp-color', 'candy special', '', 2, 'color');
+
+    /* joker plakaları (renderBoosters ile aynı yapı) */
+    D.boosters.forEach(function (b) {
+      var w = document.createElement('div');
+      w.className = 'bwrap';
+      var isAd = b.id === 'kahve5';
+      w.innerHTML = '<button class="booster' + (isAd ? ' is-ad' : '') + '" type="button">' +
+        '<span class="booster-plate" id="b-' + b.id + '">' +
+          '<span class="booster-icon" aria-hidden="true">' + b.icon + '</span>' +
+          '<span class="booster-count">' + (isAd ? '+5' : '1') + '</span>' +
+        '</span></button>';
+      host.appendChild(w);
+    });
+
+    window.__studioReady = true;
+  });
+})();
+</script>
+</body></html>

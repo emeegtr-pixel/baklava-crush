@@ -38,7 +38,7 @@
     "text-audit": "node dev/text-audit.js",
     "trivial": "node dev/trivial.js",
     "score-model": "node dev/score-model.js",
-    "catalog": "node dev/make-catalog.js",
+    "catalog": "node dev/make-catalog-art.js && node dev/make-catalog.js",
     "catalog:check": "node dev/check-catalog.js"
   },
   "dependencies": {

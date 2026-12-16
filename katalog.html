@@ -81,6 +81,17 @@
     text-shadow: 0 1px 0 #fff;
   }
   header.kapak .alt { color: var(--soluk); font-style: italic; font-size: 1.08rem; margin: 0 0 20px; }
+  .lezzet-seridi { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 auto 22px; max-width: 560px; }
+  .lezzet-seridi span {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: grid; place-items: center; padding: 6px;
+    background: radial-gradient(circle at 36% 28%, #fffdf6, #f3e4bd 70%, #dfc58a 100%);
+    border: 2px solid #fffaf0;
+    box-shadow: 0 7px 16px rgba(70, 50, 15, .26);
+    transition: transform .18s ease;
+  }
+  .lezzet-seridi span:hover { transform: translateY(-3px) scale(1.06); }
+  .lezzet-seridi img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .etiketler { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .etiket {
     border: 1px solid var(--cizgi-koyu);
@@ -178,6 +189,80 @@
   .tatli-ad { display: flex; align-items: center; gap: 10px; }
   .tatli-ad img { width: 34px; height: 34px; object-fit: contain; }
 
+  /* ---------- oyun içi görsellerle zengin kartlar ---------- */
+  .kart-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
+  .ozellik {
+    position: relative;
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 18px 16px 14px;
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(90, 70, 20, .08);
+    overflow: hidden;
+  }
+  .ozellik::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 140% at 0% 50%, var(--ton, #f3ead2) 0%, rgba(255, 253, 248, 0) 62%);
+    pointer-events: none;
+  }
+  .oz-gorsel {
+    position: relative; z-index: 1;
+    flex: 0 0 auto;
+    width: 96px; height: 96px;
+    display: grid; place-items: center;
+    border-radius: 22px;
+    background: radial-gradient(90% 90% at 42% 34%, rgba(255, 255, 255, .92) 0%, rgba(255, 250, 238, .55) 55%, rgba(255, 244, 224, .15) 100%);
+    border: 1px solid rgba(214, 194, 156, .75);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(110, 80, 25, .08);
+  }
+  .oz-gorsel img { max-width: 100%; max-height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(80, 60, 20, .22)); }
+  .oz-gorsel.cift img { position: absolute; width: 74%; }
+  .oz-gorsel.cift img:first-child { transform: translate(-16%, -12%) scale(.9); }
+  .oz-gorsel.cift img:last-child { transform: translate(14%, 10%); }
+  .oz-metin { position: relative; z-index: 1; min-width: 0; }
+  .oz-metin b { display: block; font-family: Georgia, serif; font-size: 1.04rem; color: var(--altin-koyu); margin-bottom: 3px; }
+  .oz-metin span { display: block; font-size: .82rem; color: var(--soluk); line-height: 1.48; }
+  .oz-metin i { display: block; font-style: normal; font-size: .78rem; color: var(--murekkep); margin-top: 5px; opacity: .82; }
+  .oz-alt { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: var(--altin-koyu); background: #fff6dc; border: 1px solid var(--cizgi-koyu); border-radius: 999px; padding: 1px 9px; }
+  .oz-alt b { font-family: inherit; font-size: inherit; color: inherit; margin: 0; }
+
+  /* tatlı vitrini */
+  .tatli-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; margin-top: 20px; }
+  .tatli-kart {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--kart); border: 1px solid var(--cizgi); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(90, 70, 20, .08);
+  }
+  .tk-sahne {
+    position: relative; height: 158px; display: grid; place-items: center;
+    background: radial-gradient(90% 90% at 50% 46%, #fffdf8 0%, var(--ton, #f3ead2) 100%);
+    border-bottom: 1px solid var(--cizgi);
+  }
+  .tk-sahne img { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(80, 60, 20, .26)); }
+  .tk-govde { padding: 13px 15px 15px; display: flex; flex-direction: column; flex: 1; }
+  .tk-govde b { font-family: Georgia, serif; font-size: 1.05rem; color: var(--altin-koyu); }
+  .tk-govde span { font-size: .8rem; color: var(--soluk); margin-top: 3px; line-height: 1.45; }
+  .tk-ozel { margin-top: 10px; display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; font-size: .68rem; font-weight: 700; color: #7a5c10; background: #fff4d2; border: 1px solid var(--cizgi-koyu); border-radius: 999px; padding: 2px 10px; }
+  .tk-dunya { margin-top: 8px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--altin); font-weight: 700; }
+
+  /* dünya kartındaki tatlı rozeti */
+  .dk-tatli {
+    position: absolute; right: 10px; bottom: -18px; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fffdf6, #f3e4bd 70%, #dfc58a 100%);
+    border: 2px solid #fffaf0; box-shadow: 0 5px 12px rgba(70, 50, 15, .3);
+    display: grid; place-items: center; padding: 4px;
+  }
+  .dk-tatli img { width: 100%; height: 100%; object-fit: contain; }
+  .dk-fon { position: relative; }
+
+  /* joker plakası */
+  .joker-ad { display: flex; align-items: center; gap: 12px; }
+  /* joker emojileri küçük kaldı: plaka içinde büyüt, aynı ışıklı kutu */
+  .joker-ad img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(90, 70, 20, .2)); }
+  .joker-ad b { display: block; }
+  .altin-simge { font-size: .86rem; font-weight: 700; }
+
   footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--cizgi); color: var(--soluk); font-size: .78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   footer code { background: var(--kagit-koyu); padding: 1px 6px; border-radius: 5px; font-size: .74rem; color: var(--altin-koyu); }
 
@@ -221,6 +306,15 @@
       <img class="logo" src="assets/brand/logo-master.png" alt="Baklava Crush logosu">
       <h1>Baklava Crush</h1>
       <p class="alt">Sarayın Büyülü Lezzetleri</p>
+      <div class="lezzet-seridi" aria-hidden="true">
+        <span title="Baklava Dilimi"><img src="assets/sweets/baklava.png" alt=""></span>
+        <span title="Fıstıklı Lokum"><img src="assets/sweets/fistikLokum.png" alt=""></span>
+        <span title="Fıstık Ezmesi"><img src="assets/sweets/fistikEzmesi.png" alt=""></span>
+        <span title="Künefe"><img src="assets/sweets/kunefe.png" alt=""></span>
+        <span title="Kestane Şekeri"><img src="assets/sweets/kestane.png" alt=""></span>
+        <span title="Tulumba Tatlısı"><img src="assets/sweets/tulumba.png" alt=""></span>
+        <span title="Revani"><img src="assets/sweets/revani.png" alt=""></span>
+      </div>
       <div class="etiketler">
         <span class="etiket">500 bölüm</span>
         <span class="etiket">10 dünya</span>
@@ -237,7 +331,7 @@
   <div class="ekranlar">
     <figure class="tel">
       <div class="tel-cerceve"><img src="assets/appstore/shots/6.9/01-harita.png" alt="Saray Haritası" loading="lazy"></div>
-      <figcaption><b>Saray Haritası</b><span>Kıvrımlı altın yol, dünya levhaları, kilitli ve açık bölümler.</span></figcaption>
+      <figcaption><b>Saray Haritası</b><span>Ufka akan 2.5D perspektif yol, paralaks bahçe katmanları, altın madalyonlar.</span></figcaption>
     </figure>
     <figure class="tel">
       <div class="tel-cerceve"><img src="assets/appstore/shots/6.9/02-bolum.png" alt="Bölüm ekranı" loading="lazy"></div>
@@ -269,7 +363,7 @@
     </figure>
     <figure class="tel">
       <div class="tel-cerceve"><img src="assets/appstore/shots/6.9/06-harita-6.png" alt="Dünya 6 · Sultan Sofrası" loading="lazy"></div>
-      <figcaption><b>Dünya 6 · Sultan Sofrası</b><span>On dünyanın her biri kendi fonu ve paletiyle.</span></figcaption>
+      <figcaption><b>Dünya 6 · Sultan Sofrası</b><span>On dünyanın her biri kendi gökyüzü, ufuk manzarası ve paletiyle.</span></figcaption>
     </figure>
     <figure class="tel">
       <div class="tel-cerceve"><img src="assets/appstore/shots/6.9/07-gunluk-gorev.png" alt="Günlük görevler" loading="lazy"></div>
@@ -282,7 +376,7 @@
   <p class="giris">Harita on dünyaya bölünmüştür. Her dünyanın kendi fonu, rengi ve o dünyaya özgü bölüm adları vardır.</p>
   <div class="dunyalar">
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-01.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-01.jpg')"><span class="dk-tatli" title="Baklava Dilimi"><img src="assets/sweets/baklava.png" alt="Baklava Dilimi" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 1</span>
         <h3>Saray Bahçesi</h3>
@@ -295,7 +389,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-02.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-02.jpg')"><span class="dk-tatli" title="Fıstıklı Lokum"><img src="assets/sweets/fistikLokum.png" alt="Fıstıklı Lokum" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 2</span>
         <h3>Baklava Avlusu</h3>
@@ -308,7 +402,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-03.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-03.jpg')"><span class="dk-tatli" title="Fıstık Ezmesi"><img src="assets/sweets/fistikEzmesi.png" alt="Fıstık Ezmesi" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 3</span>
         <h3>Künefe Bahçesi</h3>
@@ -321,7 +415,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-04.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-04.jpg')"><span class="dk-tatli" title="Künefe"><img src="assets/sweets/kunefe.png" alt="Künefe" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 4</span>
         <h3>Şerbetli Tatlılar Çarşısı</h3>
@@ -334,7 +428,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-05.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-05.jpg')"><span class="dk-tatli" title="Kestane Şekeri"><img src="assets/sweets/kestane.png" alt="Kestane Şekeri" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 5</span>
         <h3>Lokum ve Helva Sarayı</h3>
@@ -347,7 +441,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-06.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-06.jpg')"><span class="dk-tatli" title="Tulumba Tatlısı"><img src="assets/sweets/tulumba.png" alt="Tulumba Tatlısı" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 6</span>
         <h3>Sultan Sofrası</h3>
@@ -360,7 +454,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-07.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-07.jpg')"><span class="dk-tatli" title="Revani"><img src="assets/sweets/revani.png" alt="Revani" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 7</span>
         <h3>İstanbul Sarayları</h3>
@@ -373,7 +467,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-08.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-08.jpg')"><span class="dk-tatli" title="Baklava Dilimi"><img src="assets/sweets/baklava.png" alt="Baklava Dilimi" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 8</span>
         <h3>Şekerleme Diyarı</h3>
@@ -386,7 +480,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-09.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-09.jpg')"><span class="dk-tatli" title="Fıstık Ezmesi"><img src="assets/sweets/fistikEzmesi.png" alt="Fıstık Ezmesi" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 9</span>
         <h3>Harem Bahçeleri</h3>
@@ -399,7 +493,7 @@
       </div>
     </article>
     <article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('assets/map/world-10.jpg')"></div>
+      <div class="dk-fon" style="background-image:url('assets/map/world-10.jpg')"><span class="dk-tatli" title="Kestane Şekeri"><img src="assets/sweets/kestane.png" alt="Kestane Şekeri" loading="lazy"></span></div>
       <div class="dk-govde">
         <span class="dk-no">Dünya 10</span>
         <h3>Büyük Sultan Sarayı</h3>
@@ -479,106 +573,170 @@
   <h2 id="engeller">Engeller ve hedefler <small>beş engel türü</small></h2>
   <div class="cizgi"></div>
   <p class="giris">Her engel ilk kez karşına çıktığında oyun kısa bir tanıtım kartı gösterir.</p>
-  <div class="ikili" id="engeller-list">
-    <div class="kutu"><b>Pudra Şekeri</b><span>Tatlının altındaki katman; o kare temizlenince bir kat iner. İki kat pudralı kareler iki vuruş ister.</span></div>
-    <div class="kutu"><b>Zincirli Tatlı</b><span>Zincirli tatlı kaydırılamaz. Onu bir eşleşmenin içine al, zincir kırılır.</span></div>
-    <div class="kutu"><b>Kaya Şekeri</b><span>Taşınmaz; iki vuruş ister. Kenarındaki ya da altındaki eşleşmeler vurur.</span></div>
-    <div class="kutu"><b>Karamel</b><span>Taşınmaz blok; zamanla geri yayılır. Yanında eşleşme kur, blok kırılır.</span></div>
-    <div class="kutu"><b>Kaymak</b><span>Aşağı iner; en alta ulaşınca toplanır. Altındaki tatlıları temizle ya da yana kaydır.</span></div>
+  <div class="kart-izgara" id="engeller-list">
+    <article class="kutu ozellik" style="--ton:#dff0ff">
+      <div class="oz-gorsel cift" aria-hidden="true"><img src="assets/catalog/goal-jelly1.png" alt="" loading="lazy"><img src="assets/catalog/goal-jelly2.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Pudra Şekeri</b><span>Tatlının altındaki katman; o kare temizlenince bir kat iner.</span><i>İki kat pudralı kareler iki vuruş ister.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#e8ecf3">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/goal-chain.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Zincirli Tatlı</b><span>Zincirli tatlı kaydırılamaz.</span><i>Onu bir eşleşmenin içine al, zincir kırılır.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#e6e9f2">
+      <div class="oz-gorsel cift" aria-hidden="true"><img src="assets/catalog/goal-rock1.png" alt="" loading="lazy"><img src="assets/catalog/goal-rock2.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Kaya Şekeri</b><span>Taşınmaz; iki vuruş ister.</span><i>Kenarındaki ya da altındaki eşleşmeler vurur.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#fbe6c6">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/goal-caramel.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Karamel</b><span>Taşınmaz blok; zamanla geri yayılır.</span><i>Yanında eşleşme kur, blok kırılır.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f7eedd">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/goal-ing.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Kaymak</b><span>Aşağı iner; en alta ulaşınca toplanır.</span><i>Altındaki tatlıları temizle ya da yana kaydır.</i></div>
+    </article>
   </div>
 
   <h2 id="ozel">Özel tatlılar <small>dörtlü ve beşli eşleşmelerden doğar</small></h2>
   <div class="cizgi"></div>
-  <div class="ikili" id="ozel-list">
-    <div class="kutu"><b>Şeritli tatlı</b><span>Dörtlü eşleşme. Satırı ya da sütunu temizler.</span></div>
-    <div class="kutu"><b>Bomba</b><span>L/T kesişimi. 3×3 alanı iki kez patlatır.</span></div>
-    <div class="kutu"><b>Renk bombası</b><span>Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.</span></div>
-    <div class="kutu"><b>Büyük kombinler</b><span>Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.</span></div>
+  <div class="kart-izgara" id="ozel-list">
+    <article class="kutu ozellik" style="--ton:#fff2cc">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/special-row.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Şeritli tatlı</b><i>Dörtlü eşleşme. Satırı ya da sütunu temizler.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#ffe7bf">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/special-burst.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Bomba</b><i>L/T kesişimi. 3×3 alanı iki kez patlatır.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f3e4ff">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/special-color.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Renk bombası</b><i>Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.</i></div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#e4f5e0">
+      <div class="oz-gorsel cift" aria-hidden="true"><img src="assets/catalog/special-col.png" alt="" loading="lazy"><img src="assets/catalog/special-row.png" alt="" loading="lazy"></div>
+      <div class="oz-metin"><b>Büyük kombinler</b><i>Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.</i></div>
+    </article>
   </div>
 
   <h2 id="tatlilar">Yedi tatlı <small>oyunun tüm taşları</small></h2>
   <div class="cizgi"></div>
-  <div class="tablo-sar" id="tatlilar-tablo">
-    <table>
-      <thead><tr><th>Tatlı</th><th>Kısa not</th><th>Hangi dünyada tanışılır</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/baklava.png" alt=""><b>Baklava Dilimi</b></div></td>
-          <td class="sub">Kırk kat yufka</td>
-          <td class="sub">Saray Bahçesi</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/fistikLokum.png" alt=""><b>Fıstıklı Lokum</b></div></td>
-          <td class="sub">Antep fıstığı</td>
-          <td class="sub">Baklava Avlusu</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/fistikEzmesi.png" alt=""><b>Fıstık Ezmesi</b></div></td>
-          <td class="sub">Rulo fıstıklı</td>
-          <td class="sub">Künefe Bahçesi</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/kunefe.png" alt=""><b>Künefe</b></div></td>
-          <td class="sub">Peynirli künefe</td>
-          <td class="sub">Şerbetli Tatlılar Çarşısı</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/kestane.png" alt=""><b>Kestane Şekeri</b></div></td>
-          <td class="sub">Karamel kahve</td>
-          <td class="sub">Lokum ve Helva Sarayı</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/tulumba.png" alt=""><b>Tulumba Tatlısı</b></div></td>
-          <td class="sub">Şerbetli halka</td>
-          <td class="sub">Sultan Sofrası</td>
-        </tr>
-        <tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/revani.png" alt=""><b>Revani</b></div></td>
-          <td class="sub">Şerbetli irmik</td>
-          <td class="sub">İstanbul Sarayları</td>
-        </tr>
-      </tbody>
-    </table>
+  <p class="giris">Tahtadaki her taş, gerçek bir Türk tatlısının fotoğrafik render’ıdır; özel eşleşmelerde aynı görselin üstüne şerit, bomba ya da renk halkası biner.</p>
+  <div class="tatli-izgara" id="tatlilar-tablo">
+    <article class="tatli-kart" style="--ton:#e3f2e0">
+      <div class="tk-sahne"><img src="assets/sweets/baklava.png" alt="Baklava Dilimi" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Baklava Dilimi</b>
+        <span>Kırk kat yufka</span>
+        <span class="tk-ozel">✦ Baklava Yağması</span>
+        <span class="tk-dunya">İlk kez: Saray Bahçesi</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#fbe9c4">
+      <div class="tk-sahne"><img src="assets/sweets/fistikLokum.png" alt="Fıstıklı Lokum" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Fıstıklı Lokum</b>
+        <span>Antep fıstığı</span>
+        <span class="tk-ozel">✦ Fıstık Patlaması</span>
+        <span class="tk-dunya">İlk kez: Baklava Avlusu</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#f7e4c8">
+      <div class="tk-sahne"><img src="assets/sweets/fistikEzmesi.png" alt="Fıstık Ezmesi" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Fıstık Ezmesi</b>
+        <span>Rulo fıstıklı</span>
+        <span class="tk-ozel">✦ Ezme Sağanağı</span>
+        <span class="tk-dunya">İlk kez: Künefe Bahçesi</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#f6e0ea">
+      <div class="tk-sahne"><img src="assets/sweets/kunefe.png" alt="Künefe" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Künefe</b>
+        <span>Peynirli künefe</span>
+        <span class="tk-ozel">✦ Künefe Kasırgası</span>
+        <span class="tk-dunya">İlk kez: Şerbetli Tatlılar Çarşısı</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#f3e6f7">
+      <div class="tk-sahne"><img src="assets/sweets/kestane.png" alt="Kestane Şekeri" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Kestane Şekeri</b>
+        <span>Karamel kahve</span>
+        <span class="tk-ozel">✦ Kestane Kasırgası</span>
+        <span class="tk-dunya">İlk kez: Lokum ve Helva Sarayı</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#fbe6c8">
+      <div class="tk-sahne"><img src="assets/sweets/tulumba.png" alt="Tulumba Tatlısı" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Tulumba Tatlısı</b>
+        <span>Şerbetli halka</span>
+        <span class="tk-ozel">✦ Tulumba Fırtınası</span>
+        <span class="tk-dunya">İlk kez: Sultan Sofrası</span>
+      </div>
+    </article>
+    <article class="tatli-kart" style="--ton:#dcecf7">
+      <div class="tk-sahne"><img src="assets/sweets/revani.png" alt="Revani" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>Revani</b>
+        <span>Şerbetli irmik</span>
+        <span class="tk-ozel">✦ Revani Rüzgârı</span>
+        <span class="tk-dunya">İlk kez: İstanbul Sarayları</span>
+      </div>
+    </article>
   </div>
 
   <h2 id="jokerler">Jokerler <small>zorlandığında yardıma gelen altı tatlı</small></h2>
   <div class="cizgi"></div>
-  <div class="tablo-sar" id="jokerler-tablo">
-    <table>
-      <thead><tr><th>Joker</th><th>Ne yapar</th><th>Altın</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><b>Merdane</b><div class="sub">Saray Merdanesi</div></td>
-          <td>Seçtiğin tek tatlıyı ya da engeli kırar.</td>
-          <td class="num">90 🪙</td>
-        </tr>
-        <tr>
-          <td><b>Kahve</b><div class="sub">Közde Kahve</div></td>
-          <td>İki komşu tatlıyı hamle harcamadan yer değiştirir.</td>
-          <td class="num">120 🪙</td>
-        </tr>
-        <tr>
-          <td><b>Şerbet</b><div class="sub">Şerbet Yağmuru</div></td>
-          <td>Seçtiğin tatlıdan geçen satırı ve sütunu temizler.</td>
-          <td class="num">150 🪙</td>
-        </tr>
-        <tr>
-          <td><b>Tepsi</b><div class="sub">Altın Tepsi</div></td>
-          <td>Seçtiğin tatlının üstüne renk bombası koyar.</td>
-          <td class="num">200 🪙</td>
-        </tr>
-        <tr>
-          <td><b>Havan</b><div class="sub">Fıstık Havanı</div></td>
-          <td>Seçtiğin 3×3 alanı patlatır.</td>
-          <td class="num">170 🪙</td>
-        </tr>
-        <tr>
-          <td><b>+5</b><div class="sub">Ekstra Hamle Kahvesi</div></td>
-          <td>Bitince 5 ekstra hamle verir.</td>
-          <td class="num">110 🪙</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="kart-izgara" id="jokerler-tablo">
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-merdane.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Saray Merdanesi</b>
+        <i>Seçtiğin tek tatlıyı ya da engeli kırar.</i>
+        <span class="oz-alt">🪙 90 altın</span>
+      </div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-kahve.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Közde Kahve</b>
+        <i>İki komşu tatlıyı hamle harcamadan yer değiştirir.</i>
+        <span class="oz-alt">🪙 120 altın</span>
+      </div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-serbet.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Şerbet Yağmuru</b>
+        <i>Seçtiğin tatlıdan geçen satırı ve sütunu temizler.</i>
+        <span class="oz-alt">🪙 150 altın</span>
+      </div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-tepsi.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Altın Tepsi</b>
+        <i>Seçtiğin tatlının üstüne renk bombası koyar.</i>
+        <span class="oz-alt">🪙 200 altın</span>
+      </div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-havan.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Fıstık Havanı</b>
+        <i>Seçtiğin 3×3 alanı patlatır.</i>
+        <span class="oz-alt">🪙 170 altın</span>
+      </div>
+    </article>
+    <article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-kahve5.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>Ekstra Hamle Kahvesi</b>
+        <i>Bitince 5 ekstra hamle verir.</i>
+        <span class="oz-alt">🪙 110 altın</span>
+      </div>
+    </article>
   </div>
 
   <h2 id="olcum">Doğrulama <small>ölçümle kanıtlanan sonuçlar</small></h2>

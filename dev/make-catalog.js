@@ -28,7 +28,7 @@ const D = win.BaklavaData;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const SHOTS = [
-  { f: '01-harita', t: 'Saray Haritası', d: 'Kıvrımlı altın yol, dünya levhaları, kilitli ve açık bölümler.' },
+  { f: '01-harita', t: 'Saray Haritası', d: 'Ufka akan 2.5D perspektif yol, paralaks bahçe katmanları, altın madalyonlar.' },
   { f: '02-bolum', t: 'Bölüm ekranı', d: 'Puan, hamle, hedef çipleri ve gerçek tatlı render’ları.' },
   { f: '08-yeni-hedef', t: 'Yeni hedef tanıtımı', d: 'Her engel ilk kez çıktığında kısa bir kart anlatır.' },
   { f: '03-engel', t: 'Engeller', d: 'Pudra şekeri, zincir, kaya şekeri, karamel ve kaymak.' },
@@ -36,24 +36,36 @@ const SHOTS = [
   { f: '05-bolum-sonu', t: 'Bölüm sonu', d: 'Yıldızlar, kalan hamle ödülü, günlük görev ilerlemesi.' },
   { f: '09-sekerleme', t: 'Şekerleme Diyarı · Dünya 8', d: 'Pastel fon, çift kat pudra, zincir.' },
   { f: '10-buyuk-saray', t: 'Büyük Sultan Sarayı · Dünya 10', d: 'Final dünyası: pudra, karamel ve kaya bir arada.' },
-  { f: '06-harita-6', t: 'Dünya 6 · Sultan Sofrası', d: 'On dünyanın her biri kendi fonu ve paletiyle.' },
+  { f: '06-harita-6', t: 'Dünya 6 · Sultan Sofrası', d: 'On dünyanın her biri kendi gökyüzü, ufuk manzarası ve paletiyle.' },
   { f: '07-gunluk-gorev', t: 'Günlük görevler', d: 'Üç görev, gece yarısı yenilenir, altın ödüllü.' }
 ];
 
 const GOALS = [
-  { ad: 'Pudra Şekeri', k: 'jelly', ne: 'Tatlının altındaki katman; o kare temizlenince bir kat iner.', nasil: 'İki kat pudralı kareler iki vuruş ister.' },
-  { ad: 'Zincirli Tatlı', k: 'chain', ne: 'Zincirli tatlı kaydırılamaz.', nasil: 'Onu bir eşleşmenin içine al, zincir kırılır.' },
-  { ad: 'Kaya Şekeri', k: 'rock', ne: 'Taşınmaz; iki vuruş ister.', nasil: 'Kenarındaki ya da altındaki eşleşmeler vurur.' },
-  { ad: 'Karamel', k: 'caramel', ne: 'Taşınmaz blok; zamanla geri yayılır.', nasil: 'Yanında eşleşme kur, blok kırılır.' },
-  { ad: 'Kaymak', k: 'ingredient', ne: 'Aşağı iner; en alta ulaşınca toplanır.', nasil: 'Altındaki tatlıları temizle ya da yana kaydır.' }
+  { ad: 'Pudra Şekeri', k: 'jelly', imgs: ['goal-jelly1', 'goal-jelly2'], ton: '#dff0ff',
+    ne: 'Tatlının altındaki katman; o kare temizlenince bir kat iner.', nasil: 'İki kat pudralı kareler iki vuruş ister.' },
+  { ad: 'Zincirli Tatlı', k: 'chain', imgs: ['goal-chain'], ton: '#e8ecf3',
+    ne: 'Zincirli tatlı kaydırılamaz.', nasil: 'Onu bir eşleşmenin içine al, zincir kırılır.' },
+  { ad: 'Kaya Şekeri', k: 'rock', imgs: ['goal-rock1', 'goal-rock2'], ton: '#e6e9f2',
+    ne: 'Taşınmaz; iki vuruş ister.', nasil: 'Kenarındaki ya da altındaki eşleşmeler vurur.' },
+  { ad: 'Karamel', k: 'caramel', imgs: ['goal-caramel'], ton: '#fbe6c6',
+    ne: 'Taşınmaz blok; zamanla geri yayılır.', nasil: 'Yanında eşleşme kur, blok kırılır.' },
+  { ad: 'Kaymak', k: 'ingredient', imgs: ['goal-ing'], ton: '#f7eedd',
+    ne: 'Aşağı iner; en alta ulaşınca toplanır.', nasil: 'Altındaki tatlıları temizle ya da yana kaydır.' }
 ];
 
 const SPECIALS = [
-  { ad: 'Şeritli tatlı', nasil: 'Dörtlü eşleşme. Satırı ya da sütunu temizler.' },
-  { ad: 'Bomba', nasil: 'L/T kesişimi. 3×3 alanı iki kez patlatır.' },
-  { ad: 'Renk bombası', nasil: 'Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.' },
-  { ad: 'Büyük kombinler', nasil: 'Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.' }
+  { ad: 'Şeritli tatlı', img: 'special-row', ton: '#fff2cc', nasil: 'Dörtlü eşleşme. Satırı ya da sütunu temizler.' },
+  { ad: 'Bomba', img: 'special-burst', ton: '#ffe7bf', nasil: 'L/T kesişimi. 3×3 alanı iki kez patlatır.' },
+  { ad: 'Renk bombası', img: 'special-color', ton: '#f3e4ff', nasil: 'Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.' },
+  { ad: 'Büyük kombinler', imgs: ['special-col', 'special-row'], ton: '#e4f5e0', nasil: 'Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.' }
 ];
+
+/* dünya tonları: tatlı/engel kartlarının arka ışığı için */
+const REGION_TONE = {
+  bahce: '#e3f2e0', baklava: '#fbe9c4', kunefe: '#f7e4c8', serbet: '#f6e0ea',
+  lokum: '#f3e6f7', sofra: '#fbe6c8', istanbul: '#dcecf7', sekerleme: '#fde4f0',
+  harem: '#f0e4f6', ulusaray: '#fbf0d5'
+};
 
 const TATLI_NOTLARI = [
   ['Baklava', 'Kırk kat yufka, Antep fıstığı'],
@@ -70,8 +82,11 @@ function worldCards() {
   return D.regions.map((r) => {
     let timedN = 0;
     for (let n = r.from; n <= r.to; n++) if (D.generateLevel(n).timed) timedN++;
+    const sw = D.sweets[r.sweetStart];
     return `<article class="dunya-kart">
-      <div class="dk-fon" style="background-image:url('${esc(r.bgImage)}')"></div>
+      <div class="dk-fon" style="background-image:url('${esc(r.bgImage)}')">${
+        sw && sw.photo ? `<span class="dk-tatli" title="${esc(sw.name)}"><img src="assets/sweets/${esc(sw.photo)}.png" alt="${esc(sw.name)}" loading="lazy"></span>` : ''
+      }</div>
       <div class="dk-govde">
         <span class="dk-no">Dünya ${r.index}</span>
         <h3>${esc(r.name)}</h3>
@@ -197,6 +212,17 @@ const html = `<!DOCTYPE html>
     text-shadow: 0 1px 0 #fff;
   }
   header.kapak .alt { color: var(--soluk); font-style: italic; font-size: 1.08rem; margin: 0 0 20px; }
+  .lezzet-seridi { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 auto 22px; max-width: 560px; }
+  .lezzet-seridi span {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: grid; place-items: center; padding: 6px;
+    background: radial-gradient(circle at 36% 28%, #fffdf6, #f3e4bd 70%, #dfc58a 100%);
+    border: 2px solid #fffaf0;
+    box-shadow: 0 7px 16px rgba(70, 50, 15, .26);
+    transition: transform .18s ease;
+  }
+  .lezzet-seridi span:hover { transform: translateY(-3px) scale(1.06); }
+  .lezzet-seridi img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .etiketler { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .etiket {
     border: 1px solid var(--cizgi-koyu);
@@ -294,6 +320,80 @@ const html = `<!DOCTYPE html>
   .tatli-ad { display: flex; align-items: center; gap: 10px; }
   .tatli-ad img { width: 34px; height: 34px; object-fit: contain; }
 
+  /* ---------- oyun içi görsellerle zengin kartlar ---------- */
+  .kart-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
+  .ozellik {
+    position: relative;
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 18px 16px 14px;
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(90, 70, 20, .08);
+    overflow: hidden;
+  }
+  .ozellik::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 140% at 0% 50%, var(--ton, #f3ead2) 0%, rgba(255, 253, 248, 0) 62%);
+    pointer-events: none;
+  }
+  .oz-gorsel {
+    position: relative; z-index: 1;
+    flex: 0 0 auto;
+    width: 96px; height: 96px;
+    display: grid; place-items: center;
+    border-radius: 22px;
+    background: radial-gradient(90% 90% at 42% 34%, rgba(255, 255, 255, .92) 0%, rgba(255, 250, 238, .55) 55%, rgba(255, 244, 224, .15) 100%);
+    border: 1px solid rgba(214, 194, 156, .75);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(110, 80, 25, .08);
+  }
+  .oz-gorsel img { max-width: 100%; max-height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(80, 60, 20, .22)); }
+  .oz-gorsel.cift img { position: absolute; width: 74%; }
+  .oz-gorsel.cift img:first-child { transform: translate(-16%, -12%) scale(.9); }
+  .oz-gorsel.cift img:last-child { transform: translate(14%, 10%); }
+  .oz-metin { position: relative; z-index: 1; min-width: 0; }
+  .oz-metin b { display: block; font-family: Georgia, serif; font-size: 1.04rem; color: var(--altin-koyu); margin-bottom: 3px; }
+  .oz-metin span { display: block; font-size: .82rem; color: var(--soluk); line-height: 1.48; }
+  .oz-metin i { display: block; font-style: normal; font-size: .78rem; color: var(--murekkep); margin-top: 5px; opacity: .82; }
+  .oz-alt { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: var(--altin-koyu); background: #fff6dc; border: 1px solid var(--cizgi-koyu); border-radius: 999px; padding: 1px 9px; }
+  .oz-alt b { font-family: inherit; font-size: inherit; color: inherit; margin: 0; }
+
+  /* tatlı vitrini */
+  .tatli-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; margin-top: 20px; }
+  .tatli-kart {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--kart); border: 1px solid var(--cizgi); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(90, 70, 20, .08);
+  }
+  .tk-sahne {
+    position: relative; height: 158px; display: grid; place-items: center;
+    background: radial-gradient(90% 90% at 50% 46%, #fffdf8 0%, var(--ton, #f3ead2) 100%);
+    border-bottom: 1px solid var(--cizgi);
+  }
+  .tk-sahne img { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(80, 60, 20, .26)); }
+  .tk-govde { padding: 13px 15px 15px; display: flex; flex-direction: column; flex: 1; }
+  .tk-govde b { font-family: Georgia, serif; font-size: 1.05rem; color: var(--altin-koyu); }
+  .tk-govde span { font-size: .8rem; color: var(--soluk); margin-top: 3px; line-height: 1.45; }
+  .tk-ozel { margin-top: 10px; display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; font-size: .68rem; font-weight: 700; color: #7a5c10; background: #fff4d2; border: 1px solid var(--cizgi-koyu); border-radius: 999px; padding: 2px 10px; }
+  .tk-dunya { margin-top: 8px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--altin); font-weight: 700; }
+
+  /* dünya kartındaki tatlı rozeti */
+  .dk-tatli {
+    position: absolute; right: 10px; bottom: -18px; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fffdf6, #f3e4bd 70%, #dfc58a 100%);
+    border: 2px solid #fffaf0; box-shadow: 0 5px 12px rgba(70, 50, 15, .3);
+    display: grid; place-items: center; padding: 4px;
+  }
+  .dk-tatli img { width: 100%; height: 100%; object-fit: contain; }
+  .dk-fon { position: relative; }
+
+  /* joker plakası */
+  .joker-ad { display: flex; align-items: center; gap: 12px; }
+  /* joker emojileri küçük kaldı: plaka içinde büyüt, aynı ışıklı kutu */
+  .joker-ad img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(90, 70, 20, .2)); }
+  .joker-ad b { display: block; }
+  .altin-simge { font-size: .86rem; font-weight: 700; }
+
   footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--cizgi); color: var(--soluk); font-size: .78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   footer code { background: var(--kagit-koyu); padding: 1px 6px; border-radius: 5px; font-size: .74rem; color: var(--altin-koyu); }
 
@@ -337,6 +437,9 @@ const html = `<!DOCTYPE html>
       <img class="logo" src="assets/brand/logo-master.png" alt="Baklava Crush logosu">
       <h1>Baklava Crush</h1>
       <p class="alt">Sarayın Büyülü Lezzetleri</p>
+      <div class="lezzet-seridi" aria-hidden="true">
+        ${D.sweets.filter((s) => s.photo).map((s) => `<span title="${esc(s.name)}"><img src="assets/sweets/${esc(s.photo)}.png" alt=""></span>`).join('\n        ')}
+      </div>
       <div class="etiketler">
         <span class="etiket">${D.maxLevel} bölüm</span>
         <span class="etiket">${D.regions.length} dünya</span>
@@ -406,44 +509,55 @@ const html = `<!DOCTYPE html>
   <h2 id="engeller">Engeller ve hedefler <small>beş engel türü</small></h2>
   <div class="cizgi"></div>
   <p class="giris">Her engel ilk kez karşına çıktığında oyun kısa bir tanıtım kartı gösterir.</p>
-  <div class="ikili" id="engeller-list">
-    ${GOALS.map((g) => `<div class="kutu"><b>${esc(g.ad)}</b><span>${esc(g.ne)} ${esc(g.nasil)}</span></div>`).join('\n    ')}
+  <div class="kart-izgara" id="engeller-list">
+    ${GOALS.map((g) => `<article class="kutu ozellik" style="--ton:${g.ton}">
+      <div class="oz-gorsel${g.imgs.length > 1 ? ' cift' : ''}" aria-hidden="true">${g.imgs.map((f) => `<img src="assets/catalog/${f}.png" alt="" loading="lazy">`).join('')}</div>
+      <div class="oz-metin"><b>${esc(g.ad)}</b><span>${esc(g.ne)}</span><i>${esc(g.nasil)}</i></div>
+    </article>`).join('\n    ')}
   </div>
 
   <h2 id="ozel">Özel tatlılar <small>dörtlü ve beşli eşleşmelerden doğar</small></h2>
   <div class="cizgi"></div>
-  <div class="ikili" id="ozel-list">
-    ${SPECIALS.map((s) => `<div class="kutu"><b>${esc(s.ad)}</b><span>${esc(s.nasil)}</span></div>`).join('\n    ')}
+  <div class="kart-izgara" id="ozel-list">
+    ${SPECIALS.map((s) => {
+      const list = s.imgs || [s.img];
+      return `<article class="kutu ozellik" style="--ton:${s.ton}">
+      <div class="oz-gorsel${list.length > 1 ? ' cift' : ''}" aria-hidden="true">${list.map((f) => `<img src="assets/catalog/${f}.png" alt="" loading="lazy">`).join('')}</div>
+      <div class="oz-metin"><b>${esc(s.ad)}</b><i>${esc(s.nasil)}</i></div>
+    </article>`;
+    }).join('\n    ')}
   </div>
 
   <h2 id="tatlilar">Yedi tatlı <small>oyunun tüm taşları</small></h2>
   <div class="cizgi"></div>
-  <div class="tablo-sar" id="tatlilar-tablo">
-    <table>
-      <thead><tr><th>Tatlı</th><th>Kısa not</th><th>Hangi dünyada tanışılır</th></tr></thead>
-      <tbody>
-        ${D.sweets.filter((s) => s.photo).map((s) => `<tr>
-          <td><div class="tatli-ad"><img src="assets/sweets/${esc(s.photo)}.png" alt=""><b>${esc(s.name)}</b></div></td>
-          <td class="sub">${esc(s.note || '')}</td>
-          <td class="sub">${esc((D.regions.find((r) => r.sweetStart === D.sweets.indexOf(s)) || D.regions[0]).name)}</td>
-        </tr>`).join('\n        ')}
-      </tbody>
-    </table>
+  <p class="giris">Tahtadaki her taş, gerçek bir Türk tatlısının fotoğrafik render’ıdır; özel eşleşmelerde aynı görselin üstüne şerit, bomba ya da renk halkası biner.</p>
+  <div class="tatli-izgara" id="tatlilar-tablo">
+    ${D.sweets.filter((s) => s.photo).map((s) => {
+      const idx = D.sweets.indexOf(s);
+      const reg = D.regions.find((r) => r.sweetStart === idx) || D.regions[0];
+      return `<article class="tatli-kart" style="--ton:${REGION_TONE[reg.key] || '#f3ead2'}">
+      <div class="tk-sahne"><img src="assets/sweets/${esc(s.photo)}.png" alt="${esc(s.name)}" loading="lazy"></div>
+      <div class="tk-govde">
+        <b>${esc(s.name)}</b>
+        <span>${esc(s.note || '')}</span>
+        ${s.special ? `<span class="tk-ozel">✦ ${esc(s.special)}</span>` : ''}
+        <span class="tk-dunya">İlk kez: ${esc(reg.name)}</span>
+      </div>
+    </article>`;
+    }).join('\n    ')}
   </div>
 
   <h2 id="jokerler">Jokerler <small>zorlandığında yardıma gelen altı tatlı</small></h2>
   <div class="cizgi"></div>
-  <div class="tablo-sar" id="jokerler-tablo">
-    <table>
-      <thead><tr><th>Joker</th><th>Ne yapar</th><th>Altın</th></tr></thead>
-      <tbody>
-        ${D.boosters.map((b) => `<tr>
-          <td><b>${esc(b.short)}</b><div class="sub">${esc(b.name)}</div></td>
-          <td>${esc(b.desc)}</td>
-          <td class="num">${b.cost} 🪙</td>
-        </tr>`).join('\n        ')}
-      </tbody>
-    </table>
+  <div class="kart-izgara" id="jokerler-tablo">
+    ${D.boosters.map((b) => `<article class="kutu ozellik" style="--ton:#f6ecd4">
+      <div class="oz-gorsel" aria-hidden="true"><img src="assets/catalog/booster-${esc(b.id)}.png" alt="" loading="lazy"></div>
+      <div class="oz-metin">
+        <b>${esc(b.name)}</b>
+        <i>${esc(b.desc)}</i>
+        <span class="oz-alt">🪙 ${b.cost} altın</span>
+      </div>
+    </article>`).join('\n    ')}
   </div>
 
   <h2 id="olcum">Doğrulama <small>ölçümle kanıtlanan sonuçlar</small></h2>

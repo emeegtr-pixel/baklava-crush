@@ -35,7 +35,7 @@ const DIRS = ['css', 'js', 'assets'];
 const SKIP = [/\.map$/, /\.DS_Store$/, /Thumbs\.db$/, /logo-master\.png$/];
 
 /* uygulama paketine girmeyecek klasörler (mağaza görselleri, kaynak dosyalar) */
-const SKIP_DIRS = ['appstore'];
+const SKIP_DIRS = ['appstore', 'catalog'];
 
 function rmrf(p) {
   if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
