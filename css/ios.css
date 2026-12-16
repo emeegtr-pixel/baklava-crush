@@ -515,3 +515,9 @@ html.native-app body.has-banner .map-rail {
 @media (min-width: 721px) {
   html.native-app .game-screen .play-area { max-width: 1120px; }
 }
+
+/* Oyun ekranı: tahta dikeyde tam ortalanınca hedeflerle arasında büyük boşluk
+   kalıyordu. Tahta hedeflerin hemen altından başlasın; artan yer altta kalsın. */
+html.native-app .game-screen .board-column {
+  justify-content: flex-start;
+}

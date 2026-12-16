@@ -1176,7 +1176,9 @@ button { font-family: inherit; }
 /* tatlı jölenin üstünde dursun */
 .tile.candy img { position: relative; z-index: 1; }
 
-/* Zincir — gümüş halkalar */
+/* Zincir — gümüş kilit: köşe kelepçeleri + kıvrımlı çapraz zincir.
+   Eski "koca X" düz çizgileri tatlıyı kesip atıyordu; artık metalin
+   arasından tatlı görünür, halka boğumları zinciri okutur. */
 .tile .chain {
   position: absolute;
   inset: 0;
@@ -1184,25 +1186,44 @@ button { font-family: inherit; }
   z-index: 3;
   border-radius: 26%;
   background:
-    linear-gradient(45deg, transparent 45.5%, rgba(150, 162, 178, .95) 45.5% 54.5%, transparent 54.5%),
-    linear-gradient(-45deg, transparent 45.5%, rgba(150, 162, 178, .95) 45.5% 54.5%, transparent 54.5%);
-  background-size: 100% 100%;
-  box-shadow:
-    inset 0 0 0 3px rgba(184, 195, 209, .95),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 0 12px rgba(90, 102, 120, .5),
-    0 0 10px rgba(255,255,255,.5);
-  opacity: .97;
+    /* köşe kelepçeleri */
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) left 0 top 0 / 30% 11% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) left 0 top 0 / 11% 30% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) right 0 top 0 / 30% 11% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) right 0 top 0 / 11% 30% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) left 0 bottom 0 / 30% 11% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) left 0 bottom 0 / 11% 30% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) right 0 bottom 0 / 30% 11% no-repeat,
+    linear-gradient(#a9b4c4, #dfe6ef 45%, #8e9aad) right 0 bottom 0 / 11% 30% no-repeat;
+  filter: drop-shadow(0 0 1px rgba(60, 72, 90, .6));
+  box-shadow: inset 0 0 0 2px rgba(176, 188, 204, .85), 0 0 8px rgba(255, 255, 255, .45);
 }
+/* zincir çubukları kelepçelerin üstünde dursun */
+.tile .chain::before, .tile .chain::after { z-index: 1; }
+.tile .chain::before,
 .tile .chain::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: 26%;
+  left: 50%; top: 50%;
+  width: 112%; height: 9%;
+  margin: -4.5% 0 0 -56%;
+  border-radius: 99px;
+  /* zincir halkaları: gümüş gövde, koyu boğum, açık orta */
   background:
-    linear-gradient(120deg, rgba(255, 255, 255, .8) 0%, rgba(255,255,255,0) 38%),
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .55), transparent 55%);
+    repeating-linear-gradient(90deg,
+      rgba(90, 102, 120, .9) 0 7%,
+      rgba(214, 222, 234, .97) 7% 13%,
+      rgba(250, 252, 255, .98) 13% 20%,
+      rgba(214, 222, 234, .97) 20% 26%,
+      rgba(90, 102, 120, .9) 26% 33%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 1px rgba(60, 72, 90, .45),
+    0 1px 2px rgba(60, 72, 90, .4);
 }
+.tile .chain::before { transform: rotate(45deg); }
+.tile .chain::after { transform: rotate(-45deg); }
+.tile .chain { background-color: transparent; }
 
 /* Kaya şekeri — yontulmuş taş: açılı yüzey, gümüş-mavi gölge, çatlak */
 .tile.blocker { cursor: default; z-index: 2; }
@@ -2759,3 +2780,147 @@ button { font-family: inherit; }
 /* — Harita: ufuk çizgisi ve ön plan cilası — */
 .wm-skyline { opacity: .34; }
 .wm-far-svg { filter: saturate(.92); }
+
+/* ==========================================================================
+   TASARIM CİLASI 2 — sikke yerleşimi, seviye bandı, joker plakası, ayar anahtarı
+   ========================================================================== */
+/* para birimi simgesi her yerde aynı boyda ve hizada */
+.hud-coins .hp-icon.coin-ico { width: 1.02rem; height: 1.02rem; margin: 0; }
+.game-pill .gp-ico.coin-ico { width: 1.05rem; height: 1.05rem; margin: 0; }
+.modal .stat strong .coin-ico {
+  display: inline-block;
+  width: .92em; height: .92em;
+  margin: 0 0 0 .22em;
+  vertical-align: -.1em;
+  font-size: inherit;
+  letter-spacing: 0;
+  color: transparent;
+}
+.btn .coin-ico, .q-take .coin-ico { width: 1em; height: 1em; margin: 0 0 0 .28em; vertical-align: -.14em; }
+.q-take .coin-ico { margin: 0 0 0 .22em; }
+
+/* kayıt/ödül kutuları: tek kalan kutu satırı kaplasın (boş köşe kalmasın) */
+.modal .stat-grid > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* joker plakası: oyun içi ikonlar daha iri ve sıcak madalyon zemininde */
+.booster-plate {
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #fbf3df 46%, #f0e0bb 78%, #e0c892 100%);
+}
+.booster-icon {
+  font-size: 1.72rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(90, 66, 20, .3));
+}
+.booster.is-ad .booster-icon { font-size: 1.5rem; font-weight: 800; color: #7a5c10; margin-top: -6px; }
+.booster.is-empty .booster-icon { filter: grayscale(.85) opacity(.42); }
+
+/* hedef çipleri: ikon biraz büyüsün, sayı öne çıksın */
+.goal-icon { width: 32px; height: 32px; border-radius: 10px; }
+.goal-icon svg { width: 19px; height: 19px; }
+.goal-count { font-weight: 700; color: #7a5c2a; }
+
+/* ayar satırları: onay kutusu yerine saray altını anahtar */
+.set-row input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 46px; height: 27px;
+  margin: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #dfe4ec, #c9d1dc);
+  border: 1px solid rgba(140, 152, 170, .7);
+  box-shadow: inset 0 2px 4px rgba(90, 100, 118, .3);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+  flex: 0 0 auto;
+}
+.set-row input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fffdf6, #f6ecda 60%, #e3d6bd);
+  box-shadow: 0 2px 4px rgba(70, 60, 40, .35), inset 0 1px 0 #fff;
+  transition: transform .18s cubic-bezier(.3, 1.3, .5, 1), background .18s ease;
+}
+.set-row input[type="checkbox"]:checked {
+  background: linear-gradient(180deg, #f3d57e, #d9a93f);
+  border-color: rgba(138, 104, 18, .7);
+  box-shadow: inset 0 1px 3px rgba(120, 84, 16, .35), 0 0 10px rgba(232, 199, 102, .5);
+}
+.set-row input[type="checkbox"]:checked::after {
+  transform: translateX(19px);
+  background: radial-gradient(circle at 36% 30%, #ffffff, #fff6dc 60%, #f3e2b6);
+}
+.set-row:has(input:checked) { border-color: rgba(201, 162, 39, .65); }
+
+/* bildirim: haritadaki alt çubuğun üstünde dursun */
+.toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* seviye penceresi joker ikonları */
+.ls-booster .joker-art { width: 36px; height: 36px; font-size: 1.46rem; }
+.ls-booster { width: 42px; height: 42px; }
+
+/* harita HUD: can/altın yazıları daha okunur */
+.hud-pill b { font-variant-numeric: tabular-nums; }
+
+/* Zincir, sade tasarım: tüm X'i kaldır; tek gümüş kemer + köşe kelepçesi.
+   Tatlının ortası görünür kalır, "zincirli" anlamı net okunur. */
+.tile .chain {
+  background:
+    linear-gradient(#a9b4c4, #e4eaf2 45%, #8e9aad) left 0 top 0 / 26% 9% no-repeat,
+    linear-gradient(#a9b4c4, #e4eaf2 45%, #8e9aad) left 0 top 0 / 9% 26% no-repeat,
+    linear-gradient(#a9b4c4, #e4eaf2 45%, #8e9aad) right 0 bottom 0 / 26% 9% no-repeat,
+    linear-gradient(#a9b4c4, #e4eaf2 45%, #8e9aad) right 0 bottom 0 / 9% 26% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px rgba(60, 72, 90, .55));
+  /* koyu kontur: açık renkli lokum ve kaymakta zincir kaybolmasın */
+  outline: 1.5px solid rgba(70, 82, 102, .5);
+  outline-offset: -1.5px;
+}
+.tile .chain::before,
+.tile .chain::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  border-radius: 99px;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(84, 96, 116, .95) 0 6%,
+      rgba(188, 199, 214, .98) 6% 11%,
+      rgba(246, 249, 253, .99) 11% 18%,
+      rgba(188, 199, 214, .98) 18% 23%,
+      rgba(84, 96, 116, .95) 23% 29%);
+  box-shadow:
+    0 1px 2px rgba(48, 58, 76, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 1px rgba(60, 72, 90, .45);
+}
+.tile .chain::before {
+  width: 118%; height: 15%;
+  margin: -7.5% 0 0 -59%;
+  transform: rotate(-42deg);
+}
+.tile .chain::after {
+  width: 118%; height: 4%;
+  margin: -2% 0 0 -59%;
+  transform: rotate(-42deg);
+  background: rgba(255, 255, 255, .72);
+  box-shadow: none;
+  mix-blend-mode: screen;
+}
+
+/* ZİNCİR SON */
+.tile .chain::before, .tile .chain::after {
+  content: "";
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  margin: 0;
+  transform: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke-linecap='round'><g stroke='%235b6577' stroke-width='5.4' opacity='.5'><ellipse cx='14.8' cy='19.6' rx='7.4' ry='4.3' transform='rotate(40.8 14.8 19.6)'/><ellipse cx='32.4' cy='34.8' rx='7.4' ry='4.3' transform='rotate(40.8 32.4 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(40.8 50.0 50.0)'/><ellipse cx='67.6' cy='65.2' rx='7.4' ry='4.3' transform='rotate(40.8 67.6 65.2)'/><ellipse cx='85.2' cy='80.4' rx='7.4' ry='4.3' transform='rotate(40.8 85.2 80.4)'/><ellipse cx='85.2' cy='19.6' rx='7.4' ry='4.3' transform='rotate(-40.8 85.2 19.6)'/><ellipse cx='67.6' cy='34.8' rx='7.4' ry='4.3' transform='rotate(-40.8 67.6 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(-40.8 50.0 50.0)'/><ellipse cx='32.4' cy='65.2' rx='7.4' ry='4.3' transform='rotate(-40.8 32.4 65.2)'/><ellipse cx='14.8' cy='80.4' rx='7.4' ry='4.3' transform='rotate(-40.8 14.8 80.4)'/></g><g stroke='%23e3e9f1' stroke-width='3.4'><ellipse cx='14.8' cy='19.6' rx='7.4' ry='4.3' transform='rotate(40.8 14.8 19.6)'/><ellipse cx='32.4' cy='34.8' rx='7.4' ry='4.3' transform='rotate(40.8 32.4 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(40.8 50.0 50.0)'/><ellipse cx='67.6' cy='65.2' rx='7.4' ry='4.3' transform='rotate(40.8 67.6 65.2)'/><ellipse cx='85.2' cy='80.4' rx='7.4' ry='4.3' transform='rotate(40.8 85.2 80.4)'/><ellipse cx='85.2' cy='19.6' rx='7.4' ry='4.3' transform='rotate(-40.8 85.2 19.6)'/><ellipse cx='67.6' cy='34.8' rx='7.4' ry='4.3' transform='rotate(-40.8 67.6 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(-40.8 50.0 50.0)'/><ellipse cx='32.4' cy='65.2' rx='7.4' ry='4.3' transform='rotate(-40.8 32.4 65.2)'/><ellipse cx='14.8' cy='80.4' rx='7.4' ry='4.3' transform='rotate(-40.8 14.8 80.4)'/></g><g stroke='%23ffffff' stroke-width='1' opacity='.8'><ellipse cx='14.8' cy='19.6' rx='7.4' ry='4.3' transform='rotate(40.8 14.8 19.6)'/><ellipse cx='32.4' cy='34.8' rx='7.4' ry='4.3' transform='rotate(40.8 32.4 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(40.8 50.0 50.0)'/><ellipse cx='67.6' cy='65.2' rx='7.4' ry='4.3' transform='rotate(40.8 67.6 65.2)'/><ellipse cx='85.2' cy='80.4' rx='7.4' ry='4.3' transform='rotate(40.8 85.2 80.4)'/><ellipse cx='85.2' cy='19.6' rx='7.4' ry='4.3' transform='rotate(-40.8 85.2 19.6)'/><ellipse cx='67.6' cy='34.8' rx='7.4' ry='4.3' transform='rotate(-40.8 67.6 34.8)'/><ellipse cx='50.0' cy='50.0' rx='7.4' ry='4.3' transform='rotate(-40.8 50.0 50.0)'/><ellipse cx='32.4' cy='65.2' rx='7.4' ry='4.3' transform='rotate(-40.8 32.4 65.2)'/><ellipse cx='14.8' cy='80.4' rx='7.4' ry='4.3' transform='rotate(-40.8 14.8 80.4)'/></g></g></svg>") center / 100% 100% no-repeat;
+  box-shadow: none;
+  mix-blend-mode: normal;
+}
+.tile .chain::after { display: none; }

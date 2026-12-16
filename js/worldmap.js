@@ -36,7 +36,7 @@
   var Q = 3.1;           /* perspektif yumuşatma katsayısı */
   var P = 3.9;           /* ölçek payı: scale(d) = P / (d + Q) */
   var D_NEAR = 0.56;     /* kameranın hemen önü (alt çubuğun üstünde kal) */
-  var D_FAR = 9.2;       /* görüş menzili (bölüm adımı) */
+  var D_FAR = 7.8;       /* görüş menzili (bölüm adımı) */
   var AHEAD = 1.55;      /* mevcut bölümün kameradan uzaklığı */
   var CAM_MIN = -0.5;
   var FORE = 0.72;       /* ön plan derinlik çarpanı → ~1.39x hız (1.3 hedef) */
@@ -82,8 +82,10 @@
   WM.lateral = function (pos, d, SW) {
     var sx = SW === undefined ? (S ? S.SW : 440) : SW;
     var s = WM.scaleAt(d);
-    var damp = d > 3.2 ? clamp(1 - (d - 3.2) / 7.5, 0.06, 1) : 1;
-    return (L.nodeX(pos) - 50) / 100 * sx * s * 1.45 * damp;
+    /* yumuşak sönüm (smoothstep): ufka doğru salınım sıfıra akar, yol kırılmaz */
+    var t = clamp((d - 2.2) / 7.2, 0, 1);
+    var damp = 1 - (t * t * (3 - 2 * t));
+    return (L.nodeX(pos) - 50) / 100 * sx * s * 1.45 * (0.03 + 0.97 * damp);
   };
   WM.roadX = function (pos, d) {
     if (!S) return 0;
@@ -294,8 +296,9 @@
     var gr = g.createLinearGradient(0, y0, 0, H);
     gr.addColorStop(0, rgba(topCol, 0));
     gr.addColorStop(hzStop, rgba(topCol, 0));
+    gr.addColorStop(Math.min(1, hzStop + 0.055), mix(topCol, pal.grassTop, 0.55));
     gr.addColorStop(Math.min(1, hzStop + 0.14), pal.grassTop);
-    gr.addColorStop(hzStop + (1 - hzStop) * 0.45, pal.grassMid);
+    gr.addColorStop(hzStop + (1 - hzStop) * 0.3, pal.grassMid);
     gr.addColorStop(1, pal.grassBot);
     g.fillStyle = gr;
     g.fillRect(0, y0, W, H - y0);
@@ -382,25 +385,40 @@
         Perspektifle daralır; ufukta toprakla bütünleşir. */
     g.save();
     g.beginPath(); g.rect(0, HZ, W, H - HZ); g.clip();
-    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.5), mix(pal.land, '#5d9450', 0.38)];
-    for (var hd = 9.5; hd >= 2.6; hd -= 0.62) {
-      if (hd < 2.6) break;
+    /* Uzak çayır: ufukla orta mesafe arasındaki boş yeşil alanı dolduran
+       alçak, düzensiz çalı demetleri ve çiçek benekleri. Yalnız uzak dilimde
+       (d > 5.5); yakın bölgenin süsleri zaten orada. */
+    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.5), mix(pal.land, '#5d9450', 0.4)];
+    var flowerCols = ['#f28fa6', '#f6d98a', '#ffffff', '#e2607f'];
+    for (var hd = 78, hRowIdx = 0; hd >= 5.5; hd /= 1.24, hRowIdx++) {
       var hy2 = HZ + (H - HZ) * (Q / (hd + Q));
       var hsc = WM.scaleAt(hd) * k;
-      if (hsc < 0.14) continue;
-      var hRow = Math.round(hd * 10) % 2;
-      var segW = 26 * hsc, gapW = 30 * hsc;
-      var alpha = clamp((1 - (hd - 2.6) / 8.2) * 0.85 + 0.12, 0.1, 0.85);
-      g.fillStyle = rgba(hedgeCols[hRow], alpha);
-      for (var hx2 = -20; hx2 < W + 20;) {
+      if (hsc < 0.045) continue;
+      var roadC = WM.roadX(cam + hd, hd);
+      var roadH = ROAD_BASE * WM.scaleAt(hd) * k + 40 * WM.scaleAt(hd) * k;
+      var fadeH = clamp((hd - 5.5) / 8, 0, 1);           /* yakına doğru söner */
+      var alpha = clamp((1 - (hd - 5.5) / 73) * 0.42 + 0.05, 0.05, 0.46);
+      var seed = Math.round(hd * 100) + hRowIdx * 17;
+      for (var hi = 0; hi < 9; hi++) {
+        var hx2 = hash(seed + hi, 1) * W;
+        /* yol koridorunun içine çalı dikme */
+        if (Math.abs(hx2 - roadC) < roadH + 18 * hsc) continue;
+        var segW = (12 + hash(seed + hi, 2) * 14) * hsc;
+        var jy = (hash(seed + hi, 3) - 0.5) * 9 * hsc;
+        var ha = alpha * (0.55 + hash(seed + hi, 4) * 0.45);
+        g.fillStyle = rgba(hedgeCols[(hi + hRowIdx) % 2], ha);
         g.beginPath();
-        g.ellipse(hx2 + segW * 0.5, hy2, segW * 0.5, Math.max(1.2, 4.6 * hsc), 0, 0, Math.PI * 2);
+        g.ellipse(hx2, hy2 + jy, segW, Math.max(1, 3.6 * hsc), 0, 0, Math.PI * 2);
         g.fill();
-        hx2 += segW + gapW;
+        /* üstünde birkaç çiçek beneği */
+        for (var fi = 0; fi < 2; fi++) {
+          g.fillStyle = rgba(flowerCols[(hi + fi + hRowIdx) % 4], ha * 0.95);
+          g.beginPath();
+          g.arc(hx2 + (hash(seed + hi * 3 + fi, 5) - 0.5) * segW * 1.2,
+            hy2 + jy - 2.2 * hsc, Math.max(0.6, 1.5 * hsc), 0, Math.PI * 2);
+          g.fill();
+        }
       }
-      /* sıra arası ince mermer yol */
-      g.fillStyle = rgba(pal.marble, alpha * 0.5);
-      g.fillRect(0, hy2 + Math.max(1, 3.2 * hsc), W, Math.max(0.8, 1.6 * hsc));
     }
     g.restore();
 
@@ -689,7 +707,7 @@
   function updateNodes(cam) {
     var seen = {};
     var nStart = Math.max(1, Math.floor(cam + D_NEAR));
-    var nEnd = Math.min(D.maxLevel, Math.ceil(cam + D_FAR));
+    var nEnd = Math.min(D.maxLevel, Math.floor(cam + D_FAR));
     for (var n = nStart; n <= nEnd; n++) {
       var d = n - cam;
       if (d < D_NEAR - 0.12) continue;
@@ -699,8 +717,8 @@
       var sx = WM.roadX(n, d);
       var sy = S.HZ + (S.H - S.HZ) * (Q / (d + Q)) - (d < 1.4 ? 18 * s * (1.4 - d) : 0);
       if (sy > S.H - 74) { continue; }
-      var vs = clamp(s, 0.42, 1.22);           /* uzak düğüm dokunulabilir kalır */
-      el.style.opacity = d > 5 ? clamp(1 - (d - 5) / 3.8, 0, 1).toFixed(2) : '1';
+      var vs = clamp(s, 0.3, 1.12) * (d > 3.4 ? clamp(1 - (d - 3.4) * 0.075, 0.55, 1) : 1);
+      el.style.opacity = d > 4.4 ? clamp(1 - (d - 4.4) / 3.4, 0, 1).toFixed(2) : '1';
       el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) scale(' + vs.toFixed(3) + ')';
       el.style.zIndex = String(600 - Math.round(d * 10));
       showNode(el);
@@ -742,7 +760,7 @@
       s = WM.scaleAt(d);
       var nx = WM.roadX(def.pos, d);
       var roadHalf = ROAD_BASE * s * S.k;
-      x = nx + def.side * (roadHalf * 1.55 + (def.big ? 52 : 26) * s * S.k);
+      x = nx + def.side * (roadHalf * (def.big ? 1.95 : 1.55) + (def.big ? 64 : 26) * s * S.k);
       if (x < -70 || x > S.W + 70) continue;
       if (s < 0.24) continue;
       y = S.HZ + (S.H - S.HZ) * (Q / (d + Q)) + (def.big ? 3 : 1) * s;
@@ -773,8 +791,9 @@
       var dFg = (def.pos - cam) * 1.3;
       if (dFg < D_NEAR) continue;
       s = WM.scaleAt(dFg);
-      sc = clamp(s * S.k * 0.78, 0.28, 1.02);
-      x = S.CX + def.side * S.SW * 0.56 * clamp(s * 1.25, 0.8, 1.15);
+      sc = clamp(s * S.k * 0.72, 0.28, 0.94);
+      x = S.CX + def.side * S.SW * 0.57 * clamp(s * 1.25, 0.8, 1.15);
+      x = clamp(x, 34, S.W - 34);
       y = S.HZ + (S.H - S.HZ) * (Q / (dFg + Q)) + 14 + 26 * clamp(1 - dFg / 3, 0, 1);
       slot = S.forePool[used++];
       if (slot.kind !== def.kind) {

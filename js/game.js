@@ -740,7 +740,7 @@
         starsHTML(stars, true) +
         '<div class="stat-grid">' +
           '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
-          '<div class="stat"><span>Kazanç</span><strong>+' + bReward + ' 🪙</strong></div>' +
+          '<div class="stat"><span>Kazanç</span><strong>+' + bReward + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
           '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
           '<div class="stat"><span>Ödül</span><strong>Gizli Bölüm</strong></div>' +
         '</div>' +
@@ -800,7 +800,7 @@
         : '') +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
-        '<div class="stat"><span>Kazanç</span><strong>+' + reward + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Kazanç</span><strong>+' + reward + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
         (s.winBonus ? '<div class="stat"><span>Kalan ' + (s.cfg.timed ? 'süre' : 'hamle') +
           '</span><strong>+' + A.fmt(s.winBonus) + '</strong></div>' : '') +
         '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
@@ -924,7 +924,7 @@
         'Dilersen saray altınıyla da doldurabilirsin; canların ayrıca 30 dakikada bir kendiliğinden yenilenir.</p>' +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
-        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
       '</div>' +
       '<p class="life-note">' + (canWatch
         ? 'Bugün kalan reklam hakkı: <b>' + left + '</b>'
@@ -933,8 +933,8 @@
         (canWatch
           ? '<button class="btn reward wide" id="adLife"><span class="reward-tag">AD</span>Reklam İzle · +1 Can</button>'
           : '<button class="btn soft wide" id="adLifeOff" disabled>Reklam hakkı doldu</button>') +
-        '<button class="btn soft wide" id="buyLife">5 Can · 200 🪙</button>' +
-        '<button class="btn soft wide" id="buyLifeOne">1 Can · 60 🪙</button>' +
+        '<button class="btn soft wide" id="buyLife">5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn soft wide" id="buyLifeOne">1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
         '<button class="btn ghost wide" id="closeLives">Haritaya Dön</button>' +
       '</div>', 'lives'
     );
@@ -1379,7 +1379,7 @@
       var right = claimed
         ? '<b class="q-claimed">Alındı</b>'
         : (done
-          ? '<button class="q-take" data-quest="' + m.id + '">+' + m.reward + ' 🪙</button>'
+          ? '<button class="q-take" data-quest="' + m.id + '">+' + m.reward + ' <span class="coin-ico" aria-hidden="true"></span></button>'
           : '<b>' + have + '/' + m.need + '</b>');
       return '<li class="ls-goal' + (done ? ' done' : '') + '">' +
         '<span class="ls-ico">' + m.icon + '</span>' +
@@ -1551,11 +1551,11 @@
       '<p class="lede">Canların 30 dakikada bir yenilenir; dilersen altınla hemen doldur.</p>' +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
-        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
       '</div>' +
       '<div class="actions">' +
-        '<button class="btn wide" id="blOne">1 Can · 60 🪙</button>' +
-        '<button class="btn soft wide" id="blFive">5 Can · 200 🪙</button>' +
+        '<button class="btn wide" id="blOne">1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn soft wide" id="blFive">5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
         '<button class="btn ghost wide" id="blClose">Kapat</button>' +
       '</div>', 'lives'
     );
@@ -1578,7 +1578,7 @@
       '<h2>Altın Kazan</h2>' +
       '<p class="lede">Bölüm geçtikçe altın kazanırsın. Reklam izleyerek hazineyi doldurabilirsin.</p>' +
       '<div class="stat-grid">' +
-        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+        '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
         '<div class="stat"><span>Yıldız</span><strong>' + s.totalStars + ' ★</strong></div>' +
       '</div>' +
       '<div class="actions">' +

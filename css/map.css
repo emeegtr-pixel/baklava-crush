@@ -630,7 +630,7 @@
   color: var(--gold-deep);
   font-size: .8rem;
 }
-.ls-lbl { flex: 1; }
+.ls-lbl { flex: 1; text-align: left; min-width: 0; }
 .ls-goal b { color: var(--gold-deep); font-size: .78rem; }
 
 /* Günlük görevler: ödül düğmesi ve "alındı" durumu */

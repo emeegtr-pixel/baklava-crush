@@ -94,8 +94,8 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   width: 100%;
   height: clamp(84px, calc(var(--pano-h) * .46), 190px);
   color: #d9c48a;
-  opacity: .55;
-  filter: drop-shadow(0 2px 8px rgba(90, 62, 20, .16));
+  opacity: .26;
+  filter: drop-shadow(0 2px 8px rgba(90, 62, 20, .12));
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
 }
@@ -320,7 +320,7 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   pointer-events: none;
   will-change: transform, opacity;
   transform-origin: 50% 100%;
-  filter: blur(2.2px) saturate(.92) drop-shadow(0 14px 16px rgba(40, 28, 8, .4));
+  filter: blur(1.5px) saturate(.95) drop-shadow(0 14px 16px rgba(40, 28, 8, .36));
 }
 .wm-fore-i svg { display: block; width: 100%; height: auto; }
 .wm-fore--cypress { width: 88px; }
@@ -459,4 +459,43 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   .wm-clouds i, .wm-petal, .wm-prop--fountain::after, .wm-prop--lamp::after,
   .wm-prop--cypress svg, .wm-prop--tulips svg, .wm-prop--roses svg,
   .wm .lvl.current .lvl-btn, .wm .sc-crown, .wm .sc-play { animation: none !important; }
+}
+
+/* ==========================================================================
+   TASARIM CİLASI 2 (geç yüklenir) — ayar anahtarı, sıra sırası
+   map.css'teki düz onay kutusu kuralını ezmek için burada.
+   ========================================================================== */
+.modal .set-row input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 46px;
+  height: 27px;
+  margin: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #dfe4ec, #c9d1dc);
+  border: 1px solid rgba(140, 152, 170, .7);
+  box-shadow: inset 0 2px 4px rgba(90, 100, 118, .3);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+  flex: 0 0 auto;
+}
+.modal .set-row input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fffdf6, #f6ecda 60%, #e3d6bd);
+  box-shadow: 0 2px 4px rgba(70, 60, 40, .35), inset 0 1px 0 #fff;
+  transition: transform .18s cubic-bezier(.3, 1.3, .5, 1);
+}
+.modal .set-row input[type="checkbox"]:checked {
+  background: linear-gradient(180deg, #f3d57e, #d9a93f);
+  border-color: rgba(138, 104, 18, .7);
+  box-shadow: inset 0 1px 3px rgba(120, 84, 16, .35), 0 0 10px rgba(232, 199, 102, .5);
+}
+.modal .set-row input[type="checkbox"]:checked::after {
+  transform: translateX(19px);
+  background: radial-gradient(circle at 36% 30%, #ffffff, #fff6dc 60%, #f3e2b6);
 }
