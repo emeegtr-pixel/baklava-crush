@@ -24,11 +24,11 @@ const browserGlobals = {
   Blob: 'readonly', URL: 'readonly', TextEncoder: 'readonly',
   TextDecoder: 'readonly', IntersectionObserver: 'readonly',
   ResizeObserver: 'readonly', MutationObserver: 'readonly',
-  performance: 'readonly', crypto: 'readonly',
+  performance: 'readonly', crypto: 'readonly', WebSocket: 'readonly',
   /* projeler arası köprüler */
   BaklavaData: 'readonly', BaklavaBoard: 'readonly', BaklavaFX: 'readonly',
   BaklavaMap: 'readonly', BaklavaMapProps: 'readonly',
-  BaklavaMapLayout: 'readonly', BaklavaSave: 'readonly',
+  BaklavaMapLayout: 'readonly', BaklavaSave: 'readonly', BaklavaWorldMap: 'readonly',
   BaklavaAds: 'readonly', BaklavaNative: 'readonly',
   BaklavaGameCenter: 'readonly', BaklavaApp: 'readonly',
   Capacitor: 'readonly', adsbygoogle: 'readonly', Swal: 'readonly'
