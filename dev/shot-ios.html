@@ -70,10 +70,7 @@
         var world = Number(q.get('world') || 0);
         if (world > 0) {
           setTimeout(function () {
-            var band = w.document.querySelector('.sc-band[data-world="' + world + '"]');
-            if (!band) return;
-            var top = band.getBoundingClientRect().top + (w.scrollY || 0);
-            w.scrollTo({ top: Math.max(0, Math.round(top - 8)), behavior: 'instant' });
+            if (w.BaklavaWorldMap) w.BaklavaWorldMap.focusWorld(world);
           }, 900);
         }
       } else if (mode === 'level') {

@@ -15,7 +15,7 @@
    ========================================================================== */
 'use strict';
 
-const VERSION = 'baklava-v2';
+const VERSION = 'baklava-v3';
 const CORE_CACHE = VERSION + '-core';
 const ASSET_CACHE = VERSION + '-assets';
 
@@ -26,6 +26,9 @@ const CORE = [
   './privacy.html',
   './css/style.css',
   './css/map.css',
+  './css/scene.css',
+  './css/ios.css',
+  './css/worldmap.css',
   './js/data.js',
   './js/render.js',
   './js/board.js',
@@ -35,6 +38,9 @@ const CORE = [
   './js/ads.js',
   './js/adsense.js',
   './js/ads-mobile.js',
+  './js/map-layout.js',
+  './js/map-props.js',
+  './js/worldmap.js',
   './js/map.js',
   './js/game.js',
   './favicon.svg',

@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="css/map.css">
 <link rel="stylesheet" href="css/scene.css">
 <link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/worldmap.css">
 <script>
   /* Native kabuk (iOS/Android) işareti: css/ios.css tam ekran kuralları
      yalnızca uygulamada devreye girer. Capacitor betiği documentStart'ta
@@ -178,7 +179,54 @@
   </div>
 
   <!-- ================= SAHNE: kesintisiz dünya akışı ==================== -->
-  <div class="map-scroll sc-scene" id="mapPath"></div>
+  <div class="map-scroll sc-scene" id="mapPath">
+    <div class="wm" id="worldMap" aria-label="Saray haritası">
+      <!-- L1 · gökyüzü + bulutlar + ufuk panoraması + saray silueti (0.1x) -->
+      <div class="wm-layer wm-sky" aria-hidden="true"><div class="wm-move" id="wmSkyMove">
+        <div class="wm-sky-grad" id="wmSkyA"></div>
+        <div class="wm-sky-grad" id="wmSkyB"></div>
+        <div class="wm-sun"></div>
+        <div class="wm-clouds"><i></i><i></i><i></i><i></i></div>
+        <div class="wm-pano" id="wmPanoA"></div>
+        <div class="wm-pano" id="wmPanoB"></div>
+        <div class="wm-skyline" id="wmSkyline">
+          <svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax meet" focusable="false">
+            <g fill="currentColor">
+              <rect x="322" y="46" width="10" height="154" rx="5"/><path d="M317,46 L327,18 L337,46 Z"/><rect x="316" y="86" width="22" height="5" rx="2"/><circle cx="327" cy="12" r="5"/>
+              <rect x="868" y="46" width="10" height="154" rx="5"/><path d="M863,46 L873,18 L883,46 Z"/><rect x="862" y="86" width="22" height="5" rx="2"/><circle cx="873" cy="12" r="5"/>
+              <path d="M420,150 C420,116 452,100 490,96 C528,100 560,116 560,150 Z"/>
+              <path d="M640,150 C640,116 672,100 710,96 C748,100 780,116 780,150 Z"/>
+              <rect x="522" y="104" width="156" height="46" rx="4"/>
+              <path d="M428,150 C428,86 486,52 600,30 C714,52 772,86 772,150 Z"/>
+              <rect x="600" y="0" width="3" height="34"/>
+              <rect x="180" y="150" width="840" height="50"/>
+              <rect x="0" y="168" width="180" height="32"/><rect x="1020" y="168" width="180" height="32"/>
+            </g>
+            <g fill="#fffdf6" opacity=".45">
+              <path d="M212,200 L212,168 Q228,152 244,168 L244,200 Z"/>
+              <path d="M268,200 L268,168 Q284,152 300,168 L300,200 Z"/>
+              <path d="M324,200 L324,168 Q340,152 356,168 L356,200 Z"/>
+              <path d="M844,200 L844,168 Q860,152 876,168 L876,200 Z"/>
+              <path d="M900,200 L900,168 Q916,152 932,168 L932,200 Z"/>
+              <path d="M956,200 L956,168 Q972,152 988,168 L988,200 Z"/>
+            </g>
+          </svg>
+        </div>
+      </div></div>
+      <!-- L2 · uzak bahçe: tepeler, servi, su kemeri (0.4x) -->
+      <div class="wm-layer wm-far" aria-hidden="true"><div class="wm-move" id="wmFar"></div></div>
+      <!-- L3 · zemin (canvas) + süsler + düğümler (1.0x) -->
+      <canvas class="wm-ground" id="wmGround" aria-hidden="true"></canvas>
+      <div class="wm-layer wm-props" id="wmProps" aria-hidden="true"></div>
+      <div class="wm-layer wm-nodes" id="wmNodes"></div>
+      <span class="wm-bonus" id="wmBonus" role="button" tabindex="-1" aria-hidden="true"></span>
+      <!-- L4 · ön plan: bulanık servi, sütun, lale, tabak (1.3x) -->
+      <div class="wm-layer wm-fore" id="wmFore" aria-hidden="true"></div>
+      <div class="wm-petals" id="wmPetals" aria-hidden="true"></div>
+    </div>
+    <div class="wm-plaque" id="wmPlaque" aria-live="polite"></div>
+    <div class="wm-spacer" id="wmSpacer" aria-hidden="true"></div>
+  </div>
 
   <!-- saray silueti: sayfanın altında soluk kubbe ve minareler -->
   <div class="map-skyline" aria-hidden="true">
@@ -368,6 +416,7 @@
 <script src="js/adsense.js"></script>
 <script src="js/map-layout.js"></script>
 <script src="js/map-props.js"></script>
+<script src="js/worldmap.js"></script>
 <script src="js/map.js"></script>
 <script src="js/game.js"></script>
 <script>
