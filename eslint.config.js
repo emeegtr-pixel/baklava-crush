@@ -25,6 +25,7 @@ const browserGlobals = {
   TextDecoder: 'readonly', IntersectionObserver: 'readonly',
   ResizeObserver: 'readonly', MutationObserver: 'readonly',
   performance: 'readonly', crypto: 'readonly', WebSocket: 'readonly',
+  btoa: 'readonly', atob: 'readonly',
   /* projeler arası köprüler */
   BaklavaData: 'readonly', BaklavaBoard: 'readonly', BaklavaFX: 'readonly',
   BaklavaMap: 'readonly', BaklavaMapProps: 'readonly',
@@ -64,7 +65,28 @@ module.exports = [
     }
   },
   {
-    files: ['dev/**/*.js', 'test/**/*.js', '*.config.js'],
+    files: ['test/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...browserGlobals,
+        process: 'readonly', Buffer: 'readonly',
+        describe: 'readonly', it: 'readonly', expect: 'readonly',
+        beforeAll: 'readonly', afterAll: 'readonly',
+        beforeEach: 'readonly', afterEach: 'readonly'
+      }
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+      'no-dupe-keys': 'error',
+      'no-unreachable': 'error',
+      'no-self-assign': 'error'
+    }
+  },
+  {
+    files: ['dev/**/*.js', '*.config.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
