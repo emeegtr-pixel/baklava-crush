@@ -1140,17 +1140,18 @@
     var rows = D.boosters.map(function (b) {
       var n = s.inventory[b.id] || 0;
       return '<div class="shop-row' + (b.id === focus ? ' focus' : '') + '">' +
-        '<span class="shop-icon">' + b.icon + '</span>' +
+        '<span class="shop-icon joker-art" aria-hidden="true"><span>' + b.icon + '</span></span>' +
         '<span class="shop-info"><b>' + b.name + '</b><i>' + b.desc + '</i>' +
-          '<em>Elinde: ' + (b.id === 'kahve5' ? n : n) + '</em></span>' +
-        '<button class="btn small" data-buy="' + b.id + '">' + b.cost + ' 🪙</button>' +
+          '<em>Elinde: ' + n + '</em></span>' +
+        '<button class="btn small" data-buy="' + b.id + '" aria-label="' + b.name + ' satın al, ' + b.cost + ' altın">' +
+          b.cost + '<span class="coin-ico" aria-hidden="true"></span></button>' +
       '</div>';
     }).join('');
 
     A.openModal(
       '<div class="eyebrow">Saray Dükkânı</div>' +
       '<h2>Jokerler</h2>' +
-      '<p class="lede">Altınların: <b>' + A.fmt(s.coins) + ' 🪙</b></p>' +
+      '<p class="lede">Altınların: <b>' + A.fmt(s.coins) + '<span class="coin-ico" aria-hidden="true"></span></b></p>' +
       '<div class="shop-list">' + rows + '</div>' +
       '<div class="actions">' +
         '<button class="btn soft wide" id="shopClose">Kapat</button>' +
@@ -1429,7 +1430,7 @@
         '<h2>Bugünkü İkram Alındı</h2>' +
         '<p class="lede">Yarın yeni bir tepsi gelecek. Saray sofrası her gün bereketlidir.</p>' +
         '<div class="stat-grid">' +
-          '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' 🪙</strong></div>' +
+          '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + '<span class="coin-ico" aria-hidden="true"></span></strong></div>' +
           '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
         '</div>' +
         '<div class="actions"><button class="btn soft wide" id="dgClose">Kapat</button></div>',
@@ -1443,8 +1444,9 @@
       '<div class="eyebrow">Günlük Ödül</div>' +
       '<h2>Bugünün İkramı</h2>' +
       '<p class="lede">Her gün bir ikram: 60 saray altını ve dolu bir can.</p>' +
-      '<div class="ad-reward" style="margin:6px auto 16px">' +
-        '<b>+60</b> 🪙 <span class="ad-hearts">·</span> <b>+1</b> ❤' +
+      '<div class="gift-chips">' +
+        '<span class="gift-chip"><span class="coin-ico" aria-hidden="true"></span>+60 Altın</span>' +
+        '<span class="gift-chip"><span class="gh" aria-hidden="true">❤</span>+1 Can</span>' +
       '</div>' +
       '<div class="actions">' +
         '<button class="btn reward wide" id="dgTake">İkramı Al</button>' +

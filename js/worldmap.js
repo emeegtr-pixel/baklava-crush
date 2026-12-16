@@ -378,6 +378,32 @@
       sideLine(sd, 26);
     });
 
+    /* 5b) uzak parterler: ufka yakın boş şeridi dolduran alçak çit sıraları.
+        Perspektifle daralır; ufukta toprakla bütünleşir. */
+    g.save();
+    g.beginPath(); g.rect(0, HZ, W, H - HZ); g.clip();
+    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.5), mix(pal.land, '#5d9450', 0.38)];
+    for (var hd = 9.5; hd >= 2.6; hd -= 0.62) {
+      if (hd < 2.6) break;
+      var hy2 = HZ + (H - HZ) * (Q / (hd + Q));
+      var hsc = WM.scaleAt(hd) * k;
+      if (hsc < 0.14) continue;
+      var hRow = Math.round(hd * 10) % 2;
+      var segW = 26 * hsc, gapW = 30 * hsc;
+      var alpha = clamp((1 - (hd - 2.6) / 8.2) * 0.85 + 0.12, 0.1, 0.85);
+      g.fillStyle = rgba(hedgeCols[hRow], alpha);
+      for (var hx2 = -20; hx2 < W + 20;) {
+        g.beginPath();
+        g.ellipse(hx2 + segW * 0.5, hy2, segW * 0.5, Math.max(1.2, 4.6 * hsc), 0, 0, Math.PI * 2);
+        g.fill();
+        hx2 += segW + gapW;
+      }
+      /* sıra arası ince mermer yol */
+      g.fillStyle = rgba(pal.marble, alpha * 0.5);
+      g.fillRect(0, hy2 + Math.max(1, 3.2 * hsc), W, Math.max(0.8, 1.6 * hsc));
+    }
+    g.restore();
+
     /* 6) çiçek tarhları + çalılar (yol kenarı, yürüyüş yolunun dışı) */
     var nStart = Math.max(1, Math.floor(cam + 0.35));
     var nEnd = Math.min(D.maxLevel + 1, Math.ceil(cam + 11));
@@ -747,8 +773,8 @@
       var dFg = (def.pos - cam) * 1.3;
       if (dFg < D_NEAR) continue;
       s = WM.scaleAt(dFg);
-      sc = clamp(s * S.k * 0.92, 0.3, 1.3);
-      x = S.CX + def.side * S.SW * 0.54 * clamp(s * 1.25, 0.78, 1.15);
+      sc = clamp(s * S.k * 0.78, 0.28, 1.02);
+      x = S.CX + def.side * S.SW * 0.56 * clamp(s * 1.25, 0.8, 1.15);
       y = S.HZ + (S.H - S.HZ) * (Q / (dFg + Q)) + 14 + 26 * clamp(1 - dFg / 3, 0, 1);
       slot = S.forePool[used++];
       if (slot.kind !== def.kind) {

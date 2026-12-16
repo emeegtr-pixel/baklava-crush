@@ -109,8 +109,8 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   height: clamp(88px, 17vh, 158px);
   bottom: calc(100% - var(--hz) + 2px);
   display: block;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, rgba(0,0,0,.45) 78%, transparent 96%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 56%, rgba(0,0,0,.45) 78%, transparent 96%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, transparent 100%);
 }
 
 /* ---------- katman 3: zemin canvas (1.0x) ---------- */

@@ -92,7 +92,7 @@
     var boosters = (A.D.boosters || []).map(function (b) {
       var cnt = s.inventory[b.id] || 0;
       return '<span class="ls-booster' + (cnt ? '' : ' empty') + '" title="' + b.name + '">' +
-        b.icon + '<i>' + cnt + '</i></span>';
+        '<span class="joker-art sm" aria-hidden="true"><span>' + b.icon + '</span></span><i>' + cnt + '</i></span>';
     }).join('');
 
     var movesLine = cfg.timed
