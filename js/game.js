@@ -368,6 +368,7 @@
           [a, b].forEach(function (p) {
             var cell = board.at(p.r, p.c);
             if (cell && cell.special === 'burst') global.BaklavaFX.boom(p.r, p.c, cell.type >= 0 ? cell.type : 0);
+            if (cell && cell.special === 'square') global.BaklavaFX.square(p.r, p.c, cell.type >= 0 ? cell.type : 0);
             if (cell && cell.special === 'row') global.BaklavaFX.line(p.r, p.c, 'row', cell.type);
             if (cell && cell.special === 'col') global.BaklavaFX.line(p.r, p.c, 'col', cell.type);
           });
@@ -380,6 +381,7 @@
         if (res.mega === 'board') A.toast('Tüm tahta süpürüldü!', 1800);
         else if (res.mega === 'striped') A.toast('Renk bombası + şerit: hat boyu temizlik!', 1700);
         else if (res.mega === 'bomb') A.toast('Renk bombası + bomba: zincirleme patlama!', 1700);
+        else if (res.mega === 'square') A.toast('Renk bombası + kare şerbet: meydan süpürüldü!', 1700);
         if (res.mega) A.announce('Büyük kombin!');
       } else {
         res = board.resolve([a, b]);
@@ -499,6 +501,12 @@
       if (res.specials.length) {
         A.Sound.chime();
         A.Nida.say('big');
+        var madeSquare = res.specials.some(function (sp) { return sp.special === 'square'; });
+        if (madeSquare && !s.squareTaught) {
+          s.squareTaught = true;
+          A.toast('Kare şerbet doğdu! Dokununca 5×5 alanı patlatır.', 2200);
+          A.announce('Kare şerbet doğdu.');
+        }
       }
 
       /* toplanan parçacıklar */
@@ -520,6 +528,7 @@
         var it = list[Math.floor(i * list.length / maxFx)];
         if (fx) fx.burst(it.r, it.c, it.type, keys.length > 12 ? 1.5 : 1);
         if (fx && it.special === 'burst') fx.boom(it.r, it.c, it.type);
+        else if (fx && it.special === 'square') fx.square(it.r, it.c, it.type);
         else if (fx && (it.special === 'row' || it.special === 'col')) fx.line(it.r, it.c, it.special, it.type);
       }
       if (fx && combo >= 3) fx.celebrate(list.length ? list[0].type : 0, combo);
@@ -855,7 +864,8 @@
         (adUsed
           ? '<button class="btn soft wide" id="adMovesDone" disabled>Reklam ödülü bu bölümde alındı</button>'
           : '<button class="btn reward wide" id="adMoves">' +
-              '<span class="reward-tag">AD</span>Reklam İzle · +3 Ekstra Hamle</button>') +
+              '<span class="reward-tag">AD</span>Reklam İzle · ' +
+              (s.cfg.timed ? '+20 Ekstra Saniye' : '+3 Ekstra Hamle') + '</button>') +
         (extra ? '<button class="btn soft wide" id="buyMoves">' + coffeeLabel + ' · ' +
           (s.inventory.kahve5) + ' adet</button>' : '') +
         '<button class="btn ' + (extra || !adUsed ? 'soft' : '') + ' wide" id="retryBtn">Yeniden Dene (' + s.lives + ' ❤)</button>' +
@@ -866,13 +876,13 @@
     /* reklamla +3 hamle (bölüm başına 1) */
     A.bindModal('adMoves', function () {
       if (s.adMovesUsedFor === s.level) { A.toast('Bu bölümde reklam hakkını kullandın.', 1800); return; }
-      s.adMovesUsedFor = s.level;
-      A.save();
       Ads.rewardedMoves(function () {
-        resumeWithExtra(3, 15);
-        A.toast('Üç hamle daha! Bereketli olsun.', 1800);
+        s.adMovesUsedFor = s.level;
+        A.save();
+        resumeWithExtra(3, 20);
+        A.toast(s.cfg.timed ? 'Yirmi saniye daha! Bereketli olsun.' : 'Üç hamle daha! Bereketli olsun.', 1800);
         startHint();
-      });
+      }, { timed: !!s.cfg.timed });
     });
 
     A.bindModal('buyMoves', function () {
@@ -1933,6 +1943,7 @@
     }).join('');
 
     var rowIcon = '<img src="' + R.sprite(0, 'row') + '" alt="Çizgili tatlı">';
+    var squareIcon = '<img src="' + R.sprite(3, 'square') + '" alt="Kare şerbet">';
     var burstIcon = '<img src="' + R.sprite(1, 'burst') + '" alt="Bomba">';
     var colorIcon = '<img src="' + R.sprite(2, 'color') + '" alt="Renk bombası">';
 
@@ -1942,7 +1953,8 @@
       '<p class="lede">“Tatlı yiyelim, tatlı konuşalım.”</p>' +
       '<div class="swatch-row">' + samples + '</div>' +
       '<div class="rule"><span class="r-ico">✥</span><span>Aynı tatlıdan <b>üç veya daha fazlasını</b> yan yana getir. Dokun, kaydır ya da iki komşu tatlıyı sırayla seç.</span></div>' +
-      '<div class="rule">' + rowIcon + '<span><b>Dörtlü eşleşme</b> şerbetli tatlı doğurur; tüm satırı ya da sütunu siler.</span></div>' +
+      '<div class="rule">' + rowIcon + '<span><b>Dörtlü sıra</b> şerbetli tatlı doğurur; tüm satırı ya da sütunu siler.</span></div>' +
+      '<div class="rule">' + squareIcon + '<span><b>Kare dörtlü (2×2)</b> altın çerçeveli kare şerbet doğurur; çevresindeki 5×5 alanı tek seferde patlatır.</span></div>' +
       '<div class="rule">' + burstIcon + '<span><b>L / T biçiminde beşli</b> sıcak künefe olur; çevresindeki 3×3 alanı iki kez patlatır.</span></div>' +
       '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> altın tepsi olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
       '<div class="rule"><span class="r-ico">◆</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +

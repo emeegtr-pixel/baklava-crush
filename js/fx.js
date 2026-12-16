@@ -281,6 +281,50 @@
     spawnShards(candy, pos.x, pos.y, pos.size * 1.15, 1.6);
   };
 
+  /* Kare şerbet: genişleyen çift kare dalga + altın kıvılcımlar (5×5) */
+  FX.square = function (r, c, typeIndex) {
+    if (!ensure()) return;
+    var candy = sweetOf(typeIndex);
+    var pos = center(r, c);
+    var tile = pos.size;
+
+    rings.push({
+      x: pos.x, y: pos.y, r: tile * 0.55, rMax: tile * 2.75,
+      width: Math.max(3, tile * 0.12), color: GOLD_LIGHT,
+      t: 0, life: 0.48, kind: 'square'
+    });
+    rings.push({
+      x: pos.x, y: pos.y, r: tile * 0.4, rMax: tile * 2.45,
+      width: Math.max(1.5, tile * 0.05), color: 'rgba(255,250,228,.95)',
+      t: 0.04, life: 0.42, kind: 'square'
+    });
+    rings.push({
+      x: pos.x, y: pos.y, r: tile * 0.3, rMax: tile * 1.5,
+      width: tile * 0.42, color: candy.fx,
+      t: 0, life: 0.34, kind: 'glow'
+    });
+
+    /* kare halka üzerinde kıvılcım ve fıstık tozu */
+    for (var i = 0; i < 28; i++) {
+      var side = i % 4;
+      var u = (Math.floor(i / 4) / 6.5) * 2 - 1;
+      var d2 = tile * 1.9 * (0.55 + 0.45 * Math.random());
+      var px = pos.x + (side < 2 ? u * d2 : (side === 2 ? -d2 : d2));
+      var py = pos.y + (side < 2 ? (side === 0 ? -d2 : d2) : u * d2);
+      if (i % 3 === 0) {
+        parts.push(sparkle(px, py, rand(5, 10), pick([GOLD, GOLD_LIGHT, SILVER]), rand(0, Math.PI)));
+      } else {
+        parts.push(spark(px, py, rand(1.8, 3.8), i % 2 ? GOLD_LIGHT : candy.fx));
+      }
+    }
+    for (var d = 0; d < 10; d++) {
+      parts.push(dust(pos.x + rand(-tile * 1.4, tile * 1.4), pos.y + rand(-tile * 1.4, tile * 1.4),
+        rand(3, 7), pick(['rgba(255,248,220,.95)', 'rgba(233,249,198,.9)'])));
+    }
+    addBeam(pos.x, pos.y, tile * 2.6, Math.max(2, tile * 0.05), GOLD, 0.4);
+    spawnShards(candy, pos.x, pos.y, tile * 1.2, 1.5);
+  };
+
   /* Künefe bombası: fırın buharı, közler, fıstık tozu */
   FX.boom = function (r, c, typeIndex) {
     if (!ensure()) return;
@@ -729,6 +773,27 @@
         ctx.fillStyle = 'rgba(255,255,255,.9)';
         ctx.fillRect(ring.x - ring.width * 0.26, ring.y - len / 2, ring.width * 0.52, len);
       }
+    } else if (ring.kind === 'square') {
+      /* kare dalga: kenarı yuvarlatılmış içi boş kare */
+      ctx.globalAlpha = alpha * 0.95;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = ring.color;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = ring.width * (1 - k * 0.6);
+      var hs = Math.max(1, r);
+      var rad = hs * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(ring.x - hs + rad, ring.y - hs);
+      ctx.lineTo(ring.x + hs - rad, ring.y - hs);
+      ctx.quadraticCurveTo(ring.x + hs, ring.y - hs, ring.x + hs, ring.y - hs + rad);
+      ctx.lineTo(ring.x + hs, ring.y + hs - rad);
+      ctx.quadraticCurveTo(ring.x + hs, ring.y + hs, ring.x + hs - rad, ring.y + hs);
+      ctx.lineTo(ring.x - hs + rad, ring.y + hs);
+      ctx.quadraticCurveTo(ring.x - hs, ring.y + hs, ring.x - hs, ring.y + hs - rad);
+      ctx.lineTo(ring.x - hs, ring.y - hs + rad);
+      ctx.quadraticCurveTo(ring.x - hs, ring.y - hs, ring.x - hs + rad, ring.y - hs);
+      ctx.closePath();
+      ctx.stroke();
     } else if (ring.kind === 'glow') {
       ctx.globalAlpha = alpha * 0.75;
       ctx.globalCompositeOperation = 'screen';
@@ -854,7 +919,7 @@
     });
   }
 
-  ['burst', 'line', 'boom', 'celebrate', 'bless', 'chainBreak', 'powder'].forEach(function (name) {
+  ['burst', 'line', 'boom', 'square', 'celebrate', 'bless', 'chainBreak', 'powder'].forEach(function (name) {
     var orig = FX[name];
     FX[name] = function () {
       var out = orig.apply(null, arguments);

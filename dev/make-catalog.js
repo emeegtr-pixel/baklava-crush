@@ -54,7 +54,8 @@ const GOALS = [
 ];
 
 const SPECIALS = [
-  { ad: 'Şeritli tatlı', img: 'special-row', ton: '#fff2cc', nasil: 'Dörtlü eşleşme. Satırı ya da sütunu temizler.' },
+  { ad: 'Şeritli tatlı', img: 'special-row', ton: '#fff2cc', nasil: 'Dörtlü sıra. Satırı ya da sütunu temizler.' },
+  { ad: 'Kare şerbet', img: 'special-square', ton: '#fdf0cf', nasil: '2×2 kare dörtlü. Çevresindeki 5×5 alanı tek seferde patlatır.' },
   { ad: 'Bomba', img: 'special-burst', ton: '#ffe7bf', nasil: 'L/T kesişimi. 3×3 alanı iki kez patlatır.' },
   { ad: 'Renk bombası', img: 'special-color', ton: '#f3e4ff', nasil: 'Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.' },
   { ad: 'Büyük kombinler', imgs: ['special-col', 'special-row'], ton: '#e4f5e0', nasil: 'Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.' }

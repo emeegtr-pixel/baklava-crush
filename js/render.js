@@ -140,6 +140,65 @@
     ctx.restore();
   }
 
+  function rrPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* Kare şerbet: çift çerçeveli altın kare, köşe çivileri, iç ışıma */
+  function drawSquare(ctx) {
+    ctx.save();
+    ctx.translate(M, M);
+    ctx.scale(S / 176, S / 176);
+    ctx.lineJoin = 'round';
+
+    /* dış ışıma */
+    ctx.strokeStyle = 'rgba(255, 196, 97, .45)';
+    ctx.lineWidth = 14;
+    rrPath(ctx, -66, -66, 132, 132, 16);
+    ctx.stroke();
+    /* altın çerçeve */
+    var g = ctx.createLinearGradient(-66, -66, 66, 66);
+    g.addColorStop(0, '#fff6d6');
+    g.addColorStop(0.45, '#f0cf7c');
+    g.addColorStop(1, '#c8952f');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 5;
+    rrPath(ctx, -66, -66, 132, 132, 16);
+    ctx.stroke();
+    /* ince iç çizgi */
+    ctx.strokeStyle = 'rgba(255, 250, 226, .82)';
+    ctx.lineWidth = 2;
+    rrPath(ctx, -55, -55, 110, 110, 10);
+    ctx.stroke();
+    /* köşe çivileri */
+    ctx.fillStyle = '#fff8e0';
+    [[-66, -66], [66, -66], [-66, 66], [66, 66]].forEach(function (p) {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 6.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    /* köşelerde küçük ışık yıldızları */
+    ctx.fillStyle = 'rgba(255, 252, 232, .95)';
+    [[-66, 0], [66, 0], [0, -66], [0, 66]].forEach(function (p) {
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3.4, -3.4, 6.8, 6.8);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   function drawColorBomb(ctx) {
     ctx.save();
     ctx.translate(M, M);
@@ -204,6 +263,7 @@
     if (special === 'row') drawStripe(ctx, false);
     else if (special === 'col') drawStripe(ctx, true);
     else if (special === 'burst') drawBurst(ctx);
+    else if (special === 'square') drawSquare(ctx);
     else if (special === 'color') drawColorBomb(ctx);
 
     var url = canvas.toDataURL('image/png');

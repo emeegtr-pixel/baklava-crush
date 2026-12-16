@@ -261,6 +261,65 @@ describe('özel tatlı kombinleri', () => {
     expect(res.clear['2,2']).toBe(true);
   });
 
+  /* 2×2 kare bloğu hazırlar: taban dama deseni, bloğun komşularında olmayan tür */
+  function squareBoard() {
+    const board = emptyBoard(1);
+    const n = board.types.length;
+    for (let r = 0; r < board.rows; r++) {
+      for (let c = 0; c < board.cols; c++) {
+        if (board.grid[r][c]) board.grid[r][c].type = (r + c) % n;
+      }
+    }
+    const banned = new Set();
+    [[2, 1], [2, 4], [3, 1], [3, 4], [1, 2], [1, 3], [4, 2], [4, 3]].forEach(([r, c]) => {
+      if (board.grid[r] && board.grid[r][c]) banned.add(board.grid[r][c].type);
+    });
+    const t = board.types.find((x) => !banned.has(x));
+    [[2, 2], [2, 3], [3, 2], [3, 3]].forEach(([r, c]) => { board.grid[r][c].type = t; });
+    return board;
+  }
+
+  it('kare dörtlü (2×2) kare şerbet doğurur, host tercih edilen hücredir', () => {
+    const board = squareBoard();
+    expect(board.runs().length).toBe(0);
+    expect(board.squares().length).toBe(1);
+    const res = board.resolve([{ r: 2, c: 3 }, { r: 2, c: 2 }]);
+    const sq = res.specials.filter((s) => s.special === 'square');
+    expect(sq.length).toBe(1);
+    expect(sq[0].r).toBe(2);
+    expect(sq[0].c).toBe(3);
+    expect(res.clear['2,3']).toBeUndefined();   /* host tahtada kalır */
+    expect(res.clear['2,2']).toBe(true);
+    expect(res.clear['3,2']).toBe(true);
+    expect(res.clear['3,3']).toBe(true);
+  });
+
+  it('kare şerbet 5×5 alanı patlatır', () => {
+    const board = squareBoard();
+    const cells = board.effectCells(3, 3, 'square');
+    expect(cells.length).toBe(25);
+    const clear = { '3,3': true };
+    board.grid[3][3].special = 'square';
+    board.expand(clear);
+    expect(clear['1,1']).toBe(true);
+    expect(clear['5,5']).toBe(true);
+    expect(clear['3,3']).toBe(true);
+    expect(clear['0,3']).toBeUndefined();
+  });
+
+  it('renk bombası + kare şerbet: hedef renk + 5×5 patlama', () => {
+    const board = emptyBoard();
+    board.grid[4][4].special = 'color';
+    board.grid[4][5].special = 'square';
+    board.grid[4][5].type = 2;
+    board.grid[1][7].type = 2;
+    const res = board.activate(['4,4', '4,5']);
+    expect(res.mega).toBe('square');
+    expect(res.clear['1,7'], 'hedef renk silinmeli').toBe(true);
+    expect(res.clear['2,5'], 'kare 5×5 komşusu').toBe(true);
+    expect(res.clear['6,5'], 'kare 5×5 komşusu').toBe(true);
+  });
+
   it('iki şerit: bir satır + bir sütun (cross)', () => {
     const board = emptyBoard();
     board.grid[3][3].special = 'row';

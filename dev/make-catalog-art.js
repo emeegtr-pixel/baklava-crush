@@ -25,7 +25,7 @@ const SHOTS = [
   ['t-rock2', 'goal-rock2'], ['t-rock1', 'goal-rock1'], ['t-caramel', 'goal-caramel'],
   ['t-ing', 'goal-ing'],
   ['t-sp-row', 'special-row'], ['t-sp-col', 'special-col'],
-  ['t-sp-burst', 'special-burst'], ['t-sp-color', 'special-color'],
+  ['t-sp-burst', 'special-burst'], ['t-sp-square', 'special-square'], ['t-sp-color', 'special-color'],
   ['b-merdane', 'booster-merdane'], ['b-kahve', 'booster-kahve'], ['b-serbet', 'booster-serbet'],
   ['b-tepsi', 'booster-tepsi'], ['b-havan', 'booster-havan'], ['b-kahve5', 'booster-kahve5']
 ];

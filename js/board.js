@@ -625,7 +625,22 @@
       var u = this.grid[r - 1][c], v = this.grid[r - 2][c];
       if (u && v && u.type === t && v.type === t) return true;
     }
+    /* 2×2 kare: (r,c)'yi içeren dört pencere */
+    for (var rr = r - 1; rr <= r; rr++) {
+      for (var cc = c - 1; cc <= c; cc++) {
+        if (rr < 0 || cc < 0 || rr + 1 >= this.rows || cc + 1 >= this.cols) continue;
+        var q = [this.grid[rr][cc], this.grid[rr][cc + 1], this.grid[rr + 1][cc], this.grid[rr + 1][cc + 1]];
+        if (q[0] && q[1] && q[2] && q[3] &&
+            this.isCandy(q[0]) && this.isCandy(q[1]) && this.isCandy(q[2]) && this.isCandy(q[3]) &&
+            q[0].type === t && q[1].type === t && q[2].type === t && q[3].type === t) return true;
+      }
+    }
     return false;
+  };
+
+  /* Eşleşme var mı? Satır/sütun üçlüleri + 2×2 kareler (tek kaynak) */
+  Board.prototype.hasMatch = function () {
+    return this.runs().length > 0 || this.squares().length > 0;
   };
 
   /* ------------------------------------------------------------ eşleşmeler */
@@ -674,6 +689,29 @@
     return runs;
   };
 
+  /* Kare dörtlü: 2×2 aynı tatlı bloğu. Satır/sütun dörtlüsünden farklıdır;
+     "kare şerbet" doğurur ve 5×5 kare alanı patlatır. Çakışan 2×2'ler
+     (ör. 2×3 blok) tek karedir; hücreler bir kez kullanılır. */
+  Board.prototype.squares = function () {
+    var out = [], used = {}, r, c;
+    for (r = 0; r < this.rows - 1; r++) {
+      for (c = 0; c < this.cols - 1; c++) {
+        var a = this.grid[r][c], b = this.grid[r][c + 1];
+        var d = this.grid[r + 1][c], e = this.grid[r + 1][c + 1];
+        if (!a || !b || !d || !e) continue;
+        if (!this.isCandy(a) || !this.isCandy(b) || !this.isCandy(d) || !this.isCandy(e)) continue;
+        if (a.type !== b.type || a.type !== d.type || a.type !== e.type) continue;
+        if (used[k(r, c)] || used[k(r, c + 1)] || used[k(r + 1, c)] || used[k(r + 1, c + 1)]) continue;
+        used[k(r, c)] = used[k(r, c + 1)] = used[k(r + 1, c)] = used[k(r + 1, c + 1)] = true;
+        out.push({
+          type: a.type,
+          cells: [{ r: r, c: c }, { r: r, c: c + 1 }, { r: r + 1, c: c }, { r: r + 1, c: c + 1 }]
+        });
+      }
+    }
+    return out;
+  };
+
   Board.prototype._pickHost = function (run, preferred, taken) {
     var i, j;
     if (preferred) {
@@ -697,6 +735,11 @@
       for (i = 0; i < this.rows; i++) if (this.playable(i, c)) out.push({ r: i, c: c });
     } else if (special === 'burst') {
       for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) {
+        if (this.playable(r + i, c + j)) out.push({ r: r + i, c: c + j });
+      }
+    } else if (special === 'square') {
+      /* kare şerbet: 5×5 kare alan (merkez + 2 halka) */
+      for (i = -2; i <= 2; i++) for (j = -2; j <= 2; j++) {
         if (this.playable(r + i, c + j)) out.push({ r: r + i, c: c + j });
       }
     } else if (special === 'color') {
@@ -735,7 +778,8 @@
 
   Board.prototype.resolve = function (preferred) {
     var runs = this.runs();
-    if (!runs.length) return null;
+    var squares = this.squares();
+    if (!runs.length && !squares.length) return null;
 
     var clear = {};
     var dirs = {};
@@ -772,13 +816,40 @@
       }
     });
 
+    /* Kare dörtlü (2×2) → kare şerbet. Bir satır/sütun eşleşmesiyle
+       kesişen kare yeni özel doğurmaz (çift ödül olmasın), yalnız temizlenir. */
+    squares.forEach(function (sq) {
+      var overlap = false;
+      sq.cells.forEach(function (p) {
+        var key = k(p.r, p.c);
+        clear[key] = true;
+        if (dirs[key] || specials[key]) overlap = true;
+      });
+      if (overlap) return;
+      var host = sq.cells[0];
+      if (preferred) {
+        var picked = false;
+        for (var i = 0; i < preferred.length && !picked; i++) {
+          for (var j = 0; j < sq.cells.length; j++) {
+            if (preferred[i].r === sq.cells[j].r && preferred[i].c === sq.cells[j].c) {
+              host = sq.cells[j];
+              picked = true;
+              break;
+            }
+          }
+        }
+      }
+      specials[k(host.r, host.c)] = { r: host.r, c: host.c, type: sq.type, special: 'square' };
+    });
+
     this.expand(clear);
     Object.keys(specials).forEach(function (key) { delete clear[key]; });
 
     return {
       clear: clear,
       specials: Object.keys(specials).map(function (key) { return specials[key]; }),
-      runs: runs
+      runs: runs,
+      squares: squares
     };
   };
 
@@ -847,7 +918,7 @@
       }
 
       /* renk bombası + özel: eşleşen her tatlı o etkiyi de tetikler */
-      if (otherSpecial === 'row' || otherSpecial === 'col' || otherSpecial === 'burst') {
+      if (otherSpecial === 'row' || otherSpecial === 'col' || otherSpecial === 'burst' || otherSpecial === 'square') {
         var seeds = Object.keys(clear);
         seeds.forEach(function (key) {
           var p = parse(key);
@@ -860,7 +931,8 @@
       this.expand(clear);
       return {
         clear: clear, specials: [], runs: [],
-        mega: otherSpecial === 'burst' ? 'bomb' : (otherSpecial ? 'striped' : 'color')
+        mega: otherSpecial === 'burst' ? 'bomb'
+          : (otherSpecial === 'square' ? 'square' : (otherSpecial ? 'striped' : 'color'))
       };
     }
 
@@ -1154,7 +1226,7 @@
     if (ca.special && cb.special) return true;
 
     this.swap(a, b);
-    var ok = this.runs().length > 0;
+    var ok = this.hasMatch();
     this.swap(a, b);
     return ok;
   };
@@ -1169,7 +1241,7 @@
           nr = r + dirs[d][0]; nc = c + dirs[d][1];
           if (!this.playable(nr, nc) || !this._swappable(nr, nc)) continue;
           this.swap({ r: r, c: c }, { r: nr, c: nc });
-          ok = this.runs().length > 0;
+          ok = this.hasMatch();
           this.swap({ r: r, c: c }, { r: nr, c: nc });
           if (ok) return [{ r: r, c: c }, { r: nr, c: nc }];
         }
@@ -1198,7 +1270,7 @@
     var best = null, bestMoves = -1;
     for (i = 0; i < 200; i++) {
       this._permuteTypes();
-      if (this.runs().length !== 0) continue;
+      if (this.hasMatch()) continue;
       var m = this.moveCount(need);
       if (m >= need) return true;
       if (m > bestMoves) { bestMoves = m; best = this._typeSnapshot(); }
@@ -1207,9 +1279,9 @@
 
     /* Son çare: desen + garantili hamle (dar tahta, çok az renk) */
     this._fillPattern();
-    if (this.runs().length === 0 && this._plantMove()) return true;
+    if (!this.hasMatch() && this._plantMove()) return true;
     this._fillPattern();
-    return this.runs().length === 0 && this.hasMoves();
+    return !this.hasMatch() && this.hasMoves();
   };
 
   /* Tüm tatlı tiplerinin anlık görüntüsü (karıştırma için) */
@@ -1296,7 +1368,7 @@
           if (u < 0) continue;
 
           pts[0].type = t; pts[1].type = t; pts[2].type = u; pts[3].type = t;
-          var clean = this.runs().length === 0;
+          var clean = !this.hasMatch();
           var playable = clean && this.canSwap(
             { r: (d === 0 ? r : r + 2), c: (d === 0 ? c + 2 : c) },
             { r: (d === 0 ? r : r + 3), c: (d === 0 ? c + 3 : c) }

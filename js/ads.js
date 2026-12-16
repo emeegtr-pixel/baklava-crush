@@ -57,8 +57,9 @@
   Ads.isBusy = function () { return busy; };
 
   /* --------------------------------------------------------------- sahne */
-  function adShell(creative, total, kind) {
-    var label = kind === 'life' ? 'Yeni bir can için' : 'Üç hamle daha için';
+  function adShell(creative, total, kind, opts) {
+    var timed = !!(opts && opts.timed);
+    var label = kind === 'life' ? 'Yeni bir can için' : (timed ? 'Yirmi saniye daha için' : 'Üç hamle daha için');
     return '' +
       '<div class="ad-stage">' +
         '<div class="ad-top">' +
@@ -79,13 +80,14 @@
       '</div>';
   }
 
-  function doneShell(kind, rewardText, subtitle) {
+  function doneShell(kind, rewardText, subtitle, opts) {
     var isLife = kind === 'life';
+    var timed = !!(opts && opts.timed);
     return '' +
       '<div class="ad-done">' +
-        '<div class="ad-burst" aria-hidden="true">' + (isLife ? '❤' : '+3') + '</div>' +
+        '<div class="ad-burst" aria-hidden="true">' + (isLife ? '❤' : (timed ? '+20 sn' : '+3')) + '</div>' +
         '<div class="eyebrow">Ödül Hazır</div>' +
-        '<h2>' + (isLife ? 'Bir Can Kazandın!' : 'Üç Hamle Kazandın!') + '</h2>' +
+        '<h2>' + (isLife ? 'Bir Can Kazandın!' : (timed ? 'Yirmi Saniye Kazandın!' : 'Üç Hamle Kazandın!')) + '</h2>' +
         '<p class="lede">' + subtitle + '</p>' +
         '<div class="ad-reward">' + rewardText + '</div>' +
         '<div class="actions">' +
@@ -108,7 +110,7 @@
     if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
   }
 
-  function play(kind, onDone) {
+  function play(kind, onDone, opts) {
     if (busy) return;
     busy = true;
     clearTimer();
@@ -117,7 +119,7 @@
     remaining = total;
     var creative = CREATIVES[Math.floor(Math.random() * CREATIVES.length)];
 
-    A.openModal(adShell(creative, total, kind), 'ad');
+    A.openModal(adShell(creative, total, kind, opts), 'ad');
     A.Sound.booster();
     paint(total);
 
@@ -126,14 +128,14 @@
       paint(total);
       if (remaining <= 0) {
         clearTimer();
-        finish(kind, onDone);
+        finish(kind, onDone, opts);
       } else if (remaining <= 5) {
         A.Sound.click();
       }
     }, 1000);
   }
 
-  function finish(kind, onDone) {
+  function finish(kind, onDone, opts) {
     /* günlük can hakkını burada tüket */
     if (kind === 'life') {
       var d = daily();
@@ -142,14 +144,19 @@
     }
     A.Sound.win();
     var isLife = kind === 'life';
+    var timed = !!(opts && opts.timed);
     var rewardText = isLife
       ? '<b>+1</b> Can <span class="ad-hearts">❤</span>'
-      : '<b>+3</b> Hamle <span class="ad-hearts">✦</span>';
+      : (timed
+        ? '<b>+20</b> Saniye <span class="ad-hearts">✦</span>'
+        : '<b>+3</b> Hamle <span class="ad-hearts">✦</span>');
     var subtitle = isLife
       ? 'Sarayın kapıları yeniden açıldı. Tatlılar seni bekliyor.'
-      : 'Tepsiye üç hamle daha eklendi. Şerbet bol olsun!';
+      : (timed
+        ? 'Kum saati yeniden akıyor. Acele et, tatlılar bekliyor!'
+        : 'Tepsiye üç hamle daha eklendi. Şerbet bol olsun!');
 
-    A.openModal(doneShell(kind, rewardText, subtitle), 'ad done');
+    A.openModal(doneShell(kind, rewardText, subtitle, opts), 'ad done');
     A.Nida.say('reward');
 
     A.bindModal('adClaim', function () {
@@ -164,7 +171,7 @@
      Öncelik: 1) Native AdMob (iOS/Android)  2) Web AdSense  3) saray sahnesi.
      Hazır olmayan katman atlanır; oyun asla kilitlenmez. Ödül yalnızca ağ
      "reklam izlendi" derse verilir. */
-  function tryNetwork(kind, onDone) {
+  function tryNetwork(kind, onDone, opts) {
     /* 1) Native AdMob */
     var M = global.BaklavaAdMob;
     if (M && M.isNative && M.isNative() && M.configured && M.configured()) {
@@ -182,17 +189,17 @@
             return;
           }
           /* AdMob hazır değilse web/sahne katmanına düş */
-          if (!tryWeb(kind, onDone)) play(kind, onDone);
+          if (!tryWeb(kind, onDone, opts)) play(kind, onDone, opts);
         }
       });
       if (mob) return true;
     }
 
     /* 2) Web AdSense */
-    return tryWeb(kind, onDone);
+    return tryWeb(kind, onDone, opts);
   }
 
-  function tryWeb(kind, onDone) {
+  function tryWeb(kind, onDone, opts) {
     var N = global.BaklavaAdNetwork;
     if (!N || !N.ready()) return false;
     if (!N.ensureConsent()) {
@@ -212,7 +219,7 @@
           A.toast('Reklam tamamlanmadı, ödül verilmedi.', 2000);
           return;
         }
-        play(kind, onDone);
+        play(kind, onDone, opts);
       }
     });
   }
@@ -244,9 +251,10 @@
     return true;
   };
 
-  Ads.rewardedMoves = function (onDone) {
-    if (tryNetwork('moves', onDone)) return true;
-    play('moves', onDone);
+  /* opts.timed: süreli bölümde "üç hamle" yerine "yirmi saniye" metni */
+  Ads.rewardedMoves = function (onDone, opts) {
+    if (tryNetwork('moves', onDone, opts)) return true;
+    play('moves', onDone, opts);
     return true;
   };
 

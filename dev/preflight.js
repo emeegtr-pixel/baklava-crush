@@ -228,7 +228,7 @@ else warn('docs/ robots.txt içinde kapalı değil');
 /* --------------------------------------------------------- 7. reklam yolu */
 head('7) Reklam entegrasyonu');
 const adsJs = read('js/ads.js');
-if (/tryNetwork/.test(adsJs) && /play\(kind, onDone\)/.test(adsJs)) {
+if (/tryNetwork/.test(adsJs) && /play\(kind, onDone/.test(adsJs)) {
   ok('ağ → sahne geri düşüşü tanımlı');
 } else {
   bad('ads.js içinde ağ/sahne geri düşüşü bulunamadı');
