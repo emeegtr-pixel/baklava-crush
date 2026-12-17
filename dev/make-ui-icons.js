@@ -120,16 +120,23 @@ const EXTRA = {
   close: 'M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'
 };
 
+/* Özel tatlı temalı simgeler (dev/dessert-icons.js): Phosphor'un üstüne biner */
+const CUSTOM = require('./dessert-icons');
+
 (async () => {
   const out = {};
   const failed = [];
   for (const [key, file] of Object.entries(ICONS)) {
+    if (CUSTOM[key]) continue;           /* tatlı simgesi: indirme */
     try {
       const svg = await get(BASE + file + '.svg');
       out[key] = pathOf(svg);
     } catch (e) {
       failed.push(key + ' (' + file + ')');
     }
+  }
+  for (const [k, body] of Object.entries(CUSTOM)) {
+    if (body) out[k] = body;
   }
   for (const k of Object.keys(EXTRA)) out[k] = EXTRA[k];
   fs.mkdirSync(OUT_LIC, { recursive: true });
@@ -160,7 +167,8 @@ const EXTRA = {
     '    svg.style.width = \'0\'; svg.style.height = \'0\'; svg.style.overflow = \'hidden\';\n' +
     '    var html = \'\';\n' +
     '    for (var k in PATHS) {\n' +
-    '      html += \'<symbol id="ic-\' + k + \'" viewBox="0 0 256 256"><path d="\' + PATHS[k] + \'"/></symbol>\';\n' +
+    '      html += \'<symbol id="ic-\' + k + \'" viewBox="0 0 256 256">\' +\n' +
+    '        (PATHS[k].charAt(0) === \'<\' ? PATHS[k] : \'<path d="\' + PATHS[k] + \'"/>\') + \'</symbol>\';\n' +
     '    }\n' +
     '    svg.innerHTML = html;\n' +
     '    document.body.insertBefore(svg, document.body.firstChild);\n' +
