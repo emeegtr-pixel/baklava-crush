@@ -86,7 +86,14 @@ const ICONS = {
   key: 'key-fill',
   signout: 'sign-out-fill',
   refresh: 'arrows-clockwise-fill',
-  sparkles: 'sparkle-fill'
+  sparkles: 'sparkle-fill',
+  undo: 'arrow-u-up-left-fill',
+  shuffle: 'shuffle-fill',
+  album: 'images-fill',
+  event: 'fire-fill',
+  calendarStar: 'calendar-star-fill',
+  hourglass: 'hourglass-fill',
+  ticket: 'ticket-fill'
 };
 
 function get(url) {

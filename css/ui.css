@@ -289,3 +289,244 @@
   .rail-btn.has-dot::after,
   .rail-btn.has-dot .rail-ico::after { animation: none !important; }
 }
+
+/* ==========================================================================
+   META ÖZELLİKLER (js/meta.js): takvim, şölen, lokum avı, meydan okuma, albüm
+   ========================================================================== */
+.pre-boost {
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.pre-boost:hover { transform: translateY(-1px); }
+.pre-boost.sel {
+  border-color: #b8860b;
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, .55), 0 0 14px rgba(232, 199, 102, .7), inset 0 1px 0 #fff;
+  background: linear-gradient(180deg, #fffdf2, #f9e7b4);
+}
+.pre-boost.sel::after {
+  content: "";
+  position: absolute;
+  top: -5px; left: -5px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a0, #d9a53a 70%);
+  border: 1.5px solid #fffaf0;
+  box-shadow: 0 2px 4px rgba(90, 60, 10, .35);
+}
+.ls-ico.sweet img { width: 18px; height: 18px; object-fit: contain; display: block; }
+.goal-icon.sweet img { width: 18px; height: 18px; object-fit: contain; display: block; }
+.goal.sweet.done { border-color: rgba(127, 168, 80, .6); background: linear-gradient(180deg, #f7fbef, #eaf5d8); }
+
+/* 7 günlük takvim */
+.modal.calendar { width: min(460px, 100%); }
+.cal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 14px; }
+.cal-day {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px 7px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fff, #f3f6fa 70%, #e6ebf3);
+  border: 1px solid rgba(201, 162, 39, .35);
+  min-height: 86px;
+}
+.cal-day.cur { border-color: #c9a227; box-shadow: 0 0 0 2px rgba(201, 162, 39, .35), 0 6px 14px rgba(138, 104, 18, .2); }
+.cal-day.today { background: linear-gradient(180deg, #fffdf2, #fbe9b9 75%, #f1d58b); }
+.cal-day.done { opacity: .62; }
+.cal-day.future .cal-ic { opacity: .55; }
+.cal-n { font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a6a22; }
+.cal-ic { display: grid; place-items: center; height: 32px; }
+.cal-ic .ui-ic { width: 22px; height: 22px; color: #c0392b; }
+.cal-ic .coin-ico { width: 22px; height: 22px; margin: 0; }
+.cal-ic .joker-art.sm { width: 30px; height: 30px; font-size: 1.1rem; }
+.cal-r { font-size: .54rem; line-height: 1.25; color: #5d4a1f; text-align: center; font-weight: 600; }
+.cal-tick {
+  position: absolute; top: 4px; right: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #4f8a37; color: #fff;
+}
+.cal-tick .ui-ic { width: 9px; height: 9px; }
+
+/* görevler penceresindeki meta kartları */
+.meta-stack { display: grid; gap: 9px; margin: 12px 0 4px; text-align: left; }
+.meta-card {
+  position: relative;
+  padding: 10px 11px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf4e4 100%);
+  border: 1px solid rgba(201, 162, 39, .45);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(120, 90, 30, .08);
+}
+.meta-head { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.meta-ico {
+  width: 32px; height: 32px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  color: #7a5a16;
+  background: linear-gradient(180deg, #fff3cf 0%, #f3d88e 100%);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.meta-ico .ui-ic { width: 18px; height: 18px; }
+.meta-ico.locum { color: #9a3328; background: linear-gradient(180deg, #fff1ec 0%, #f6c5b9 100%); border-color: rgba(190, 90, 72, .5); }
+.meta-head b { display: block; font-size: .82rem; color: #43300f; line-height: 1.2; }
+.meta-head i { display: block; font-style: normal; font-size: .66rem; color: #7a6a48; line-height: 1.35; }
+.meta-card .chal-info { font-size: .68rem; color: #6d5c38; }
+
+/* şölen çubuğu */
+.fest-track, .hunt-track {
+  position: relative; height: 9px; border-radius: 99px; margin: 4px 0 20px;
+  background: rgba(150, 120, 60, .2);
+  box-shadow: inset 0 1px 2px rgba(110, 80, 30, .3);
+}
+.fest-track i, .hunt-track i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #e8c15a, #b8862a);
+  box-shadow: 0 0 8px rgba(232, 193, 90, .8);
+}
+.fest-tiers { position: relative; height: 46px; margin-top: -16px; }
+.tier { position: absolute; top: 0; transform: translateX(-50%); width: 56px; text-align: center; }
+.tier:first-child { transform: translateX(-30%); }
+.tier:last-child { transform: translateX(-70%); }
+.tier-dot {
+  display: grid; place-items: center;
+  width: 22px; height: 22px; margin: 0 auto 2px;
+  border-radius: 50%;
+  font-size: .52rem; font-weight: 800; color: #fff7dd;
+  background: linear-gradient(180deg, #c9a227, #8a5f14);
+  border: 1.5px solid #fff8e4;
+  box-shadow: 0 2px 4px rgba(90, 60, 10, .3);
+}
+.tier-dot .ui-ic { width: 11px; height: 11px; }
+.tier.ready .tier-dot { background: linear-gradient(180deg, #ffe18a, #d99a28); color: #5a3f0c; animation: tierPulse 1.6s ease-in-out infinite; }
+.tier.done .tier-dot { background: linear-gradient(180deg, #8fc46f, #4f8a37); }
+@keyframes tierPulse { 50% { box-shadow: 0 0 0 4px rgba(232, 193, 90, .35), 0 2px 4px rgba(90, 60, 10, .3); } }
+.tier-lbl { display: block; font-size: .48rem; line-height: 1.2; color: #6d5c38; margin-top: 1px; }
+.tier-take {
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(138, 104, 18, .6);
+  background: linear-gradient(180deg, #ffeeb2, #e2b54f);
+  color: #4a3606; font-size: .58rem; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(90, 60, 10, .25);
+}
+
+/* lokum avı satırları */
+.hunt-rows { display: grid; gap: 4px; }
+.hunt-row { display: flex; align-items: center; gap: 7px; font-size: .68rem; color: #5d4a1f; }
+.hunt-dot {
+  width: 20px; height: 20px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: .54rem; font-weight: 800;
+  background: #fff3d6; border: 1px solid rgba(201, 162, 39, .5); color: #8a5f14;
+}
+.hunt-row.done .hunt-dot { background: #e6f2dc; border-color: rgba(127, 168, 80, .6); color: #4f8a37; }
+.hunt-row.done { opacity: .65; }
+.hunt-lbl { flex: 1; }
+.hunt-track { height: 6px; margin-bottom: 7px; }
+.hunt-track i { background: linear-gradient(90deg, #f0a6a0, #c0504a); box-shadow: 0 0 6px rgba(220, 110, 100, .6); }
+
+/* meydan okuma + albüm kartları */
+.chal-row { display: flex; align-items: center; gap: 8px; }
+.chal-row .chal-info { flex: 1; }
+.chal-row .btn.small { width: auto; min-width: 74px; padding: 8px 12px; font-size: .72rem; border-radius: 11px; }
+.album-row { display: flex; gap: 5px; justify-content: space-between; margin-bottom: 3px; }
+.album-card {
+  position: relative; width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: #f1eadb; border: 1px solid rgba(190, 160, 100, .4);
+}
+.album-card img { width: 26px; height: 26px; object-fit: contain; filter: grayscale(1) opacity(.3); }
+.album-card.owned { background: linear-gradient(180deg, #fffdf2, #f9e8bc); border-color: #c9a227; }
+.album-card.owned img { filter: none; }
+.album-tick {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #4f8a37; color: #fff; border: 1px solid #fff;
+}
+.album-tick .ui-ic { width: 8px; height: 8px; }
+.album .btn.wide { width: 100%; margin-top: 2px; padding: 9px 10px; font-size: .72rem; }
+
+/* albüm penceresi */
+.modal.album { width: min(440px, 100%); }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.album-big {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 8px 4px 7px; border-radius: 13px;
+  background: #f5efe1; border: 1px solid rgba(190, 160, 100, .4);
+}
+.album-big .album-art { height: 52px; display: grid; place-items: center; }
+.album-big img { width: 50px; height: 50px; object-fit: contain; filter: grayscale(1) opacity(.28); }
+.album-big b { font-size: .64rem; color: #5d4a1f; }
+.album-big span { font-size: .54rem; color: #8c7a52; }
+.album-big.owned { background: linear-gradient(180deg, #fffdf2, #f8e6b6); border-color: #c9a227; }
+.album-big.owned img { filter: drop-shadow(0 4px 6px rgba(90, 60, 20, .22)); }
+.album-big.owned span { color: #8a5f0c; font-weight: 700; }
+
+/* renk körü modu: tatlı türüne göre köşe işareti */
+.cb .tile.candy[data-sweet]::after {
+  content: "";
+  position: absolute;
+  top: 4%; left: 4%;
+  width: 26%; height: 26%;
+  z-index: 4;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+  border: 1.5px solid rgba(80, 60, 20, .65);
+  box-shadow: 0 1px 3px rgba(60, 45, 15, .35);
+  pointer-events: none;
+}
+.cb .tile.candy[data-sweet="0"]::after { background: radial-gradient(circle at 50% 50%, #b5651d 0 36%, #fff 38%); border-radius: 50%; }
+.cb .tile.candy[data-sweet="1"]::after { background: conic-gradient(#5b8c2a 0 25%, #fff 0 50%, #5b8c2a 0 75%, #fff 0); border-radius: 50%; }
+.cb .tile.candy[data-sweet="2"]::after { background: linear-gradient(45deg, #3f7a3c 0 50%, #fff 50%); border-radius: 0; }
+.cb .tile.candy[data-sweet="3"]::after { background: radial-gradient(circle, #e8a020 0 42%, #fff 44%); border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border: 0; }
+.cb .tile.candy[data-sweet="4"]::after { background: #6b3e1f; border-radius: 50%; box-shadow: inset 0 0 0 4px #f3d9a8; }
+.cb .tile.candy[data-sweet="5"]::after { background: repeating-linear-gradient(45deg, #d98a2b 0 30%, #fff 30% 60%); border-radius: 50%; }
+.cb .tile.candy[data-sweet="6"]::after { background: linear-gradient(#f0c84a 0 45%, #fff 45% 55%, #a9781f 55%); border-radius: 2px; }
+
+/* Meta pencereleri (Şölen / Lokum Avı) */
+.fest-big { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 4px 0 8px; }
+.fest-big b { font-family: var(--font-display); font-size: 2.1rem; color: #8a5f0c; line-height: 1; }
+.fest-big span { font-size: .72rem; color: #7a6a48; letter-spacing: .06em; }
+.fest-rows { display: grid; gap: 6px; margin-top: 14px; text-align: left; }
+.fest-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf8, #f7efdc);
+  border: 1px solid rgba(201, 162, 39, .38);
+  font-size: .78rem; color: #5d4a1f;
+}
+.fest-row.ready { border-color: #c9a227; background: linear-gradient(180deg, #fffdf2, #fae9b9); }
+.fest-row.done { opacity: .62; }
+.fest-at {
+  width: 26px; height: 26px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: .56rem; font-weight: 800; color: #5a3f0c;
+  background: linear-gradient(180deg, #ffeeb4, #e0b354);
+  border: 1px solid rgba(138, 104, 18, .55);
+}
+.fest-row.done .fest-at { background: #e6f2dc; border-color: rgba(127, 168, 80, .6); color: #4f8a37; }
+.fest-at .ui-ic { width: 12px; height: 12px; }
+.fest-lbl { flex: 1; font-weight: 600; }
+.fest-row b { color: #8a5f14; font-size: .76rem; }
+.meta-links { display: flex; gap: 6px; margin: 10px 0 4px; }
+.meta-links .btn { flex: 1 1 0; padding: 9px 6px; font-size: .7rem; }
+.meta-links .btn .btn-ic { margin-right: 4px; }
+@keyframes tierPulse {
+  50% { box-shadow: 0 0 0 4px rgba(232, 193, 90, .35), 0 2px 4px rgba(90, 60, 10, .3); }
+}
+@keyframes dotPulse { 50% { transform: scale(1.25); } }
+@keyframes scCurrent {
+  0%, 100% { box-shadow: 0 0 0 2px #fffdf5, 0 0 0 5px rgba(255,226,140,.95), 0 0 0 9px rgba(255,226,140,.28), 0 0 26px rgba(255,224,132,.8), 0 8px 0 rgba(120,84,16,.3), 0 15px 24px rgba(90,62,14,.34), inset 0 4px 0 #fff; }
+  50% { box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px rgba(255,240,180,1), 0 0 0 14px rgba(255,232,150,.2), 0 0 44px rgba(255,232,150,1), 0 8px 0 rgba(120,84,16,.3), 0 15px 24px rgba(90,62,14,.34), inset 0 4px 0 #fff; }
+}
+@keyframes scCrownBob { 50% { transform: translateX(-50%) translateY(-4px); } }
+@keyframes scPlayBob { 50% { transform: translateX(-50%) translateY(3px); } }

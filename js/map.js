@@ -58,6 +58,7 @@
     if (WM) WM.focusWorld(index);
   };
 
+  var prePick = null;
   /* ------------------------------------------------------ bölüm penceresi */
   var GOAL_META = {
     score: { label: 'Puan hedefi' },
@@ -90,11 +91,23 @@
         '<span class="ls-lbl">' + m.label + '</span><b>' + val + '</b></li>';
     }).join('');
 
+    /* Joker çipleri: seçilebilir → başlangıç jokeri (1 adet harcanır) */
     var boosters = (A.D.boosters || []).map(function (b) {
       var cnt = s.inventory[b.id] || 0;
-      return '<span class="ls-booster' + (cnt ? '' : ' empty') + '" title="' + b.name + '">' +
-        '<span class="joker-art sm" aria-hidden="true"><span>' + b.icon + '</span></span><i>' + cnt + '</i></span>';
+      return '<button type="button" class="ls-booster pre-boost' + (cnt ? '' : ' empty') +
+        '" data-pre="' + b.id + '" title="' + b.name + ' — başlangıçta kullan" aria-pressed="false"' +
+        (cnt ? '' : ' aria-disabled="true"') + '>' +
+        '<span class="joker-art sm" aria-hidden="true"><span>' + b.icon + '</span></span><i>' + cnt + '</i></button>';
     }).join('');
+
+    /* Tatlı siparişi satırı (Günün Meydan Okuması gibi özel bölümler) */
+    var orderRow = '';
+    if (cfg.order && cfg.order.count && D.sweets[cfg.order.type]) {
+      var osw = D.sweets[cfg.order.type];
+      orderRow = '<li class="ls-goal"><span class="ls-ico sweet">' +
+        '<img src="assets/sweets/' + osw.photo + '.png" alt="" width="18" height="18"></span>' +
+        '<span class="ls-lbl">Sipariş · ' + osw.short + '</span><b>' + cfg.order.count + ' adet</b></li>';
+    }
 
     var movesLine = cfg.timed
       ? 'Süre: <b>' + cfg.seconds + ' sn</b>'
@@ -118,9 +131,9 @@
         '</div>' +
         '<div class="ls-body">' +
           '<div class="ls-row"><span>Hedefler</span><span>' + movesLine + '</span></div>' +
-          '<ul class="ls-goals">' + goals + '</ul>' +
-          '<div class="ls-row"><span>Jokerlerin</span><span class="ls-meta">' +
-            (st ? 'En iyi: ' + A.fmt(best) : 'Henüz oynanmadı') + '</span></div>' +
+          '<ul class="ls-goals">' + goals + orderRow + '</ul>' +
+          '<div class="ls-row"><span>Başlangıç jokeri</span><span class="ls-meta" id="preHint">' +
+            (st ? 'En iyi: ' + A.fmt(best) : 'İsteğe bağlı · 1 adet harcanır') + '</span></div>' +
           '<div class="ls-boosters">' + boosters + '</div>' +
         '</div>' +
         '<div class="ls-actions">' +
@@ -131,7 +144,35 @@
       '</div>', 'level'
     );
 
+    /* başlangıç jokeri seçimi */
+    prePick = null;
+    var hint = A.el.modal.querySelector('#preHint');
+    Array.prototype.forEach.call(A.el.modal.querySelectorAll('.pre-boost'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-pre');
+        if ((s.inventory[id] || 0) <= 0) { A.toast('Bu jokerden elinde yok.', 1400); return; }
+        if (prePick === id) { prePick = null; btn.classList.remove('sel'); btn.setAttribute('aria-pressed', 'false'); }
+        else {
+          prePick = id;
+          Array.prototype.forEach.call(A.el.modal.querySelectorAll('.pre-boost'), function (x) {
+            x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('sel'); btn.setAttribute('aria-pressed', 'true');
+        }
+        if (hint) {
+          if (prePick) {
+            var pb = (A.D.boosters || []).filter(function (x) { return x.id === prePick; })[0];
+            var how = prePick === 'kahve' ? '+3 hamle' : prePick === 'kahve5' ? '+5 hamle' : 'tahtaya özel tatlı';
+            hint.textContent = pb ? pb.short + ' ile başla · ' + how : '';
+          } else hint.textContent = st ? 'En iyi: ' + A.fmt(best) : 'İsteğe bağlı · 1 adet harcanır';
+        }
+        A.Sound.click();
+      });
+    });
+
     A.bindModal('lsStart', function () {
+      if (prePick && (s.inventory[prePick] || 0) > 0) s.startBooster = prePick;
+      prePick = null;
       A.closeModal();
       A.startLevel(n);
     });

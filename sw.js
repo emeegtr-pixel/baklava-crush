@@ -15,7 +15,7 @@
    ========================================================================== */
 'use strict';
 
-const VERSION = 'baklava-v4';
+const VERSION = 'baklava-v5';
 const CORE_CACHE = VERSION + '-core';
 const ASSET_CACHE = VERSION + '-assets';
 
@@ -44,6 +44,7 @@ const CORE = [
   './js/map-props.js',
   './js/worldmap.js',
   './js/map.js',
+  './js/meta.js',
   './js/game.js',
   './favicon.svg',
   './assets/brand/logo-192.png',

@@ -30,7 +30,7 @@ const browserGlobals = {
   BaklavaData: 'readonly', BaklavaBoard: 'readonly', BaklavaFX: 'readonly',
   BaklavaMap: 'readonly', BaklavaMapProps: 'readonly',
   BaklavaMapLayout: 'readonly', BaklavaSave: 'readonly', BaklavaWorldMap: 'readonly',
-  BaklavaUI: 'readonly',
+  BaklavaUI: 'readonly', BaklavaMeta: 'readonly',
   BaklavaAds: 'readonly', BaklavaNative: 'readonly',
   BaklavaGameCenter: 'readonly', BaklavaApp: 'readonly',
   Capacitor: 'readonly', adsbygoogle: 'readonly', Swal: 'readonly'

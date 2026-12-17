@@ -30,6 +30,98 @@
     return UI && UI.has(name) ? UI.icon(name) : '';
   }
 
+  /* ---------------------------------------------- başlangıç jokeri, geri al */
+  var undoSnap = null;
+  var UNDO_COST = 20, SHUFFLE_COST = 30;
+
+  /* Seviye penceresinde seçilen başlangıç jokeri: 1 adet harcanır, tahtaya
+     özel tatlı yerleşir (kahve türleri ekstra hamle verir). */
+  function applyStartBooster(s) {
+    var id = s.startBooster;
+    s.startBooster = null;
+    if (!id || !s.board) return;
+    if ((s.inventory[id] || 0) <= 0) return;
+    var b = D.boosters.filter(function (x) { return x.id === id; })[0];
+    if (!b) return;
+    s.inventory[id]--;
+    if (id === 'kahve') { s.moves += 3; }
+    else if (id === 'kahve5') { s.moves += 5; }
+    else {
+      var special = id === 'merdane' ? 'row' : id === 'serbet' ? 'col' : id === 'havan' ? 'burst' : id === 'tepsi' ? 'color' : null;
+      if (special) {
+        var cells = [];
+        for (var r = 0; r < s.board.rows; r++) {
+          for (var c = 0; c < s.board.cols; c++) {
+            var cell = s.board.grid[r][c];
+            if (cell && s.board.isCandy(cell) && !cell.special && !cell.chain) cells.push(cell);
+          }
+        }
+        if (cells.length) {
+          var pick = cells[Math.floor(cells.length / 2)];
+          pick.special = special;
+        }
+      }
+    }
+    s.startBoosterNote = b.short;
+  }
+
+  function captureUndo() {
+    var s = A.state;
+    if (!s.board) return null;
+    return {
+      grid: JSON.stringify(s.board.grid),
+      jellyMap: s.board.jellyMap ? JSON.stringify(s.board.jellyMap) : null,
+      goals: JSON.stringify(s.board.goals),
+      caramelLeft: s.board.caramelLeft,
+      score: s.score,
+      moves: s.moves,
+      ingredientsLeft: s.ingredientsLeft
+    };
+  }
+
+  function doUndo() {
+    var s = A.state;
+    if (s.busy || s.ended || !s.board) return;
+    if (!undoSnap) { A.toast('Geri alınacak hamle yok.', 1500); return; }
+    if (!A.spendCoins(UNDO_COST)) { A.toast('Yeterli altın yok.', 1500); return; }
+    s.board.grid = JSON.parse(undoSnap.grid);
+    s.board.jellyMap = undoSnap.jellyMap ? JSON.parse(undoSnap.jellyMap) : undefined;
+    s.board.goals = JSON.parse(undoSnap.goals);
+    if (typeof undoSnap.caramelLeft === 'number') s.board.caramelLeft = undoSnap.caramelLeft;
+    s.score = undoSnap.score;
+    s.moves = undoSnap.moves;
+    s.ingredientsLeft = undoSnap.ingredientsLeft;
+    undoSnap = null;
+    A.rebuildTiles();
+    A.updateHUD();
+    A.renderGoals();
+    A.Sound.click();
+    A.toast('Hamle geri alındı.', 1400);
+    A.save();
+  }
+
+  function manualShuffle() {
+    var s = A.state;
+    if (s.busy || s.ended || !s.board) return;
+    if (!A.spendCoins(SHUFFLE_COST)) { A.toast('Yeterli altın yok.', 1500); return; }
+    s.board.shuffle();
+    s.board.recount();
+    undoSnap = null;
+    A.rebuildTiles();
+    A.updateHUD();
+    A.renderGoals();
+    A.Sound.booster();
+    A.toast('Tahta karıştırıldı.', 1400);
+    A.save();
+  }
+
+  function bindExtraTools() {
+    var u = A.$('undoBtn');
+    if (u) u.addEventListener('click', doUndo);
+    var sh = A.$('shuffleBtn');
+    if (sh) sh.addEventListener('click', manualShuffle);
+  }
+
   /* ------------------------------------------------------------- jokerler */
   A.state.inventory = A.state.inventory || {};
   A.Ads = global.BaklavaAds;
@@ -57,7 +149,11 @@
 
     s.gen++;
     s.level = n;
-    s.cfg = D.generateLevel(n);
+    s.cfg = s.pendingCfg || D.generateLevel(n);
+    s.pendingCfg = null;
+    s.challenge = !!s.cfg.challenge;
+    s.orderHave = 0;
+    undoSnap = null;
     s.score = 0;
     s.winBonus = 0;
     s.moves = s.cfg.moves;
@@ -76,6 +172,7 @@
 
     var types = D.sweetsForLevel(s.cfg);
     s.board = new A.Board(s.cfg, types, s.cfg.seed);
+    applyStartBooster(s);
 
     kbCursor = null;
     pendingBooster = null;
@@ -332,6 +429,7 @@
 
     /* malzeme kaydırma: eşleşme beklenmez, hamle harcanır */
     if (ingSwap && !isColor && !isSpecialPair) {
+      undoSnap = captureUndo();
       board.swap(a, b);
       A.syncTiles();
       A.Sound.swap();
@@ -349,6 +447,7 @@
       var colorPos = ca.special === 'color' ? a : b;
       var normalPos = ca.special === 'color' ? b : a;
       var targetType = board.at(normalPos.r, normalPos.c).type;
+      undoSnap = captureUndo();
       board.swap(a, b);
       A.syncTiles();
       A.Sound.special();
@@ -363,6 +462,7 @@
       });
     }
 
+    var preUndo = captureUndo();
     board.swap(a, b);
     A.syncTiles();
     A.Sound.swap();
@@ -421,6 +521,7 @@
       }
 
       if (!free && !s.cfg.timed) { s.moves = Math.max(0, s.moves - 1); A.updateHUD(); }
+      undoSnap = preUndo;
 
       return resolveLoop(res, [a, b], gen).then(function () {
         finishTurn(gen);
@@ -530,6 +631,23 @@
         sumR += r; sumC += c;
         list.push({ r: r, c: c, type: cell.type >= 0 ? cell.type : 0, special: cell.special });
       });
+
+      /* Tatlı siparişi ilerlemesi + Lokum Avı kaskad kancası */
+      if (s.cfg.order && s.cfg.order.count) {
+        var had = s.orderHave || 0, add = 0;
+        keys.forEach(function (kk) {
+          var q = kk.split(',');
+          var oc = s.board.at(parseInt(q[0], 10), parseInt(q[1], 10));
+          if (oc && s.board.isCandy(oc) && oc.type === s.cfg.order.type) add++;
+        });
+        if (add) {
+          s.orderHave = Math.min(s.cfg.order.count, had + add);
+          if (s.orderHave !== had) A.renderGoals();
+        }
+      }
+      if (global.BaklavaMeta && global.BaklavaMeta.hooks && global.BaklavaMeta.hooks.onCascade) {
+        try { global.BaklavaMeta.hooks.onCascade(keys.length); } catch (e) {}
+      }
 
       /* patlama efektleri */
       var fx = global.BaklavaFX;
@@ -680,6 +798,8 @@
       if (goal.type === 'rock' && g.rock > 0) return false;
       if (goal.type === 'ingredient' && s.ingredientsLeft > 0) return false;
     }
+    /* Tatlı siparişi (Günün Meydan Okuması): belirli tatlıdan N adet */
+    if (cfg.order && (s.orderHave || 0) < cfg.order.count) return false;
     return true;
   }
 
@@ -734,6 +854,18 @@
     var stars = starCount();
     var cur = s.level;
     var isBonus = !!s.cfg.bonus;
+
+    /* Günün Meydan Okuması: dünya ilerlemesine dokunmaz, günlük en iyi puan */
+    if (s.cfg.challenge) {
+      var chStars = stars;
+      if (global.BaklavaMeta && global.BaklavaMeta.hooks.onChallengeWin) {
+        global.BaklavaMeta.hooks.onChallengeWin(chStars, s.score);
+      } else {
+        A.openModal('<h2>Meydan Okuma Tamam!</h2><div class="actions"><button class="btn wide" id="chalMap">Haritaya Dön</button></div>', 'challenge');
+        A.bindModal('chalMap', function () { A.closeModal(); A.Map.show(); });
+      }
+      return;
+    }
 
     if (isBonus) {
       /* gizli bonus: yıldız ayrı havuzda, altın ödülü cömert */
@@ -790,6 +922,9 @@
 
     if (cur + 1 > s.unlocked) s.unlocked = Math.min(D.maxLevel, cur + 1);
     s.level = Math.min(D.maxLevel, cur + 1);
+    if (global.BaklavaMeta && global.BaklavaMeta.hooks) {
+      try { global.BaklavaMeta.hooks.onWin(stars, s.cfg); } catch (e) {}
+    }
     A.save();
     A.updateChrome();
 
@@ -1195,6 +1330,164 @@
   A.openShop = openShop;
 
   /* --------------------------------------------------------------- ipucu */
+  /* ================================================================
+     META MENÜLERİ: Saray Şöleni, Lokum Avı, Tatlı Albümü
+     (Görevler penceresindeki kartların bağımsız pencereleri de var.)
+     ================================================================ */
+  function openFestival() {
+    var B = global.BaklavaMeta;
+    if (!B) return;
+    var f = B.meta().festival;
+    A.openModal(
+      A.menuBadge('event') +
+      '<div class="eyebrow">Haftalık Etkinlik</div>' +
+      '<h2>Saray Şöleni</h2>' +
+      '<p class="lede">Bölüm bitirdikçe, yıldız topladıkça ve patron bölümlerini aştıkça şölen çubuğu dolar. Pazartesi sıfırlanır.</p>' +
+      '<div id="festBody"></div>' +
+      '<div class="actions"><button class="btn soft wide" id="festClose">' + btnIc('close') + 'Kapat</button></div>',
+      'festival'
+    );
+    var body = A.el.modal.querySelector('#festBody');
+    function render() {
+      if (!body) return;
+      var ff = B.meta().festival;
+      body.innerHTML = festivalBody(ff);
+      Array.prototype.forEach.call(body.querySelectorAll('[data-ftake]'), function (bt) {
+        bt.addEventListener('click', function () {
+          var i = parseInt(bt.getAttribute('data-ftake'), 10);
+          var tiers = B.FEST_TIERS || [];
+          var t = tiers[i];
+          if (!t || ff.points < t.at || ff.claimed.indexOf(i) !== -1) return;
+          ff.claimed.push(i);
+          grantMetaReward(t);
+          A.Sound.reward();
+          A.toast('Şölen ödülü: ' + t.label + '!', 2000);
+          render();
+        });
+      });
+    }
+    render();
+    A.bindModal('festClose', function () { A.closeModal(); });
+  }
+
+  function festivalBody(f) {
+    var B = global.BaklavaMeta || {};
+    var tiers = B.FEST_TIERS || [];
+    var max = B.FEST_MAX || 1;
+    var pct = Math.min(100, Math.round(f.points / max * 100));
+    var rows = tiers.map(function (t, i) {
+      var ready = f.points >= t.at;
+      var claimed = f.claimed.indexOf(i) !== -1;
+      return '<div class="fest-row' + (claimed ? ' done' : (ready ? ' ready' : '')) + '">' +
+        '<span class="fest-at">' + (claimed ? ic('check') : t.at) + '</span>' +
+        '<span class="fest-lbl">' + t.label + '</span>' +
+        (claimed ? '<b class="q-claimed">Alındı</b>'
+          : (ready ? '<button class="q-take" data-ftake="' + i + '" type="button">Al</button>'
+            : '<b>' + Math.min(f.points, t.at) + '/' + t.at + '</b>')) +
+        '</div>';
+    }).join('');
+    return '<div class="fest-big"><b>' + f.points + '</b><span>/ ' + max + ' şölen puanı</span></div>' +
+      '<div class="fest-track"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="fest-rows">' + rows + '</div>';
+  }
+
+  function grantMetaReward(r) {
+    var s = A.state;
+    if (r.coins) s.coins += r.coins;
+    if (r.booster) s.inventory[r.booster] = (s.inventory[r.booster] || 0) + 1;
+    A.save();
+    A.updateChrome();
+  }
+
+  function openHunt() {
+    var B = global.BaklavaMeta;
+    if (!B) return;
+    A.openModal(
+      A.menuBadge('sparkle', 'rose') +
+      '<div class="eyebrow">Günlük Yan Etkinlik</div>' +
+      '<h2>Lokum Avı</h2>' +
+      '<p class="lede">Kazanılan her bölüm 2, tek hamlede 6+ karo temizleyen büyük kaskadlar 1 altın lokum kazandırır. Gece yarısı yenilenir.</p>' +
+      '<div id="huntBody"></div>' +
+      '<div class="actions"><button class="btn soft wide" id="huntClose">' + btnIc('close') + 'Kapat</button></div>',
+      'hunt'
+    );
+    var body = A.el.modal.querySelector('#huntBody');
+    function render() {
+      if (!body) return;
+      var h = B.meta().hunt;
+      var tiers = B.HUNT_TIERS || [];
+      var max = B.HUNT_MAX || 1;
+      var pct = Math.min(100, Math.round(h.count / max * 100));
+      body.innerHTML = '<div class="fest-big"><b>' + h.count + '</b><span>/ ' + max + ' altın lokum</span></div>' +
+        '<div class="hunt-track"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="fest-rows">' + tiers.map(function (t, i) {
+          var ready = h.count >= t.at;
+          var claimed = h.claimed.indexOf(i) !== -1;
+          return '<div class="fest-row' + (claimed ? ' done' : (ready ? ' ready' : '')) + '">' +
+            '<span class="fest-at">' + (claimed ? ic('check') : t.at) + '</span>' +
+            '<span class="fest-lbl">' + t.label + '</span>' +
+            (claimed ? '<b class="q-claimed">Alındı</b>'
+              : (ready ? '<button class="q-take" data-htake="' + i + '" type="button">Al</button>'
+                : '<b>' + Math.min(h.count, t.at) + '/' + t.at + '</b>')) +
+            '</div>';
+        }).join('') + '</div>';
+      Array.prototype.forEach.call(body.querySelectorAll('[data-htake]'), function (bt) {
+        bt.addEventListener('click', function () {
+          var i = parseInt(bt.getAttribute('data-htake'), 10);
+          var t = tiers[i];
+          var hh = B.meta().hunt;
+          if (!t || hh.count < t.at || hh.claimed.indexOf(i) !== -1) return;
+          hh.claimed.push(i);
+          grantMetaReward(t);
+          A.Sound.reward();
+          A.toast('Lokum avı ödülü: ' + t.label + '!', 2000);
+          render();
+        });
+      });
+    }
+    render();
+    A.bindModal('huntClose', function () { A.closeModal(); });
+  }
+
+  function openAlbum() {
+    var B = global.BaklavaMeta;
+    if (!B) return;
+    var m = B.meta();
+    var owned = 0;
+    for (var i = 0; i < D.sweets.length; i++) if (m.album.owned[i]) owned++;
+    var canBonus = owned >= D.sweets.length && !m.album.bonusClaimed;
+    A.openModal(
+      A.menuBadge('album') +
+      '<div class="eyebrow">Koleksiyon</div>' +
+      '<h2>Tatlı Albümü</h2>' +
+      '<p class="lede">Bir bölümü 3 yıldızla bitirince o bölümün tatlısı deftere işlenir. Yedi tatlı tamamlanınca koleksiyon ödülü açılır.</p>' +
+      '<div class="album-grid">' +
+        D.sweets.map(function (sw, k) {
+          var st = m.album.owned[k] || 0;
+          return '<div class="album-big' + (st ? ' owned' : '') + '">' +
+            '<div class="album-art"><img src="assets/sweets/' + sw.photo + '.png" alt="' + sw.name + '"></div>' +
+            '<b>' + sw.name + '</b>' +
+            '<span>' + (st ? '★ Albümde' : 'Henüz yok') + '</span>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      (canBonus
+        ? '<div class="actions"><button class="btn wide" id="albBonus">' + btnIc('gift') + 'Koleksiyon Ödülünü Al · 300 altın + Tepsi</button></div>'
+        : '<p class="set-note">' + (m.album.bonusClaimed ? 'Koleksiyon tamamlandı, ödül alındı.' : 'Tamamlanınca: 300 altın + Altın Tepsi') + '</p>') +
+      '<div class="actions"><button class="btn soft wide" id="albClose">' + btnIc('close') + 'Kapat</button></div>',
+      'album'
+    );
+    A.bindModal('albClose', function () { A.closeModal(); });
+    A.bindModal('albBonus', function () {
+      if (m.album.bonusClaimed) return;
+      m.album.bonusClaimed = true;
+      grantMetaReward({ coins: 300, booster: 'tepsi' });
+      A.Sound.reward();
+      A.toast('Albüm tamamlandı! 300 altın + Altın Tepsi.', 2400);
+      openAlbum();
+    });
+  }
+
   function clearHint() {
     hintTiles.forEach(function (el) { if (el) el.classList.remove('hint'); });
     hintTiles = [];
@@ -1410,9 +1703,13 @@
       '<h2>Bugünün Hedefleri</h2>' +
       '<p class="lede">Her gün tazelenen üç görev. Gece yarısı yeniden kurulur.</p>' +
       '<ul class="ls-goals">' + DAILY_MISSIONS.map(row).join('') + '</ul>' +
+      (global.BaklavaMeta ? global.BaklavaMeta.questsHtml() : '') +
       '<div class="actions"><button class="btn soft wide" id="qClose">' + btnIc('close') + 'Kapat</button></div>',
       'quests'
     );
+    if (global.BaklavaMeta) {
+      try { global.BaklavaMeta.bindQuests(A.el.modal); } catch (e) {}
+    }
 
     Array.prototype.forEach.call(
       A.el.modal.querySelectorAll('[data-quest]'),
@@ -1501,6 +1798,9 @@
         '<label class="set-row"><span class="set-ico" aria-hidden="true">' + ic('megaphone') + '</span>' +
           '<span class="set-lbl"><b>Nida sesi (sözsüz)</b><i>Anlatıcının kısa nidaları</i></span>' +
           '<input type="checkbox" id="setVoice"' + (s.voice ? ' checked' : '') + '></label>' +
+        '<label class="set-row"><span class="set-ico" aria-hidden="true">' + ic('palette') + '</span>' +
+          '<span class="set-lbl"><b>Renk körü modu</b><i>Tatlıların köşesine ayırt edici işaret ekler</i></span>' +
+          '<input type="checkbox" id="setCB"' + (global.BaklavaMeta && global.BaklavaMeta.meta().cb ? ' checked' : '') + '></label>' +
       '</div>' +
       '<p class="set-note">İlerlemen bu cihazda saklanır. Canların 30 dakikada bir yenilenir.</p>' +
       '<div class="actions">' +
@@ -1521,6 +1821,14 @@
     if (vc) vc.addEventListener('change', function () {
       s.voice = vc.checked; A.save(); updateSoundUI();
       if (s.voice) { A.Sound.unlock(); A.Nida.say('hello'); } else A.Nida.stop();
+    });
+    var cbb = A.el.modal.querySelector('#setCB');
+    if (cbb) cbb.addEventListener('change', function () {
+      if (!global.BaklavaMeta) return;
+      var mm = global.BaklavaMeta.meta();
+      mm.cb = cbb.checked;
+      A.save();
+      global.BaklavaMeta.applyColorBlind();
     });
     A.bindModal('setHelp', function () { showHelp(); });
     A.bindModal('setPrivacy', function () { showPrivacy(); });
@@ -1930,7 +2238,10 @@
     if (mapShop) mapShop.addEventListener('click', function () { A.Sound.click(); openShop(); });
 
     var dailyBtn = A.$('dailyBtn');
-    if (dailyBtn) dailyBtn.addEventListener('click', function () { openDailyGift(); });
+    if (dailyBtn) dailyBtn.addEventListener('click', function () {
+      if (global.BaklavaMeta) global.BaklavaMeta.openCalendar();
+      else openDailyGift();
+    });
 
     var questsBtn = A.$('questsBtn');
     if (questsBtn) questsBtn.addEventListener('click', function () { A.Sound.click(); openQuests(); });
@@ -2001,6 +2312,10 @@
 
   A.showHelp = showHelp;
   A.openSettings = openSettings;
+  A.openQuests = openQuests;
+  A.openFestival = openFestival;
+  A.openHunt = openHunt;
+  A.openAlbum = openAlbum;
   A.showOutOfLives = showOutOfLives;
 
   /* Bölüm sonu penceresini oyunun kendi koduyla açmak için (test ve mağaza
@@ -2104,6 +2419,9 @@
   function init() {
     A.initElements();
     A.load();
+    if (global.BaklavaMeta) {
+      try { global.BaklavaMeta.init(); A.updateChrome(); } catch (e) {}
+    }
     seedInventory();
     A.initPetals();
     updateSoundUI();
@@ -2114,6 +2432,7 @@
 
     bindInput();
     bindChrome();
+    bindExtraTools();
     A.showScreen('map');
     A.updateChrome();
 

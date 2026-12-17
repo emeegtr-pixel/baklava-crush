@@ -25,7 +25,7 @@ head('1) Zorunlu dosyalar');
 ['index.html', 'privacy.html', 'ads.txt', 'robots.txt', 'sitemap.xml',
  'vercel.json', 'favicon.svg', 'css/style.css', 'css/worldmap.css', 'css/ui.css',
  'js/data.js', 'js/render.js', 'js/board.js', 'js/fx.js', 'js/ui-icons.js', 'js/app.js',
- 'js/ads.js', 'js/adsense.js', 'js/adsense-config.js', 'js/worldmap.js', 'js/map.js', 'js/game.js'
+ 'js/ads.js', 'js/adsense.js', 'js/adsense-config.js', 'js/worldmap.js', 'js/map.js', 'js/meta.js', 'js/game.js'
 ].forEach(f => exists(f) ? ok(f) : bad('eksik: ' + f));
 
 /* ------------------------------------------------------ 2. AdSense kimliği */

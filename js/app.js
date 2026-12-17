@@ -49,7 +49,10 @@
     adDaily: null,            /* { date, used } ödüllü reklam kotası */
     adMovesUsedFor: -1,       /* bu bölümde reklamla hamle alındı mı */
     daily: null,              /* { date, levels, hard, claim } günlük görevler */
-    taught: null              /* hedef türü → tanıtım gösterildi mi */
+    taught: null,             /* hedef türü → tanıtım gösterildi mi */
+    meta: null,               /* takvim, şölen, lokum avı, albüm, meydan okuma (js/meta.js) */
+    startBooster: null,       /* seviye penceresinde seçilen başlangıç jokeri */
+    challenge: false          /* şu anki bölüm Günün Meydan Okuması mı */
   };
 
   A.MAX_LIVES = 5;
@@ -98,6 +101,7 @@
       if (d.adDaily) s.adDaily = d.adDaily;
       if (d.dailyGift) s.dailyGift = d.dailyGift;
       if (d.daily) s.daily = d.daily;
+      if (d.meta) s.meta = d.meta;
       if (d.taught) s.taught = d.taught;
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
@@ -127,6 +131,7 @@
         adDaily: s.adDaily,
         dailyGift: s.dailyGift,
         daily: s.daily,
+        meta: s.meta,
         taught: s.taught,
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
@@ -662,6 +667,7 @@
     }
 
     el.classList.add('candy');
+    if (cell.type >= 0) el.dataset.sweet = String(cell.type);
     if (cell.special) el.classList.add('special');
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', D.sweets[cell.type] ? D.sweets[cell.type].name : 'Tatlı');
@@ -1026,9 +1032,13 @@
     }
     var dg = A.$('dailyBtn');
     if (dg) {
-      var today = new Date();
-      var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
-      dg.classList.toggle('has-dot', s.dailyGift !== key);
+      if (A.Meta && A.Meta.calendarDue) {
+        dg.classList.toggle('has-dot', A.Meta.calendarDue());
+      } else {
+        var today = new Date();
+        var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+        dg.classList.toggle('has-dot', s.dailyGift !== key);
+      }
     }
     /* görev düğmesinde alınacak ödül varsa nokta */
     if (A.refreshDailyDot) A.refreshDailyDot();
@@ -1148,6 +1158,24 @@
         items.push(row('ingredient', 'Kaymak', goal.count - left, goal.count));
       }
     });
+
+    /* Tatlı siparişi: Günün Meydan Okuması'nda belirli tatlının toplanması */
+    if (cfg.order && cfg.order.count) {
+      var sw = D.sweets[cfg.order.type];
+      if (sw) {
+        var have = Math.min(cfg.order.count, s.orderHave || 0);
+        var pct = Math.round(have / cfg.order.count * 92);   /* %92'ye kadar ilerler; bitince hedef tamamlanır */
+        var doneOrd = have >= cfg.order.count;
+        items.push('<li class="goal sweet' + (doneOrd ? ' done' : '') + '">' +
+          '<span class="goal-icon sweet" style="color:#a9781f">' +
+            '<img src="assets/sweets/' + sw.photo + '.png" alt="" width="18" height="18">' +
+          '</span>' +
+          '<span class="goal-body"><b>Sipariş · ' + sw.short + '</b>' +
+          '<span class="goal-count">' + have + ' / ' + cfg.order.count + '</span>' +
+          '<i class="goal-bar"><span style="width:' + Math.min(100, doneOrd ? 100 : pct) + '%"></span></i>' +
+          '</span></li>');
+      }
+    }
 
     el.innerHTML = items.join('');
     /* Yalnızca puan hedefi olan bölümlerde hedef çipi kalmaz: satır daralır
