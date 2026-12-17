@@ -628,13 +628,36 @@ button { font-family: inherit; }
   min-width: 0;
   line-height: 1.1;
 }
+.gb-medal.is-hard {
+  box-shadow:
+    0 0 0 2px #fffdf6,
+    0 0 0 3.5px rgba(184, 58, 46, .78),
+    0 4px 10px rgba(138, 40, 24, .28);
+}
 .gb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: .5rem;
   letter-spacing: .2em;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--silver-deep);
 }
+.gb-hard {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: .48rem;
+  letter-spacing: .08em;
+  font-weight: 800;
+  color: #fff6ea;
+  background: linear-gradient(180deg, #bf3e32, #8c231a);
+  border: 1px solid rgba(255, 224, 170, .6);
+  box-shadow: 0 1px 3px rgba(120, 24, 16, .28);
+}
+.gb-hard[hidden] { display: none; }
 .gamebar .gb-name {
   font-size: .92rem;
   font-weight: 700;
@@ -851,19 +874,19 @@ button { font-family: inherit; }
 .rail-icon-btn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   padding: 0;
-  border-radius: 11px;
+  border-radius: 50%;
   cursor: pointer;
   color: var(--gold-deep);
   background: linear-gradient(180deg, #fffdf6, #f1f4f9 58%, #e2e8f1);
-  border: 1px solid rgba(201, 162, 39, .5);
+  border: 1px solid rgba(201, 162, 39, .55);
   box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(120, 135, 160, .18);
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.rail-icon-btn svg { width: 19px; height: 19px; display: block; }
+.rail-icon-btn svg { width: 20px; height: 20px; display: block; }
 .rail-icon-btn:hover { transform: translateY(-1px); }
 .rail-icon-btn:active { transform: scale(.94); }
 
@@ -873,8 +896,9 @@ button { font-family: inherit; }
   border-radius: 99px;
   background: linear-gradient(180deg, rgba(160,172,188,.35), rgba(255,255,255,.7));
   border: 1px solid rgba(150, 162, 178, .45);
-  margin: 8px 0 2px;
+  margin: 10px 6px 3px 0;
   box-shadow: inset 0 1px 2px rgba(120,135,160,.3);
+  overflow: visible;
 }
 .progress i {
   position: absolute;
@@ -885,15 +909,34 @@ button { font-family: inherit; }
   box-shadow: 0 0 10px rgba(232, 199, 102, .85), inset 0 1px 0 rgba(255,255,255,.7);
   transition: width .45s cubic-bezier(.2, .8, .3, 1);
 }
-.progress-flag {
+.progress-stars {
   position: absolute;
-  right: -1px; top: 50%;
-  width: 8px; height: 8px;
-  transform: translateY(-50%) rotate(45deg);
-  background: var(--foil-silver);
-  border: 1px solid rgba(121,132,143,.6);
-  border-radius: 2px;
-  box-shadow: 0 0 6px rgba(255,255,255,.9);
+  inset: 0;
+  pointer-events: none;
+}
+.ps-mark {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .56rem;
+  line-height: 1;
+  color: #8b96a6;
+  background: linear-gradient(180deg, #ffffff, #e4eaf2);
+  border: 1px solid rgba(138, 150, 168, .65);
+  box-shadow: 0 1px 3px rgba(90, 102, 120, .24);
+  transition: transform .25s cubic-bezier(.22, .9, .3, 1.15), background .25s ease, color .25s ease;
+}
+.ps-mark.on {
+  color: #5a3e06;
+  background: radial-gradient(circle at 35% 30%, #fffef2, #f5cf6e 60%, #c99728);
+  border-color: #8a6812;
+  box-shadow: 0 0 8px rgba(232, 199, 102, .9), 0 1px 3px rgba(120, 84, 16, .35);
+  transform: translate(-50%, -50%) scale(1.14);
 }
 
 /* Tahta */
@@ -1229,30 +1272,30 @@ button { font-family: inherit; }
 .tile.blocker { cursor: default; z-index: 2; }
 .rock-shape {
   position: relative;
-  width: 84%;
-  height: 84%;
-  clip-path: polygon(50% 3%, 86% 20%, 97% 56%, 78% 92%, 30% 95%, 4% 64%, 11% 22%);
+  width: 86%;
+  height: 86%;
+  clip-path: polygon(48% 3%, 85% 18%, 96% 54%, 78% 91%, 30% 95%, 5% 64%, 12% 22%);
   background:
-    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, .55), transparent 40%),
-    linear-gradient(152deg, #e3e9f2 0%, #b9c4d4 22%, #8d9ab0 50%, #637089 78%, #4a566c 100%);
-  filter: drop-shadow(0 5px 8px rgba(52, 64, 84, .5));
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .86), transparent 44%),
+    linear-gradient(148deg, #f8fbff 0%, #dce7f4 26%, #b2c3d9 54%, #8297b2 80%, #637894 100%);
+  filter: drop-shadow(0 5px 8px rgba(70, 88, 114, .42));
 }
-/* aydınlık üst-sol yüzey */
+/* kristal üst-sol faset */
 .rock-shape::before {
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(50% 3%, 86% 20%, 60% 46%, 22% 36%, 11% 22%);
-  background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .06) 82%);
+  clip-path: polygon(48% 3%, 85% 18%, 62% 48%, 28% 42%, 12% 22%);
+  background: linear-gradient(142deg, rgba(255, 255, 255, .92), rgba(226, 240, 255, .28) 78%);
 }
-/* gölgeli alt yüzey + kenar çizgisi */
+/* billur alt-sağ faset */
 .rock-shape::after {
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(97% 56%, 78% 92%, 30% 95%, 4% 64%, 42% 62%, 68% 70%);
+  clip-path: polygon(96% 54%, 78% 91%, 30% 95%, 5% 64%, 44% 58%, 70% 66%);
   background:
-    linear-gradient(20deg, rgba(52, 64, 84, .46), rgba(52, 64, 84, 0) 72%);
+    linear-gradient(25deg, rgba(64, 82, 108, .42), rgba(255, 255, 255, .14) 55%, rgba(64, 82, 108, 0) 80%);
 }
 /* taşın üstünde küçük ışık parıltısı */
 .tile.rock::before {
@@ -1331,25 +1374,37 @@ button { font-family: inherit; }
     linear-gradient(155deg, #e8a63c 0%, #cc7d1f 40%, #995616 74%, #6f3c0d 100%);
 }
 
-/* Malzeme (kaymak) */
+/* Malzeme (kaymak rulosu + bal ve fıstık dokunuşu) */
 .ing-shape {
-  width: 62%;
-  height: 62%;
+  width: 68%;
+  height: 64%;
   border-radius: 50% 50% 46% 46%;
   background:
-    radial-gradient(circle at 34% 28%, #ffffff 0%, #fdf7ee 45%, #e8d6bc 78%, #c9b294 100%);
-  box-shadow: inset 0 -5px 10px rgba(150, 120, 80, .4), 0 5px 12px rgba(0, 0, 0, .5);
-  border: 2px solid rgba(255, 255, 255, .8);
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #fffaf0 42%, #f1e3c8 76%, #d5be98 100%);
+  box-shadow:
+    inset 0 -5px 10px rgba(150, 120, 80, .34),
+    inset 0 2px 0 rgba(255, 255, 255, .95),
+    0 6px 12px rgba(90, 102, 120, .34);
+  border: 1.5px solid rgba(255, 252, 240, .92);
   position: relative;
+}
+.ing-shape::before {
+  content: "";
+  position: absolute;
+  inset: 22% 18% 28% 18%;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 162, 39, .38);
+  border-bottom-color: transparent;
+  transform: rotate(-12deg);
 }
 .ing-shape::after {
   content: "";
   position: absolute;
-  left: 18%; right: 18%; top: 30%;
-  height: 26%;
+  left: 38%; top: 18%;
+  width: 24%; height: 24%;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .9);
-  filter: blur(1px);
+  background: radial-gradient(circle at 35% 35%, #a8d46c, #699b3a);
+  box-shadow: 0 1px 2px rgba(90, 102, 120, .3);
 }
 .tile.ingredient { cursor: default; z-index: 2; }
 
@@ -2667,7 +2722,9 @@ button { font-family: inherit; }
     0 4px 9px rgba(90, 66, 20, .22);
   filter: none;
 }
-.joker-art > span { display: block; transform: translateY(1px); filter: drop-shadow(0 2px 2px rgba(90, 66, 20, .28)); }
+.joker-art > span { display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(90, 66, 20, .22)); }
+.joker-art .joker-svg { width: 32px; height: 32px; display: block; }
+.joker-art.sm .joker-svg { width: 25px; height: 25px; }
 .joker-art.sm { width: 34px; height: 34px; font-size: 1.28rem; }
 .joker-art.sm > span { transform: translateY(0); }
 
@@ -2808,11 +2865,13 @@ button { font-family: inherit; }
     radial-gradient(circle at 34% 26%, #ffffff 0%, #fbf3df 46%, #f0e0bb 78%, #e0c892 100%);
 }
 .booster-icon {
-  font-size: 1.72rem;
-  line-height: 1;
-  filter: drop-shadow(0 2px 2px rgba(90, 66, 20, .3));
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 2px rgba(90, 66, 20, .22));
 }
-.booster.is-ad .booster-icon { font-size: 1.5rem; font-weight: 800; color: #7a5c10; margin-top: -6px; }
+.booster-icon .joker-svg { width: 100%; height: 100%; display: block; }
 .booster.is-empty .booster-icon { filter: grayscale(.85) opacity(.42); }
 
 /* hedef çipleri: ikon biraz büyüsün, sayı öne çıksın */

@@ -1040,20 +1040,27 @@
 
     var lvl = A.$('hudLevel');
     if (lvl) lvl.textContent = cfg.number;
+    var medal = A.$('hudMedal');
+    if (medal) medal.classList.toggle('is-hard', !!(cfg.hard || cfg.boss));
+    var hardEl = A.$('hudHard');
+    if (hardEl) {
+      hardEl.hidden = !(cfg.hard || cfg.boss);
+      hardEl.textContent = cfg.boss ? '♛ Patron' : '☠ Zor';
+    }
     var nm = A.$('hudName');
     if (nm) {
-      nm.textContent = cfg.name;
-      /* uzun adlar (ör. "Zafer Salonu · Kurukafa") kırpılmasın: sığmazsa
-         yazı bir kademe küçülür */
-      nm.classList.toggle('long', cfg.name.length > 16);
-      nm.classList.toggle('xlong', cfg.name.length > 22);
+      var cleanName = (cfg.hard ? cfg.name.replace(/\s*·\s*Kurukafa$/, '') : cfg.name);
+      nm.textContent = cleanName;
+      /* uzun adlar kırpılmasın: sığmazsa yazı bir kademe küçülür */
+      nm.classList.toggle('long', cleanName.length > 16);
+      nm.classList.toggle('xlong', cleanName.length > 22);
     }
     var sc = A.$('scoreVal');
     if (sc) sc.textContent = A.fmt(s.score);
 
     /* Puan hedefi yalnızca bölüm tanımında "puan" hedefi varsa gösterilir.
-       Diğer bölümlerde üst şerit yıldız ilerlemesini anlatır: oyuncuya
-       kazanmak için gerekmeyen bir sayı dayatılmaz. */
+       İlerleme çubuğu ise 3 yıldız ölçeğine (stars[2]) göre akar ve
+       üzerinde 1★ / 2★ / 3★ eşik işaretçileri yer alır. */
     var wantScore = false;
     var glist = cfg.goalList || [];
     for (var gi = 0; gi < glist.length; gi++) {
@@ -1062,21 +1069,28 @@
     var bar = A.$('scoreBar');
     var sc2 = A.$('scoreSub');
     var prog = A.$('scoreProgress');
+    var starsArr = cfg.stars || [cfg.target, Math.round(cfg.target * 1.25), Math.round(cfg.target * 1.55)];
+    var top = starsArr[2] || cfg.target || 1;
+    var pct = A.clamp((s.score / top) * 100, 0, 100);
+    if (bar) bar.style.width = pct + '%';
+    if (prog) prog.setAttribute('aria-valuenow', String(Math.round(pct)));
     if (wantScore) {
-      if (bar) bar.style.width = A.clamp((s.score / cfg.target) * 100, 0, 100) + '%';
       if (sc2) sc2.textContent = 'Hedef: ' + A.fmt(cfg.target);
-      if (prog) prog.setAttribute('aria-valuenow',
-        String(Math.round(A.clamp((s.score / cfg.target) * 100, 0, 100))));
     } else {
-      var top = (cfg.stars && cfg.stars[2]) || cfg.target || 1;
-      if (bar) bar.style.width = A.clamp((s.score / top) * 100, 0, 100) + '%';
       var got = 0;
-      if (s.score >= cfg.stars[0]) got = 1;
-      if (s.score >= cfg.stars[1]) got = 2;
-      if (s.score >= cfg.stars[2]) got = 3;
+      if (s.score >= starsArr[0]) got = 1;
+      if (s.score >= starsArr[1]) got = 2;
+      if (s.score >= starsArr[2]) got = 3;
       if (sc2) sc2.textContent = '★'.repeat(got) + '☆'.repeat(3 - got) + '  ' + A.fmt(s.score);
-      if (prog) prog.setAttribute('aria-valuenow',
-        String(Math.round(A.clamp((s.score / top) * 100, 0, 100))));
+    }
+    var starBox = A.$('scoreStars');
+    if (starBox) {
+      var marks = starBox.querySelectorAll('.ps-mark');
+      for (var si = 0; si < marks.length && si < 3; si++) {
+        var pos = A.clamp((starsArr[si] / top) * 100, 8, 100);
+        marks[si].style.left = pos + '%';
+        marks[si].classList.toggle('on', s.score >= starsArr[si]);
+      }
     }
 
     var moves = A.$('movesVal');
@@ -1104,14 +1118,7 @@
     var items = [];
 
     /* Simgeler satır içi SVG: her platformda aynı görünür. */
-    var ICONS = {
-      score: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10l6-.8z" fill="currentColor"/></svg>',
-      jelly: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14.5" r="1.9" fill="currentColor"/></svg>',
-      chain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="12.6" width="7.4" height="5" rx="2.5" transform="rotate(-45 6.5 15.1)" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.8" y="6.4" width="7.4" height="5" rx="2.5" transform="rotate(-45 17.5 8.9)" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
-      caramel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity=".85"/><path d="M7 9c2-2 4 2 6 0s3-1 4 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg>',
-      rock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l7.4 4.3v8.6L12 20.6 4.6 16.3V7.7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9.6l4 2.4 4-2.4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>',
-      ingredient: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 6.6 3.2 6.6 7.4 0 4.6-3 9.6-6.6 9.6S5.4 15 5.4 10.4C5.4 6.2 8 3 12 3z" fill="currentColor" opacity=".8"/><path d="M8.6 9.6c1.8-1.6 4.8-1.6 6.8 0" stroke="#fff" stroke-width="1.6" fill="none"/></svg>'
-    };
+    var ICONS = D.goalIcons || {};
 
     function row(kind, label, have, need) {
       var pct = need ? A.clamp(have / need * 100, 0, 100) : 0;
@@ -1204,11 +1211,33 @@
   A.onBoosterClick = function () {};
 
   /* -------------------------------------------------------------- modal */
+  /* Menü başlığı rozeti: Phosphor simgesi altın madalyon içinde */
+  A.menuBadge = function (name, variant) {
+    var UI = global.BaklavaUI;
+    if (!UI || !UI.has(name)) return '';
+    return '<span class="menu-badge' + (variant ? ' ' + variant : '') + '" aria-hidden="true">' +
+      UI.icon(name) + '</span>';
+  };
+
+  /* Reklam pencereleri dışında her modal: sağ üstte kapatma düğmesi,
+     karartılmış zemine dokunma ve Esc ile kapanma. */
   A.openModal = function (html, cls) {
     if (!A.el.overlay) return;
-    A.el.modal.className = 'modal' + (cls ? ' ' + cls : '');
+    var classes = cls || '';
+    var locked = /(^|\s)ad(\s|$)/.test(classes);
+    if (!locked) {
+      var UI = global.BaklavaUI;
+      var x = UI ? UI.icon('close') : '×';
+      html = '<button class="modal-x" type="button" aria-label="Kapat" title="Kapat">' + x + '</button>' + html;
+      if (html.indexOf('menu-badge') !== -1) classes += ' has-badge';
+    }
+    A.el.modal.className = 'modal' + (classes ? ' ' + classes : '');
     A.el.modal.innerHTML = html;
     A.el.overlay.hidden = false;
+    if (!locked) {
+      var btn = A.el.modal.querySelector('.modal-x');
+      if (btn) btn.addEventListener('click', function () { A.closeModal(); });
+    }
   };
 
   A.closeModal = function () {
@@ -1221,6 +1250,21 @@
     var el = A.el.modal.querySelector('#' + id);
     if (el) el.addEventListener('click', fn);
   };
+
+  (function modalDismiss() {
+    var bd = document.querySelector('.overlay-backdrop');
+    function lockedOpen() {
+      if (!A.el.overlay || A.el.overlay.hidden) return true;
+      var c = (A.el.modal && A.el.modal.className) || '';
+      return /(^|\s)ad(\s|$)/.test(c);
+    }
+    if (bd) bd.addEventListener('click', function () {
+      if (!lockedOpen()) A.closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !lockedOpen()) A.closeModal();
+    });
+  })();
 
   /* ---------------------------------------------------------- gül yaprakları */
   A.initPetals = function () {

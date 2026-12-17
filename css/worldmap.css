@@ -82,8 +82,8 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   background-position: center top;
   /* yalnız manzaranın gökyüzü + saray üst şeridi görünür; resmin kendi
      zemini/alt bulut bandı maskeyle silinir → "kutu" hissi kalmaz. */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,.6) 50%, transparent 68%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,.6) 50%, transparent 68%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.68) 70%, rgba(0,0,0,.18) 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.68) 70%, rgba(0,0,0,.18) 90%, transparent 100%);
   will-change: opacity;
 }
 #wmPanoB { opacity: 0; }
@@ -109,8 +109,8 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   height: clamp(88px, 17vh, 158px);
   bottom: calc(100% - var(--hz) + 2px);
   display: block;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.6) 28%, #000 54%, rgba(0,0,0,.58) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.6) 28%, #000 54%, rgba(0,0,0,.58) 86%, transparent 100%);
 }
 
 /* ---------- katman 3: zemin canvas (1.0x) ---------- */

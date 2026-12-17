@@ -60,12 +60,12 @@
 
   /* ------------------------------------------------------ bölüm penceresi */
   var GOAL_META = {
-    score: { icon: '★', label: 'Puan hedefi' },
-    jelly: { icon: '◆', label: 'Pudra şekeri' },
-    chain: { icon: '⛓', label: 'Zincir çöz' },
-    caramel: { icon: '▨', label: 'Karamel temizle' },
-    rock: { icon: '⬢', label: 'Kaya şekeri kır' },
-    ingredient: { icon: '◍', label: 'Kaymak düşür' }
+    score: { label: 'Puan hedefi' },
+    jelly: { label: 'Pudra şekeri' },
+    chain: { label: 'Zincir çöz' },
+    caramel: { label: 'Karamel temizle' },
+    rock: { label: 'Kaya şekeri kır' },
+    ingredient: { label: 'Kaymak düşür' }
   };
 
   Map.openLevel = function (n) {
@@ -84,8 +84,9 @@
 
     var goals = cfg.goalList.map(function (g) {
       var m = GOAL_META[g.type] || GOAL_META.score;
+      var ico = (D.goalIcons && D.goalIcons[g.type]) || (D.goalIcons && D.goalIcons.score) || '★';
       var val = g.count ? (g.count + ' adet') : A.fmt(cfg.target) + ' puan';
-      return '<li class="ls-goal"><span class="ls-ico">' + m.icon + '</span>' +
+      return '<li class="ls-goal"><span class="ls-ico ' + g.type + '">' + ico + '</span>' +
         '<span class="ls-lbl">' + m.label + '</span><b>' + val + '</b></li>';
     }).join('');
 
@@ -98,8 +99,14 @@
     var movesLine = cfg.timed
       ? 'Süre: <b>' + cfg.seconds + ' sn</b>'
       : 'Hamle: <b>' + cfg.moves + '</b>';
+    var UI = global.BaklavaUI;
+    var bic = function (name) {
+      return UI && UI.has(name) ? '<span class="btn-ic" aria-hidden="true">' + UI.icon(name) + '</span>' : '';
+    };
+    var badge = UI && UI.has('target') ? '<span class="menu-badge" aria-hidden="true">' + UI.icon('target') + '</span>' : '';
 
     A.openModal(
+      badge +
       '<div class="level-sheet">' +
         '<div class="ls-head">' +
           '<span class="ls-world">Dünya ' + cfg.region.index + ' · ' + cfg.region.name + '</span>' +
@@ -117,9 +124,9 @@
           '<div class="ls-boosters">' + boosters + '</div>' +
         '</div>' +
         '<div class="ls-actions">' +
-          '<button class="btn wide" id="lsStart">' + (st ? 'Tekrar Oyna' : 'Bölümü Başlat') + '</button>' +
-          '<button class="btn soft wide" id="lsShop">Joker Dükkânı</button>' +
-          '<button class="btn ghost wide" id="lsClose">Kapat</button>' +
+          '<button class="btn wide" id="lsStart">' + bic('play') + (st ? 'Tekrar Oyna' : 'Bölümü Başlat') + '</button>' +
+          '<button class="btn soft wide" id="lsShop">' + bic('shop') + 'Joker Dükkânı</button>' +
+          '<button class="btn ghost wide" id="lsClose">' + bic('close') + 'Kapat</button>' +
         '</div>' +
       '</div>', 'level'
     );
@@ -146,7 +153,10 @@
     var cfg = D.generateBonus(after);
     var st = (s.bonusStars && s.bonusStars[bonus.id]) || 0;
 
+    var UIb = global.BaklavaUI;
+    var dbadge = UIb && UIb.has('sparkle') ? '<span class="menu-badge" aria-hidden="true">' + UIb.icon('sparkle') + '</span>' : '';
     A.openModal(
+      dbadge +
       '<div class="level-sheet bonus-sheet">' +
         '<div class="ls-head">' +
           '<span class="ls-world">Gizli Bölüm · Sultan Sevgisi</span>' +
@@ -167,7 +177,7 @@
           '</ul>' +
         '</div>' +
         '<div class="ls-actions">' +
-          '<button class="btn wide" id="bnStart">' + (st ? 'Yeniden Oyna' : 'Bonusu Oyna') + '</button>' +
+          '<button class="btn wide" id="bnStart">' + (UIb && UIb.has('play') ? '<span class="btn-ic" aria-hidden="true">' + UIb.icon('play') + '</span>' : '') + (st ? 'Yeniden Oyna' : 'Bonusu Oyna') + '</button>' +
           '<button class="btn ghost wide" id="bnClose">Kapat</button>' +
         '</div>' +
       '</div>', 'level'
@@ -189,15 +199,16 @@
   Map.announceWorld = function (level, onGo) {
     var r = D.regionOf(level);
     if (r.from !== level) { if (onGo) onGo(); return; }
+    var UIw = global.BaklavaUI;
     A.openModal(
       '<div class="world-unlock">' +
-        '<div class="wu-burst" aria-hidden="true">✦</div>' +
+        '<span class="menu-badge" aria-hidden="true">' + (UIw && UIw.has('castle') ? UIw.icon('castle') : '✦') + '</span>' +
         '<div class="eyebrow">Yeni diyar açıldı</div>' +
         '<h2>Dünya ' + r.index + '</h2>' +
         '<p class="wu-name">' + r.name + '</p>' +
         '<p class="lede">' + r.desc + '</p>' +
         '<div class="actions">' +
-          '<button class="btn wide" id="wuGo">Keşfetmeye Başla</button>' +
+          '<button class="btn wide" id="wuGo">' + (UIw && UIw.has('map') ? '<span class="btn-ic" aria-hidden="true">' + UIw.icon('map') + '</span>' : '') + 'Keşfetmeye Başla</button>' +
         '</div>' +
       '</div>', 'world-unlock-modal'
     );

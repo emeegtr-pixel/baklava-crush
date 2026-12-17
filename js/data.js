@@ -839,29 +839,50 @@
   var BOOSTERS = [
     {
       id: 'merdane', name: 'Saray Merdanesi', short: 'Merdane',
-      desc: 'Seçtiğin tek tatlıyı ya da engeli kırar.', icon: '🪵', cost: 90, uses: 1
+      desc: 'Seçtiğin tek tatlıyı ya da engeli kırar.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-32 18 18)"><rect x="2" y="15.5" width="6" height="5" rx="2.2" fill="#c9932c"/><rect x="28" y="15.5" width="6" height="5" rx="2.2" fill="#c9932c"/><rect x="7" y="12.5" width="22" height="11" rx="3.5" fill="#9a622a"/><rect x="7" y="12.5" width="22" height="4.2" rx="2.5" fill="#dfa564" opacity=".9"/><rect x="8.5" y="12.5" width="2.2" height="11" fill="#e8c766"/><rect x="25.3" y="12.5" width="2.2" height="11" fill="#e8c766"/><ellipse cx="14" cy="15" rx="4" ry="1.1" fill="#fff3d6" opacity=".65"/></g></svg>',
+      cost: 90, uses: 1
     },
     {
       id: 'kahve', name: 'Közde Kahve', short: 'Kahve',
-      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.', icon: '\u2615', cost: 120, uses: 2
+      desc: 'İki komşu tatlıyı hamle harcamadan yer değiştirir.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="18" cy="28.5" rx="11.5" ry="3.2" fill="#c99d3b"/><ellipse cx="18" cy="27.6" rx="9" ry="2.1" fill="#fff4d6"/><path d="M9.5 14h14.5l-1.5 10.5c-.4 2.4-2.6 3.5-5.7 3.5s-5.3-1.1-5.8-3.5z" fill="#f7f2e8" stroke="#8a6812" stroke-width="1.2"/><path d="M10.4 18.2h12.7l-.9 6.1c-.4 2.1-2.3 3.1-5.4 3.1s-5-1-5.4-3.1z" fill="#d9a63a"/><path d="M23.5 15.6c3.2 0 4.2 1.8 4.2 3.4s-1.2 3.3-4.4 3.3" fill="none" stroke="#b88628" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="16.8" cy="14" rx="6.6" ry="2" fill="#5e3419"/><path d="M13.5 10.5c-.8-1.4.8-2.4 0-3.8M18 10c-.8-1.4.8-2.4 0-3.8M21.5 10.8c-.7-1.2.7-2.2 0-3.4" fill="none" stroke="#b88d3a" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></svg>',
+      cost: 120, uses: 2
     },
     {
       id: 'serbet', name: 'Şerbet Yağmuru', short: 'Şerbet',
-      desc: 'Seçtiğin tatlıdan geçen satırı ve sütunu temizler.', icon: '💧', cost: 150, uses: 1
+      desc: 'Seçtiğin tatlıdan geçen satırı ve sütunu temizler.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v6M18 27v6M3 18h6M27 18h6" stroke="#c9932c" stroke-width="2" stroke-linecap="round" opacity=".78"/><path d="M18 6.5c4.6 6.4 8.2 10.8 8.2 15.3a8.2 8.2 0 1 1-16.4 0c0-4.5 3.6-8.9 8.2-15.3z" fill="#e29a24" stroke="#8a5a10" stroke-width="1.1"/><path d="M18 8.6c3.4 4.9 5.8 8.5 5.8 12.4a5.8 5.8 0 0 1-11.6 0c0-3.9 2.4-7.5 5.8-12.4z" fill="#f7c854" opacity=".65"/><ellipse cx="15.3" cy="19.2" rx="1.8" ry="3.8" transform="rotate(-16 15.3 19.2)" fill="#fff8df" opacity=".9"/></svg>',
+      cost: 150, uses: 1
     },
     {
       id: 'tepsi', name: 'Altın Tepsi', short: 'Tepsi',
-      desc: 'Seçtiğin tatlının üstüne renk bombası koyar.', icon: '🥮', cost: 200, uses: 1
+      desc: 'Seçtiğin tatlının üstüne renk bombası koyar.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13.5" fill="#d9a536" stroke="#8a6212" stroke-width="1.2"/><circle cx="18" cy="18" r="10.4" fill="#fff4d2" stroke="#c9982c" stroke-width="1.1"/><polygon points="18,9.8 25.8,18 18,26.2 10.2,18" fill="#e8b848" stroke="#9b6f16" stroke-width="1"/><circle cx="18" cy="18" r="2.8" fill="#6ca853"/><circle cx="18" cy="8.2" r="1.4" fill="#d95c4a"/><circle cx="27.8" cy="18" r="1.4" fill="#4f93c9"/><circle cx="18" cy="27.8" r="1.4" fill="#6ca853"/><circle cx="8.2" cy="18" r="1.4" fill="#b86cb8"/><path d="M10.5 11.5a9.5 9.5 0 0 1 8.5-3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></svg>',
+      cost: 200, uses: 1
     },
     {
       id: 'havan', name: 'Fıstık Havanı', short: 'Havan',
-      desc: 'Seçtiğin 3×3 alanı patlatır.', icon: '⚱️', cost: 170, uses: 1
+      desc: 'Seçtiğin 3×3 alanı patlatır.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><path d="M23.5 5.5l4.2 2.4-5.2 9.4-3.8-1.6z" fill="#b88424" stroke="#785210" stroke-width="1"/><ellipse cx="17.5" cy="14.5" rx="9.5" ry="2.6" fill="#f7da84" stroke="#8a6212" stroke-width="1.1"/><path d="M8 14.5c.6 7.5 3.6 12.2 6 13.6h7c2.4-1.4 5.4-6.1 6-13.6z" fill="#d9a336" stroke="#8a6212" stroke-width="1.1"/><path d="M10.8 16.5c.7 5.2 2.6 8.4 4.2 9.6" fill="none" stroke="#fff6d6" stroke-width="1.8" stroke-linecap="round" opacity=".8"/><rect x="11.5" y="27.5" width="12" height="3.2" rx="1.4" fill="#a8751a"/><circle cx="15" cy="14.3" r="1.6" fill="#73a948"/><circle cx="18.2" cy="14.7" r="1.4" fill="#92c260"/></svg>',
+      cost: 170, uses: 1
     },
     {
-      id: 'kahve5', name: 'Ekstra Hamle Kahvesi', short: '+5',
-      desc: 'Bitince 5 ekstra hamle verir.', icon: '+', cost: 110, uses: 1
+      id: 'kahve5', name: 'Ekstra Hamle Kahvesi', short: 'Ekstra',
+      desc: 'Bitince 5 ekstra hamle verir.',
+      icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12.5" fill="#fff5d4" stroke="#c99728" stroke-width="1.8"/><circle cx="18" cy="18" r="9.6" fill="none" stroke="#e2bc5a" stroke-width="1" stroke-dasharray="2.5 2.5"/><path d="M10.5 18h5M13 15.5v5" stroke="#8a5f10" stroke-width="2.3" stroke-linecap="round"/><text x="21.5" y="22.8" text-anchor="middle" font-family="Georgia,serif" font-size="13.5" font-weight="700" fill="#7a510c">5</text></svg>',
+      cost: 110, uses: 1
     }
   ];
+
+  var GOAL_ICONS = {
+    score: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10l6-.8z" fill="currentColor"/></svg>',
+    jelly: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.2l1.2 3.6 3.6 1.2-3.6 1.2L12 16.8l-1.2-3.6L7.2 12l3.6-1.2z" fill="currentColor"/><circle cx="7.8" cy="7.8" r="1" fill="currentColor" opacity=".75"/><circle cx="16.2" cy="16.2" r="1" fill="currentColor" opacity=".75"/></svg>',
+    chain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="12.6" width="7.4" height="5" rx="2.5" transform="rotate(-45 6.5 15.1)" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.8" y="6.4" width="7.4" height="5" rx="2.5" transform="rotate(-45 17.5 8.9)" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    caramel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity=".85"/><path d="M7 9c2-2 4 2 6 0s3-1 4 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg>',
+    rock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l7.4 4.3v8.6L12 20.6 4.6 16.3V7.7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9.6l4 2.4 4-2.4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>',
+    ingredient: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 6.6 3.2 6.6 7.4 0 4.6-3 9.6-6.6 9.6S5.4 15 5.4 10.4C5.4 6.2 8 3 12 3z" fill="currentColor" opacity=".8"/><path d="M8.6 9.6c1.8-1.6 4.8-1.6 6.8 0" stroke="#fff" stroke-width="1.6" fill="none"/></svg>'
+  };
 
   /* ------------------------------------------------------------ dışa açılan */
   global.BaklavaData = {
@@ -881,6 +902,7 @@
     winLines: WIN_LINES,
     loseLines: LOSE_LINES,
     boosters: BOOSTERS,
+    goalIcons: GOAL_ICONS,
     bonusLevels: BONUS_LEVELS,
     bonusFor: bonusFor,
     generateBonus: generateBonus,

@@ -290,26 +290,26 @@
 
     /* 1) çimen: ufkun 52px üstünden şeffaf başlar, HZ'de gökyüzü tonuna
        oturur → ufukta sert dikiş çizgisi kalmaz. */
-    var topCol = mix(pal.sky2, pal.grassTop, 0.45);
+    var topCol = mix(pal.sky2, pal.grassTop, 0.6);
     var y0 = HZ - 52;
     var hzStop = (HZ - y0) / (H - y0);
     var gr = g.createLinearGradient(0, y0, 0, H);
     gr.addColorStop(0, rgba(topCol, 0));
     gr.addColorStop(hzStop, rgba(topCol, 0));
-    gr.addColorStop(Math.min(1, hzStop + 0.055), mix(topCol, pal.grassTop, 0.55));
-    gr.addColorStop(Math.min(1, hzStop + 0.14), pal.grassTop);
-    gr.addColorStop(hzStop + (1 - hzStop) * 0.3, pal.grassMid);
+    gr.addColorStop(Math.min(1, hzStop + 0.035), mix(topCol, pal.grassTop, 0.68));
+    gr.addColorStop(Math.min(1, hzStop + 0.09), pal.grassTop);
+    gr.addColorStop(hzStop + (1 - hzStop) * 0.26, pal.grassMid);
     gr.addColorStop(1, pal.grassBot);
     g.fillStyle = gr;
     g.fillRect(0, y0, W, H - y0);
 
     /* 2) ufukta sıcak pus: uzak katman zemine dikişsiz karışır */
-    var hz = g.createLinearGradient(0, HZ - 40, 0, HZ + 110);
-    hz.addColorStop(0, rgba(pal.haze, 0.16));
-    hz.addColorStop(40 / 150, rgba(pal.haze, 0.3));
+    var hz = g.createLinearGradient(0, HZ - 36, 0, HZ + 84);
+    hz.addColorStop(0, rgba(pal.haze, 0.14));
+    hz.addColorStop(36 / 120, rgba(pal.haze, 0.22));
     hz.addColorStop(1, rgba(pal.haze, 0));
     g.fillStyle = hz;
-    g.fillRect(0, HZ - 40, W, 150);
+    g.fillRect(0, HZ - 36, W, 120);
 
     /* 3) çim biçme dilimleri (ufuk noktasından yayılır) + yatay bantlar */
     g.save();
@@ -386,36 +386,47 @@
     g.save();
     g.beginPath(); g.rect(0, HZ, W, H - HZ); g.clip();
     /* Uzak çayır: ufukla orta mesafe arasındaki boş yeşil alanı dolduran
-       alçak, düzensiz çalı demetleri ve çiçek benekleri. Yalnız uzak dilimde
-       (d > 5.5); yakın bölgenin süsleri zaten orada. */
-    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.5), mix(pal.land, '#5d9450', 0.4)];
+       alçak, düzensiz çalı demetleri, uzak serviler ve çiçek benekleri.
+       Yalnız uzak/orta dilimde (d > 4.2); yakın bölgenin süsleri zaten orada. */
+    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.54), mix(pal.land, '#5d9450', 0.44)];
+    var cyCol = mix(pal.accent, '#2d5832', 0.52);
     var flowerCols = ['#f28fa6', '#f6d98a', '#ffffff', '#e2607f'];
-    for (var hd = 78, hRowIdx = 0; hd >= 5.5; hd /= 1.24, hRowIdx++) {
+    for (var hd = 72, hRowIdx = 0; hd >= 4.2; hd /= 1.21, hRowIdx++) {
       var hy2 = HZ + (H - HZ) * (Q / (hd + Q));
       var hsc = WM.scaleAt(hd) * k;
       if (hsc < 0.045) continue;
       var roadC = WM.roadX(cam + hd, hd);
-      var roadH = ROAD_BASE * WM.scaleAt(hd) * k + 40 * WM.scaleAt(hd) * k;
-      var fadeH = clamp((hd - 5.5) / 8, 0, 1);           /* yakına doğru söner */
-      var alpha = clamp((1 - (hd - 5.5) / 73) * 0.42 + 0.05, 0.05, 0.46);
+      var roadH = ROAD_BASE * WM.scaleAt(hd) * k + 42 * WM.scaleAt(hd) * k;
+      var alpha = clamp((1 - (hd - 4.2) / 68) * 0.48 + 0.08, 0.08, 0.52);
       var seed = Math.round(hd * 100) + hRowIdx * 17;
-      for (var hi = 0; hi < 9; hi++) {
+      for (var hi = 0; hi < 10; hi++) {
         var hx2 = hash(seed + hi, 1) * W;
         /* yol koridorunun içine çalı dikme */
         if (Math.abs(hx2 - roadC) < roadH + 18 * hsc) continue;
-        var segW = (12 + hash(seed + hi, 2) * 14) * hsc;
+        var segW = (13 + hash(seed + hi, 2) * 15) * hsc;
         var jy = (hash(seed + hi, 3) - 0.5) * 9 * hsc;
-        var ha = alpha * (0.55 + hash(seed + hi, 4) * 0.45);
+        var ha = alpha * (0.58 + hash(seed + hi, 4) * 0.42);
         g.fillStyle = rgba(hedgeCols[(hi + hRowIdx) % 2], ha);
         g.beginPath();
-        g.ellipse(hx2, hy2 + jy, segW, Math.max(1, 3.6 * hsc), 0, 0, Math.PI * 2);
+        g.ellipse(hx2, hy2 + jy, segW, Math.max(1.1, 4.2 * hsc), 0, 0, Math.PI * 2);
         g.fill();
+        /* arada uzak servi silueti: çayıra dikey ritim katar */
+        if ((hi + hRowIdx) % 5 === 0 && hd > 6.2 && Math.abs(hx2 - roadC) > roadH + 34 * hsc) {
+          var ch = (22 + hash(seed + hi, 6) * 12) * hsc;
+          var cw = ch * 0.22;
+          g.fillStyle = rgba(cyCol, ha * 0.78);
+          g.beginPath();
+          g.moveTo(hx2, hy2 + jy);
+          g.quadraticCurveTo(hx2 - cw, hy2 + jy - ch * 0.45, hx2, hy2 + jy - ch);
+          g.quadraticCurveTo(hx2 + cw, hy2 + jy - ch * 0.45, hx2, hy2 + jy);
+          g.fill();
+        }
         /* üstünde birkaç çiçek beneği */
         for (var fi = 0; fi < 2; fi++) {
           g.fillStyle = rgba(flowerCols[(hi + fi + hRowIdx) % 4], ha * 0.95);
           g.beginPath();
           g.arc(hx2 + (hash(seed + hi * 3 + fi, 5) - 0.5) * segW * 1.2,
-            hy2 + jy - 2.2 * hsc, Math.max(0.6, 1.5 * hsc), 0, Math.PI * 2);
+            hy2 + jy - 2.4 * hsc, Math.max(0.7, 1.6 * hsc), 0, Math.PI * 2);
           g.fill();
         }
       }

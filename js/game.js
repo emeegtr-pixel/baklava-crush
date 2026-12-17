@@ -20,6 +20,16 @@
   function key(r, c) { return r + ',' + c; }
   function adjacent(a, b) { return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1; }
 
+  /* Menü düğmeleri ve satırları için Phosphor simgesi (js/ui-icons.js) */
+  function btnIc(name) {
+    var UI = global.BaklavaUI;
+    return UI && UI.has(name) ? '<span class="btn-ic" aria-hidden="true">' + UI.icon(name) + '</span>' : '';
+  }
+  function ic(name) {
+    var UI = global.BaklavaUI;
+    return UI && UI.has(name) ? UI.icon(name) : '';
+  }
+
   /* ------------------------------------------------------------- jokerler */
   A.state.inventory = A.state.inventory || {};
   A.Ads = global.BaklavaAds;
@@ -100,7 +110,7 @@
      kart açıkken oyun beklemez, oyuncu "Anladım" deyip devam eder. */
   var GOAL_TEACH = {
     jelly: {
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14.5" r="1.9" fill="currentColor"/></svg>',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.2l1.2 3.6 3.6 1.2-3.6 1.2L12 16.8l-1.2-3.6L7.2 12l3.6-1.2z" fill="currentColor"/><circle cx="7.8" cy="7.8" r="1" fill="currentColor" opacity=".75"/><circle cx="16.2" cy="16.2" r="1" fill="currentColor" opacity=".75"/></svg>',
       title: 'Pudra Şekeri',
       what: 'Tatlının altındaki pudra, o kare temizlenince bir kat iner.',
       how: 'İki kat pudralı kareler iki vuruş ister.'
@@ -734,6 +744,7 @@
       A.save();
       A.updateChrome();
       A.openModal(
+        A.menuBadge('crown') +
         '<div class="eyebrow">Sultan Sevgisi · Tamamlandı</div>' +
         '<h2>' + (stars === 3 ? 'Sultan Seni Beğendi!' : 'İkram Kabul Edildi!') + '</h2>' +
         '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
@@ -791,12 +802,13 @@
     var last = cur >= D.maxLevel;
 
     A.openModal(
+      A.menuBadge(last ? 'crown' : 'trophy') +
       '<div class="eyebrow">Bölüm ' + cur + ' · Tamamlandı</div>' +
       '<h2>' + (last ? 'Sarayın Sultanı Sensin!' : 'Tatlılar Şahane!') + '</h2>' +
       '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
       starsHTML(stars, true) +
       (unlockedBonus
-        ? '<p class="bonus-unlocked">✦ Gizli bölüm açıldı: <b>' + unlockedBonus.name + '</b></p>'
+        ? '<p class="bonus-unlocked">' + (ic('sparkle') || '✦') + ' Gizli bölüm açıldı: <b>' + unlockedBonus.name + '</b></p>'
         : '') +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
@@ -808,10 +820,10 @@
       '</div>' +
       dailyLine() +
       '<div class="actions">' +
-        (unlockedBonus ? '<button class="btn reward wide" id="bnGo">✦ Gizli Bölümü Oyna</button>' : '') +
-        (last ? '<button class="btn wide" id="toMap">Haritaya Dön</button>'
-              : '<button class="btn wide" id="nextBtn">Sonraki Bölüm · ' + (cur + 1) + ' →</button>') +
-        '<button class="btn soft wide" id="toMap2">Haritaya Dön</button>' +
+        (unlockedBonus ? '<button class="btn reward wide" id="bnGo">' + btnIc('sparkle') + 'Gizli Bölümü Oyna</button>' : '') +
+        (last ? '<button class="btn wide" id="toMap">' + btnIc('map') + 'Haritaya Dön</button>'
+              : '<button class="btn wide" id="nextBtn">Sonraki Bölüm · ' + (cur + 1) + ' ' + ic('next') + '</button>') +
+        '<button class="btn soft wide" id="toMap2">' + btnIc('map') + 'Haritaya Dön</button>' +
       '</div>', 'win'
     );
 
@@ -851,6 +863,7 @@
     var adUsed = s.adMovesUsedFor === s.level;
 
     A.openModal(
+      A.menuBadge('coffee', 'silver') +
       '<div class="eyebrow">Bölüm ' + s.level + ' · ' + (s.cfg.timed ? 'Süre Bitti' : 'Hamleler Bitti') + '</div>' +
       '<h2>Bir Çay Molası</h2>' +
       '<p class="lede">“' + A.pick(D.loseLines) + '”</p>' +
@@ -862,14 +875,14 @@
       '</div>' +
       '<div class="actions">' +
         (adUsed
-          ? '<button class="btn soft wide" id="adMovesDone" disabled>Reklam ödülü bu bölümde alındı</button>'
+          ? '<button class="btn soft wide" id="adMovesDone" disabled>' + btnIc('check') + 'Reklam ödülü bu bölümde alındı</button>'
           : '<button class="btn reward wide" id="adMoves">' +
               '<span class="reward-tag">AD</span>Reklam İzle · ' +
               (s.cfg.timed ? '+20 Ekstra Saniye' : '+3 Ekstra Hamle') + '</button>') +
-        (extra ? '<button class="btn soft wide" id="buyMoves">' + coffeeLabel + ' · ' +
+        (extra ? '<button class="btn soft wide" id="buyMoves">' + btnIc('coffee') + coffeeLabel + ' · ' +
           (s.inventory.kahve5) + ' adet</button>' : '') +
-        '<button class="btn ' + (extra || !adUsed ? 'soft' : '') + ' wide" id="retryBtn">Yeniden Dene (' + s.lives + ' ❤)</button>' +
-        '<button class="btn ghost wide" id="toMap3">Haritaya Dön</button>' +
+        '<button class="btn ' + (extra || !adUsed ? 'soft' : '') + ' wide" id="retryBtn">' + btnIc('restart') + 'Yeniden Dene (' + s.lives + ' ❤)</button>' +
+        '<button class="btn ghost wide" id="toMap3">' + btnIc('map') + 'Haritaya Dön</button>' +
       '</div>', 'lose'
     );
 
@@ -918,6 +931,7 @@
     var canWatch = Ads.canWatchLife();
     var left = Ads.lifeLeft();
     A.openModal(
+      A.menuBadge('heart', 'rose') +
       '<div class="eyebrow">Canın Tükendi!</div>' +
       '<h2>Sarayın Kapıları Kapanıyor</h2>' +
       '<p class="lede">Bir reklam izle, anında 1 Can (Kalp) kazan. ' +
@@ -933,9 +947,9 @@
         (canWatch
           ? '<button class="btn reward wide" id="adLife"><span class="reward-tag">AD</span>Reklam İzle · +1 Can</button>'
           : '<button class="btn soft wide" id="adLifeOff" disabled>Reklam hakkı doldu</button>') +
-        '<button class="btn soft wide" id="buyLife">5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
-        '<button class="btn soft wide" id="buyLifeOne">1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
-        '<button class="btn ghost wide" id="closeLives">Haritaya Dön</button>' +
+        '<button class="btn soft wide" id="buyLife">' + btnIc('heart') + '5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn soft wide" id="buyLifeOne">' + btnIc('heart') + '1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn ghost wide" id="closeLives">' + btnIc('map') + 'Haritaya Dön</button>' +
       '</div>', 'lives'
     );
 
@@ -1139,22 +1153,25 @@
     var s = A.state;
     var rows = D.boosters.map(function (b) {
       var n = s.inventory[b.id] || 0;
-      return '<div class="shop-row' + (b.id === focus ? ' focus' : '') + '">' +
+      var poor = s.coins < b.cost;
+      var perUse = b.uses > 1 ? ' · her alımda +' + b.uses : '';
+      return '<div class="shop-row' + (b.id === focus ? ' focus' : '') + (poor ? ' is-poor' : '') + '">' +
         '<span class="shop-icon joker-art" aria-hidden="true"><span>' + b.icon + '</span></span>' +
         '<span class="shop-info"><b>' + b.name + '</b><i>' + b.desc + '</i>' +
-          '<em>Elinde: ' + n + '</em></span>' +
+          '<em>Elinde: ' + n + perUse + '</em></span>' +
         '<button class="btn small" data-buy="' + b.id + '" aria-label="' + b.name + ' satın al, ' + b.cost + ' altın">' +
           b.cost + '<span class="coin-ico" aria-hidden="true"></span></button>' +
       '</div>';
     }).join('');
 
     A.openModal(
+      A.menuBadge('shop') +
       '<div class="eyebrow">Saray Dükkânı</div>' +
       '<h2>Jokerler</h2>' +
       '<p class="lede">Altınların: <b>' + A.fmt(s.coins) + '<span class="coin-ico" aria-hidden="true"></span></b></p>' +
       '<div class="shop-list">' + rows + '</div>' +
       '<div class="actions">' +
-        '<button class="btn soft wide" id="shopClose">Kapat</button>' +
+        '<button class="btn soft wide" id="shopClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>', 'shop'
     );
 
@@ -1322,9 +1339,9 @@
   }
 
   var DAILY_MISSIONS = [
-    { id: 'levels', need: 5, reward: 80, icon: '✦', label: 'Bölüm tamamla' },
-    { id: 'stars', need: 12, reward: 120, icon: '★', label: 'Yıldız topla' },
-    { id: 'hard', need: 2, reward: 200, icon: '♛', label: 'Kurukafa bölümü bitir' }
+    { id: 'levels', need: 5, reward: 80, icon: '✦', ui: 'seal', label: 'Bölüm tamamla' },
+    { id: 'stars', need: 12, reward: 120, icon: '★', ui: 'star', label: 'Yıldız topla' },
+    { id: 'hard', need: 2, reward: 200, icon: '♛', ui: 'crown', label: 'Kurukafa bölümü bitir' }
   ];
 
   function dailyValue(d, id) {
@@ -1382,17 +1399,18 @@
           ? '<button class="q-take" data-quest="' + m.id + '">+' + m.reward + ' <span class="coin-ico" aria-hidden="true"></span></button>'
           : '<b>' + have + '/' + m.need + '</b>');
       return '<li class="ls-goal' + (done ? ' done' : '') + '">' +
-        '<span class="ls-ico">' + m.icon + '</span>' +
+        '<span class="ls-ico">' + (ic(m.ui) || m.icon) + '</span>' +
         '<span class="ls-lbl">' + m.label + '<i class="q-bar"><span style="width:' + pct + '%"></span></i></span>' +
         right + '</li>';
     }
 
     A.openModal(
+      A.menuBadge('quests') +
       '<div class="eyebrow">Saray Görevleri · Bugün</div>' +
       '<h2>Bugünün Hedefleri</h2>' +
       '<p class="lede">Her gün tazelenen üç görev. Gece yarısı yeniden kurulur.</p>' +
       '<ul class="ls-goals">' + DAILY_MISSIONS.map(row).join('') + '</ul>' +
-      '<div class="actions"><button class="btn soft wide" id="qClose">Kapat</button></div>',
+      '<div class="actions"><button class="btn soft wide" id="qClose">' + btnIc('close') + 'Kapat</button></div>',
       'quests'
     );
 
@@ -1426,6 +1444,7 @@
 
     if (claimed) {
       A.openModal(
+        A.menuBadge('check', 'green') +
         '<div class="eyebrow">Günlük Ödül</div>' +
         '<h2>Bugünkü İkram Alındı</h2>' +
         '<p class="lede">Yarın yeni bir tepsi gelecek. Saray sofrası her gün bereketlidir.</p>' +
@@ -1433,7 +1452,7 @@
           '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + '<span class="coin-ico" aria-hidden="true"></span></strong></div>' +
           '<div class="stat"><span>Can</span><strong>' + s.lives + ' / ' + A.MAX_LIVES + '</strong></div>' +
         '</div>' +
-        '<div class="actions"><button class="btn soft wide" id="dgClose">Kapat</button></div>',
+        '<div class="actions"><button class="btn soft wide" id="dgClose">' + btnIc('close') + 'Kapat</button></div>',
         'daily'
       );
       A.bindModal('dgClose', function () { A.closeModal(); });
@@ -1441,6 +1460,7 @@
     }
 
     A.openModal(
+      A.menuBadge('gift') +
       '<div class="eyebrow">Günlük Ödül</div>' +
       '<h2>Bugünün İkramı</h2>' +
       '<p class="lede">Her gün bir ikram: 60 saray altını ve dolu bir can.</p>' +
@@ -1449,7 +1469,7 @@
         '<span class="gift-chip"><span class="gh" aria-hidden="true">❤</span>+1 Can</span>' +
       '</div>' +
       '<div class="actions">' +
-        '<button class="btn reward wide" id="dgTake">İkramı Al</button>' +
+        '<button class="btn reward wide" id="dgTake">' + btnIc('gift') + 'İkramı Al</button>' +
         '<button class="btn ghost wide" id="dgLater">Sonra</button>' +
       '</div>',
       'daily'
@@ -1471,22 +1491,25 @@
   function openSettings() {
     var s = A.state;
     A.openModal(
+      A.menuBadge('gear') +
       '<div class="eyebrow">Ayarlar</div>' +
       '<h2>Saray Düzeni</h2>' +
       '<div class="set-rows">' +
-        '<label class="set-row"><span>Ses efektleri</span>' +
+        '<label class="set-row"><span class="set-ico" aria-hidden="true">' + ic('music') + '</span>' +
+          '<span class="set-lbl"><b>Ses efektleri</b><i>Dokunuş, eşleşme ve patlama sesleri</i></span>' +
           '<input type="checkbox" id="setSound"' + (s.sound ? ' checked' : '') + '></label>' +
-        '<label class="set-row"><span>Nida sesi (sözsüz)</span>' +
+        '<label class="set-row"><span class="set-ico" aria-hidden="true">' + ic('megaphone') + '</span>' +
+          '<span class="set-lbl"><b>Nida sesi (sözsüz)</b><i>Anlatıcının kısa nidaları</i></span>' +
           '<input type="checkbox" id="setVoice"' + (s.voice ? ' checked' : '') + '></label>' +
       '</div>' +
       '<p class="set-note">İlerlemen bu cihazda saklanır. Canların 30 dakikada bir yenilenir.</p>' +
       '<div class="actions">' +
-        '<button class="btn soft wide" id="setHelp">Nasıl Oynanır?</button>' +
-        '<button class="btn soft wide" id="setAccount">Hesap ve Bulut Kayıt</button>' +
-        '<button class="btn soft wide" id="setPrivacy">Gizlilik Politikası</button>' +
-        '<button class="btn soft wide" id="setAdPrefs">Reklam Tercihleri</button>' +
-        '<button class="btn ghost wide" id="setReset">İlerlemeyi Sıfırla</button>' +
-        '<button class="btn wide" id="setClose">Kapat</button>' +
+        '<button class="btn soft wide" id="setHelp">' + btnIc('book') + 'Nasıl Oynanır?</button>' +
+        '<button class="btn soft wide" id="setAccount">' + btnIc('user') + 'Hesap ve Bulut Kayıt</button>' +
+        '<button class="btn soft wide" id="setPrivacy">' + btnIc('lock') + 'Gizlilik Politikası</button>' +
+        '<button class="btn soft wide" id="setAdPrefs">' + btnIc('sliders') + 'Reklam Tercihleri</button>' +
+        '<button class="btn ghost wide" id="setReset">' + btnIc('trash') + 'İlerlemeyi Sıfırla</button>' +
+        '<button class="btn wide" id="setClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>', 'settings'
     );
     var snd = A.el.modal.querySelector('#setSound');
@@ -1531,11 +1554,12 @@
       global.Capacitor.isNativePlatform());
     if (!native) { window.open('privacy.html', '_blank'); return; }
     A.openModal(
+      A.menuBadge('lock', 'silver sm') +
       '<div class="eyebrow">Gizlilik</div>' +
       '<h2>Gizlilik Politikası</h2>' +
       '<div class="privacy-frame"><iframe src="privacy.html" title="Gizlilik Politikası" loading="lazy"></iframe></div>' +
       '<div class="actions" style="margin-top:12px">' +
-        '<button class="btn wide" id="privacyClose">Kapat</button>' +
+        '<button class="btn wide" id="privacyClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>', 'privacy'
     );
     A.bindModal('privacyClose', function () { A.closeModal(); });
@@ -1546,6 +1570,7 @@
   function openBuyLives() {
     var s = A.state;
     A.openModal(
+      A.menuBadge('heart', 'rose') +
       '<div class="eyebrow">Saray Dükkânı</div>' +
       '<h2>Can İkramı</h2>' +
       '<p class="lede">Canların 30 dakikada bir yenilenir; dilersen altınla hemen doldur.</p>' +
@@ -1554,9 +1579,9 @@
         '<div class="stat"><span>Altın</span><strong>' + A.fmt(s.coins) + ' <span class="coin-ico" aria-hidden="true"></span></strong></div>' +
       '</div>' +
       '<div class="actions">' +
-        '<button class="btn wide" id="blOne">1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
-        '<button class="btn soft wide" id="blFive">5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
-        '<button class="btn ghost wide" id="blClose">Kapat</button>' +
+        '<button class="btn wide" id="blOne">' + btnIc('heart') + '1 Can · 60 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn soft wide" id="blFive">' + btnIc('heart') + '5 Can · 200 <span class="coin-ico" aria-hidden="true"></span></button>' +
+        '<button class="btn ghost wide" id="blClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>', 'lives'
     );
     A.bindModal('blOne', function () {
@@ -1574,6 +1599,7 @@
   function openBuyCoins() {
     var s = A.state;
     A.openModal(
+      A.menuBadge('coin') +
       '<div class="eyebrow">Saray Hazinesi</div>' +
       '<h2>Altın Kazan</h2>' +
       '<p class="lede">Bölüm geçtikçe altın kazanırsın. Reklam izleyerek hazineyi doldurabilirsin.</p>' +
@@ -1583,7 +1609,7 @@
       '</div>' +
       '<div class="actions">' +
         '<button class="btn reward wide" id="bcAd"><span class="reward-tag">AD</span>Reklam İzle · +40 Altın</button>' +
-        '<button class="btn ghost wide" id="bcClose">Kapat</button>' +
+        '<button class="btn ghost wide" id="bcClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>', 'shop'
     );
     A.bindModal('bcAd', function () {
@@ -1622,6 +1648,7 @@
     var native = !!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform());
 
     var html = '<div class="account-sheet">' +
+      A.menuBadge(st.signedIn ? 'cloud' : 'user') +
       '<div class="eyebrow">Hesap</div>' +
       '<h2>' + (st.signedIn ? 'Bulut Kaydın Açık' : 'İlerlemeni Koru') + '</h2>' +
       '<p class="lede">' +
@@ -1632,18 +1659,18 @@
 
     /* --- durum kartı --- */
     html += '<div class="acc-card">' +
-      '<div class="acc-row"><span>Bölüm</span><b>' + s.unlocked + ' / 500</b></div>' +
-      '<div class="acc-row"><span>Yıldız</span><b>' + (s.totalStars || 0) + ' ★</b></div>' +
-      '<div class="acc-row"><span>Bulut</span><b>' + syncBadge(st.cloud) + '</b></div>';
+      '<div class="acc-row"><span>' + ic('map') + 'Bölüm</span><b>' + s.unlocked + ' / 500</b></div>' +
+      '<div class="acc-row"><span>' + ic('star') + 'Yıldız</span><b>' + (s.totalStars || 0) + ' ' + ic('star') + '</b></div>' +
+      '<div class="acc-row"><span>' + ic('cloud') + 'Bulut</span><b>' + syncBadge(st.cloud) + '</b></div>';
 
     if (gcAvailable) {
-      html += '<div class="acc-row"><span>Game Center</span><b>' +
+      html += '<div class="acc-row"><span>' + ic('trophy') + 'Game Center</span><b>' +
         (gcUser ? syncBadge('ok') + ' · ' + gcUser.displayName : syncBadge('idle') + ' · bağlı değil') +
         '</b></div>';
     }
     if (st.lastSyncAt) {
       var d = new Date(st.lastSyncAt);
-      html += '<div class="acc-row"><span>Son eşitleme</span><b>' +
+      html += '<div class="acc-row"><span>' + ic('clock') + 'Son eşitleme</span><b>' +
         ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</b></div>';
     }
     html += '</div>';
@@ -1662,25 +1689,25 @@
 
     if (!st.signedIn) {
       if (st.cloudConfigured) {
-        html += '<button class="btn wide" id="accCreate">Bulut Kaydı Başlat</button>';
+        html += '<button class="btn wide" id="accCreate">' + btnIc('cloud') + 'Bulut Kaydı Başlat</button>';
       } else {
-        html += '<button class="btn soft wide" id="accUnavailable" disabled>Bulut sunucusu yapılandırılmadı</button>';
+        html += '<button class="btn soft wide" id="accUnavailable" disabled>' + btnIc('cloud') + 'Bulut sunucusu yapılandırılmadı</button>';
       }
-      html += '<button class="btn soft wide" id="accLink">Kod ile Bağlan</button>';
-      html += '<button class="btn ghost wide" id="accTransfer">Kayıt Kodu ile Taşı</button>';
+      html += '<button class="btn soft wide" id="accLink">' + btnIc('key') + 'Kod ile Bağlan</button>';
+      html += '<button class="btn ghost wide" id="accTransfer">' + btnIc('share') + 'Kayıt Kodu ile Taşı</button>';
     } else {
-      html += '<button class="btn wide" id="accSync">Şimdi Eşitle</button>';
-      html += '<button class="btn soft wide" id="accLink">Başka Cihazdan Bağlan</button>';
-      html += '<button class="btn ghost wide" id="accTransfer">Kayıt Kodu ile Taşı</button>';
-      html += '<button class="btn ghost wide" id="accSignOut">Bu Cihazdan Çık</button>';
+      html += '<button class="btn wide" id="accSync">' + btnIc('refresh') + 'Şimdi Eşitle</button>';
+      html += '<button class="btn soft wide" id="accLink">' + btnIc('key') + 'Başka Cihazdan Bağlan</button>';
+      html += '<button class="btn ghost wide" id="accTransfer">' + btnIc('share') + 'Kayıt Kodu ile Taşı</button>';
+      html += '<button class="btn ghost wide" id="accSignOut">' + btnIc('signout') + 'Bu Cihazdan Çık</button>';
     }
 
     if (gcAvailable) {
-      html += '<button class="btn soft wide" id="accGC">' +
+      html += '<button class="btn soft wide" id="accGC">' + btnIc('trophy') +
         (gcUser ? 'Lider Tablosunu Aç' : 'Game Center’a Bağlan') + '</button>';
     }
 
-    html += '<button class="btn ghost wide" id="accClose">Kapat</button>' +
+    html += '<button class="btn ghost wide" id="accClose">' + btnIc('close') + 'Kapat</button>' +
       '</div>';
 
     if (st.error) {
@@ -1744,6 +1771,7 @@
 
   function askName(title) {
     A.openModal(
+      A.menuBadge('user', 'sm') +
       '<div class="eyebrow">Hesap</div>' +
       '<h2>Adın Ne?</h2>' +
       '<p class="lede">Lider tablosunda ve hesabında görünecek. İstediğin zaman değiştirebilirsin.</p>' +
@@ -1771,6 +1799,7 @@
 
   function openLinkCode() {
     A.openModal(
+      A.menuBadge('key', 'sm') +
       '<div class="eyebrow">Hesap</div>' +
       '<h2>Kod ile Bağlan</h2>' +
       '<p class="lede">Diğer cihazındaki 8 haneli oyun kodunu gir. İlerlemen bu cihaza indirilir.</p>' +
@@ -1803,6 +1832,7 @@
   function openTransfer() {
     var SM = global.BaklavaSave;
     A.openModal(
+      A.menuBadge('share', 'sm') +
       '<div class="eyebrow">Hesap</div>' +
       '<h2>Kayıt Kodu ile Taşı</h2>' +
       '<p class="lede">İnternet gerekmez. Kodu kopyala, yeni cihazda yapıştır.</p>' +
@@ -1950,19 +1980,20 @@
     var colorIcon = '<img src="' + R.sprite(2, 'color') + '" alt="Renk bombası">';
 
     A.openModal(
+      A.menuBadge('book') +
       '<div class="eyebrow">Tatlı Usulü</div>' +
       '<h2>Nasıl Oynanır?</h2>' +
       '<p class="lede">“Tatlı yiyelim, tatlı konuşalım.”</p>' +
       '<div class="swatch-row">' + samples + '</div>' +
-      '<div class="rule"><span class="r-ico">✥</span><span>Aynı tatlıdan <b>üç veya daha fazlasını</b> yan yana getir. Dokun, kaydır ya da iki komşu tatlıyı sırayla seç.</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('sparkle') || '✥') + '</span><span>Aynı tatlıdan <b>üç veya daha fazlasını</b> yan yana getir. Dokun, kaydır ya da iki komşu tatlıyı sırayla seç.</span></div>' +
       '<div class="rule">' + rowIcon + '<span><b>Dörtlü sıra</b> şerbetli tatlı doğurur; tüm satırı ya da sütunu siler.</span></div>' +
       '<div class="rule">' + squareIcon + '<span><b>Kare dörtlü (2×2)</b> altın çerçeveli kare şerbet doğurur; çevresindeki 5×5 alanı tek seferde patlatır.</span></div>' +
       '<div class="rule">' + burstIcon + '<span><b>L / T biçiminde beşli</b> sıcak künefe olur; çevresindeki 3×3 alanı iki kez patlatır.</span></div>' +
       '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> altın tepsi olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
-      '<div class="rule"><span class="r-ico">◆</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
-      '<div class="rule"><span class="r-ico">◍</span><span><b>Kaymak</b> gibi malzemeleri en alt sıradan aşağı düşürerek topla.</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('target') || '◆') + '</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('flag') || '◍') + '</span><span><b>Kaymak</b> gibi malzemeleri en alt sıradan aşağı düşürerek topla.</span></div>' +
       '<div class="actions" style="margin-top:14px">' +
-        '<button class="btn wide" id="helpClose">Anladım, tepsİye dönelim</button>' +
+        '<button class="btn wide" id="helpClose">' + btnIc('check') + 'Anladım, tepsiye dönelim</button>' +
       '</div>', 'help'
     );
     A.bindModal('helpClose', function () { A.closeModal(); });
@@ -2013,8 +2044,8 @@
       '<div class="swatch-row">' + sw + '</div>' +
       '<p class="lede" style="margin-top:12px">Eşleştir, engelleri temizle, kaymak düşür. Büyük kombolarda tok bir nida yükselecek: “Hah!”</p>' +
       '<div class="actions">' +
-        '<button class="btn wide" id="introStart">Saray Haritasına Git</button>' +
-        '<button class="btn soft wide" id="introHelp">Önce Kuralları Göreyim</button>' +
+        '<button class="btn wide" id="introStart">' + btnIc('map') + 'Saray Haritasına Git</button>' +
+        '<button class="btn soft wide" id="introHelp">' + btnIc('book') + 'Önce Kuralları Göreyim</button>' +
       '</div>', 'intro'
     );
     A.bindModal('introStart', function () { A.closeModal(); });

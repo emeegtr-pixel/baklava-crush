@@ -630,6 +630,12 @@
   color: var(--gold-deep);
   font-size: .8rem;
 }
+.ls-ico svg { width: 15px; height: 15px; display: block; }
+.ls-ico.jelly { color: #4b93c9; background: linear-gradient(180deg, #fff, #e2f2fd); border-color: rgba(110,165,210,.55); }
+.ls-ico.chain { color: var(--silver-deep); background: linear-gradient(180deg, #fff, #e6ebf2); border-color: rgba(140,152,170,.55); }
+.ls-ico.caramel { color: #9a5a12; background: linear-gradient(180deg, #fffaf0, #f8dfba); border-color: rgba(200,130,45,.55); }
+.ls-ico.rock { color: #6e7d92; background: linear-gradient(180deg, #fff, #e5ebf3); border-color: rgba(130,142,160,.6); }
+.ls-ico.ingredient { color: #8a6232; background: linear-gradient(180deg, #fffdf8, #f4e6cf); border-color: rgba(180,140,90,.55); }
 .ls-lbl { flex: 1; text-align: left; min-width: 0; }
 .ls-goal b { color: var(--gold-deep); font-size: .78rem; }
 

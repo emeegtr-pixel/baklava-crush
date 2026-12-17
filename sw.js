@@ -15,7 +15,7 @@
    ========================================================================== */
 'use strict';
 
-const VERSION = 'baklava-v3';
+const VERSION = 'baklava-v4';
 const CORE_CACHE = VERSION + '-core';
 const ASSET_CACHE = VERSION + '-assets';
 
@@ -29,7 +29,9 @@ const CORE = [
   './css/scene.css',
   './css/ios.css',
   './css/worldmap.css',
+  './css/ui.css',
   './js/data.js',
+  './js/ui-icons.js',
   './js/render.js',
   './js/board.js',
   './js/fx.js',

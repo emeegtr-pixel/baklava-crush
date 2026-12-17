@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Baklava Crush — ARAYÜZ SİMGELERİ VE MENÜ TASARIMI (css/ui.css)
+   --------------------------------------------------------------------------
+   Simgeler: Phosphor Icons "fill" (MIT) — js/ui-icons.js sprite'ı.
+   Bu dosya en son yüklenir; modal/menü/dock görünümünü tek elden düzenler.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- simgeler */
+.ui-ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+.hud-btn .ui-ic,
+.hud-btn > svg { width: 19px; height: 19px; display: block; }
+.icon-btn .ui-ic { width: 20px; height: 20px; display: block; }
+.hp-icon .ui-ic { width: 1.05em; height: 1.05em; display: block; }
+.ha-inner .ui-ic { width: 62%; height: 62%; display: block; }
+.ls-ico .ui-ic { width: 15px; height: 15px; }
+.rail-ico .ui-ic { width: 20px; height: 20px; display: block; }
+
+/* ------------------------------------------------------------- harita dock
+   Alt çubuk artık etiketli bir dock: her öğe madalyon + kısa ad. */
+.map-rail#mapRail {
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 7px 5px;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 243, .98) 0%, rgba(252, 240, 212, .97) 55%, rgba(243, 224, 180, .97) 100%);
+  border: 1.5px solid rgba(201, 162, 39, .8);
+  box-shadow:
+    0 0 0 3px rgba(255, 250, 236, .45),
+    0 12px 28px rgba(70, 48, 12, .36),
+    inset 0 1px 0 #fff,
+    inset 0 -2px 4px rgba(160, 120, 40, .18);
+}
+.map-rail#mapRail::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 162, 39, .3);
+  pointer-events: none;
+}
+.rail-btn,
+.rail-stars {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  width: 58px;
+  height: auto;
+  min-height: 0;
+  padding: 4px 2px 3px;
+  border-radius: 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #5a4210;
+  font-size: inherit;
+  line-height: 1;
+  transition: transform .14s ease, background .16s ease;
+}
+.rail-btn:hover { background: rgba(201, 162, 39, .13); }
+.rail-btn:active { transform: scale(.93); background: rgba(201, 162, 39, .2); }
+.rail-stars { cursor: default; }
+.rail-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #5a3f0c;
+  background: linear-gradient(180deg, #fff5d0 0%, #f4d485 44%, #dcae4c 78%, #bf8d2c 100%);
+  border: 1.5px solid rgba(255, 249, 228, .96);
+  box-shadow:
+    0 0 0 1.5px rgba(160, 118, 30, .55),
+    inset 0 2px 0 rgba(255, 255, 255, .85),
+    inset 0 -3px 5px rgba(120, 84, 16, .26),
+    0 3px 6px rgba(90, 62, 14, .26);
+  transition: filter .16s ease, box-shadow .16s ease;
+}
+.rail-ico .ui-ic { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .5)); }
+.rail-ico.gold {
+  background: linear-gradient(180deg, #fffdf2 0%, #ffe9a8 44%, #e5b64e 78%, #c08f2c 100%);
+  color: #8a5f0c;
+}
+.rail-lbl {
+  font-size: .5rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #6d5522;
+  white-space: nowrap;
+  line-height: 1;
+}
+.rail-stars b {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: 3px;
+  min-width: 20px;
+  padding: 1px 4px;
+  border-radius: 99px;
+  font-size: .54rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #4a3208;
+  background: linear-gradient(180deg, #fffaf0 0%, #f6df9a 100%);
+  border: 1px solid rgba(138, 104, 18, .6);
+  box-shadow: 0 1px 3px rgba(90, 60, 10, .3);
+  z-index: 2;
+}
+.rail-btn.muted { filter: none; }
+.rail-btn.muted .rail-ico { filter: grayscale(.9) opacity(.5); }
+.rail-btn.muted .rail-lbl { opacity: .6; }
+.rail-btn.has-dot::after,
+.map-rail .rail-btn.has-dot .rail-ico::after {
+  content: "";
+  position: absolute;
+  top: 3px; right: 8px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a8a, #d8402f 70%);
+  border: 1.5px solid #fff8ea;
+  box-shadow: 0 0 8px rgba(220, 64, 46, .75);
+  animation: dotPulse 1.8s ease-in-out infinite;
+}
+@keyframes dotPulse { 50% { transform: scale(1.25); } }
+
+/* dar ekran: dock biraz sıkışsın */
+@media (max-width: 380px) {
+  .rail-btn, .rail-stars { width: 52px; }
+  .rail-ico { width: 33px; height: 33px; }
+  .rail-ico .ui-ic { width: 18px; height: 18px; }
+  .rail-lbl { font-size: .46rem; letter-spacing: .04em; }
+}
+
+/* --------------------------------------------------------------- modal kabuk
+   Kapatma düğmesi + ortak menü rozeti. */
+.modal::after { display: none; }
+.modal { overflow-x: hidden; }
+.modal-x {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #7a5c16;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f1e4 60%, #e9dfc6 100%);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: 0 2px 6px rgba(110, 80, 30, .18), inset 0 1px 0 #fff;
+  transition: transform .14s ease, filter .14s ease;
+}
+.modal-x .ui-ic { width: 14px; height: 14px; }
+.modal-x:hover { filter: brightness(1.04); }
+.modal-x:active { transform: scale(.92); }
+
+.menu-badge {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 9px;
+  border-radius: 50%;
+  color: #6b4d10;
+  background: radial-gradient(circle at 34% 28%, #fffdf2 0%, #fbeec8 40%, #efd58c 72%, #d3ae55 100%);
+  border: 2px solid #fffaf0;
+  box-shadow:
+    0 0 0 2px rgba(201, 162, 39, .6),
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -4px 8px rgba(150, 110, 30, .25),
+    0 8px 16px rgba(120, 90, 25, .25);
+}
+.menu-badge .ui-ic { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
+.menu-badge.silver {
+  color: #5f6f86;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f0f4f9 40%, #d6dfea 72%, #b4c2d3 100%);
+  box-shadow: 0 0 0 2px rgba(150, 164, 184, .55), inset 0 2px 0 #fff, inset 0 -4px 8px rgba(100, 115, 140, .22), 0 8px 16px rgba(90, 105, 130, .22);
+}
+.menu-badge.rose {
+  color: #9a3328;
+  background: radial-gradient(circle at 34% 28%, #fff8f2 0%, #ffd9cf 42%, #ee9c8c 74%, #cc6152 100%);
+  box-shadow: 0 0 0 2px rgba(190, 90, 72, .5), inset 0 2px 0 #fff, inset 0 -4px 8px rgba(140, 50, 36, .25), 0 8px 16px rgba(120, 50, 36, .22);
+}
+.menu-badge.green {
+  color: #2f6a44;
+  background: radial-gradient(circle at 34% 28%, #fbfff6 0%, #dff2d2 42%, #a9d598 74%, #73ab63 100%);
+  box-shadow: 0 0 0 2px rgba(110, 160, 96, .5), inset 0 2px 0 #fff, inset 0 -4px 8px rgba(60, 110, 50, .25), 0 8px 16px rgba(60, 105, 50, .22);
+}
+.menu-badge.sm { width: 44px; height: 44px; margin-bottom: 7px; }
+.menu-badge.sm .ui-ic { width: 22px; height: 22px; }
+
+/* rozetli modallarda başlık nefes alsın */
+.modal.has-badge { padding-top: 24px; }
+.modal.has-badge .eyebrow { margin-bottom: 5px; }
+
+/* ------------------------------------------------------------ düğme ikonu */
+.btn .btn-ic { display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; margin-right: 8px; vertical-align: -.22em; }
+.btn .btn-ic .ui-ic { width: 100%; height: 100%; }
+.btn.reward .btn-ic { margin-right: 8px; }
+
+/* --------------------------------------------------------------- ayarlar */
+.set-rows { gap: 7px; }
+.set-row {
+  padding: 8px 12px 8px 9px;
+  gap: 10px;
+  text-align: left;
+  border-radius: 14px;
+}
+.set-ico {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #7a5a16;
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e6c0 100%);
+  border: 1px solid rgba(201, 162, 39, .5);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(120, 90, 30, .12);
+}
+.set-ico .ui-ic { width: 19px; height: 19px; }
+.set-lbl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.set-lbl b { font-size: .84rem; font-weight: 700; color: var(--ink); }
+.set-lbl i { font-style: normal; font-size: .68rem; font-weight: 500; color: var(--ink-faint); line-height: 1.3; }
+.set-row:has(input:checked) .set-ico { color: #8a5a08; background: linear-gradient(180deg, #fff3cf 0%, #f3d88e 100%); border-color: rgba(201, 162, 39, .75); }
+
+/* --------------------------------------------------------------- dükkân */
+.shop-row { position: relative; }
+.shop-row.is-poor .btn.small { filter: grayscale(.55) opacity(.62); }
+.shop-row .shop-info em { letter-spacing: .02em; }
+.shop-row.focus { background: linear-gradient(180deg, #fffdf5, #fdf2d6); }
+
+/* ----------------------------------------------------------- görevler */
+.ls-goal .ls-ico .ui-ic { width: 15px; height: 15px; }
+.q-take { display: inline-flex; align-items: center; gap: 2px; }
+.q-take .coin-ico { width: .95em; height: .95em; margin-left: 2px; }
+
+/* ----------------------------------------------------------- hesap kartı */
+.acc-row span { display: inline-flex; align-items: center; gap: 6px; }
+.acc-row span .ui-ic { width: 14px; height: 14px; color: #b08a2e; }
+.acc-row b .ui-ic { width: 13px; height: 13px; vertical-align: -.15em; margin-left: 3px; }
+
+/* ------------------------------------------------------- kutlama pencereleri */
+.gb-hard-ic { width: 12px; height: 12px; margin-right: 3px; vertical-align: -.1em; color: #c0392b; }
+.bonus-unlocked .ui-ic { width: 14px; height: 14px; vertical-align: -.15em; margin-right: 4px; color: #b8860b; }
+
+/* ---------------------------------------------------------- küçük ekranlar */
+@media (max-width: 400px) {
+  .modal { padding-left: 18px; padding-right: 18px; }
+  .modal h2 { font-size: 1.55rem; }
+  .menu-badge { width: 50px; height: 50px; margin-bottom: 7px; }
+  .menu-badge .ui-ic { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-btn.has-dot::after,
+  .rail-btn.has-dot .rail-ico::after { animation: none !important; }
+}

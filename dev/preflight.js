@@ -23,8 +23,8 @@ const head = m => console.log('\n\x1b[1m' + m + '\x1b[0m');
 /* ---------------------------------------------------------- 1. dosyalar */
 head('1) Zorunlu dosyalar');
 ['index.html', 'privacy.html', 'ads.txt', 'robots.txt', 'sitemap.xml',
- 'vercel.json', 'favicon.svg', 'css/style.css', 'css/worldmap.css',
- 'js/data.js', 'js/render.js', 'js/board.js', 'js/fx.js', 'js/app.js',
+ 'vercel.json', 'favicon.svg', 'css/style.css', 'css/worldmap.css', 'css/ui.css',
+ 'js/data.js', 'js/render.js', 'js/board.js', 'js/fx.js', 'js/ui-icons.js', 'js/app.js',
  'js/ads.js', 'js/adsense.js', 'js/adsense-config.js', 'js/worldmap.js', 'js/map.js', 'js/game.js'
 ].forEach(f => exists(f) ? ok(f) : bad('eksik: ' + f));
 

@@ -192,7 +192,7 @@ const PROBE = `
     step('ayarlar penceresi', function () {
       A.openSettings();
       var m = d.getElementById('modal');
-      var ids = Array.prototype.map.call(m.querySelectorAll('button'), function (b) { return b.id; });
+      var ids = Array.prototype.map.call(m.querySelectorAll('button[id]'), function (b) { return b.id; });
       A.closeModal();
       return ids;
     });

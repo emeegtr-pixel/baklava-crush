@@ -258,7 +258,8 @@ html.native-app .game-screen .hud-rail .score-block {
 html.native-app .game-screen .hud-rail .sb-label { font-size: .46rem; letter-spacing: .14em; }
 html.native-app .game-screen .hud-rail .sb-target { font-size: .52rem; }
 html.native-app .game-screen .hud-rail .sb-value { font-size: 1.14rem; line-height: 1.05; }
-html.native-app .game-screen .hud-rail .progress { height: 5px; margin-top: 4px; }
+html.native-app .game-screen .hud-rail .progress { height: 6px; margin-top: 6px; }
+html.native-app .game-screen .hud-rail .ps-mark { width: 13px; height: 13px; font-size: .5rem; }
 
 /* Tahta: kalan yükseklikte ortalanır; çevresinde bölge sahnesi görünür */
 html.native-app .game-screen .board-column {
@@ -427,7 +428,7 @@ html.native-app .game-screen .booster-bar {
 
 html.native-app .game-screen .booster { flex: 1 1 0; min-width: 0; gap: 2px; }
 html.native-app .game-screen .booster-plate { max-width: 52px; border-radius: 13px; }
-html.native-app .game-screen .booster-icon { font-size: 1.18rem; }
+html.native-app .game-screen .booster-icon { width: 32px; height: 32px; }
 html.native-app .game-screen .booster-count {
   top: -4px;
   right: -4px;
