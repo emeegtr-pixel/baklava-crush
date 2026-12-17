@@ -2237,6 +2237,8 @@
     var mapShop = A.$('mapShopBtn');
     if (mapShop) mapShop.addEventListener('click', function () { A.Sound.click(); openShop(); });
 
+    var gset = A.$('gameSettingsBtn');
+    if (gset) gset.addEventListener('click', function () { A.Sound.click(); openSettings(); });
     var dailyBtn = A.$('dailyBtn');
     if (dailyBtn) dailyBtn.addEventListener('click', function () {
       if (global.BaklavaMeta) global.BaklavaMeta.openCalendar();
@@ -2303,6 +2305,8 @@
       '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> altın tepsi olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
       '<div class="rule"><span class="r-ico">' + (ic('target') || '◆') + '</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
       '<div class="rule"><span class="r-ico">' + (ic('flag') || '◍') + '</span><span><b>Kaymak</b> gibi malzemeleri en alt sıradan aşağı düşürerek topla.</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('undo') || '↶') + '</span><span><b>Geri Al</b> (20 altın) son hamleyi geri sarar; <b>Karıştır</b> (30 altın) tahtayı yeniden dizer. Bölüm başında seçtiğin <b>başlangıç jokeri</b> tahtaya özel tatlı koyar.</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('palette') || '◐') + '</span><span>Ayarlardan <b>renk körü modu</b> açabilir, ses ve anlatıcıyı kısabilirsin.</span></div>' +
       '<div class="actions" style="margin-top:14px">' +
         '<button class="btn wide" id="helpClose">' + btnIc('check') + 'Anladım, tepsiye dönelim</button>' +
       '</div>', 'help'

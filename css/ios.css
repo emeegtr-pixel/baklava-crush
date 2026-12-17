@@ -194,14 +194,22 @@ html.native-app .game-screen .gamebar-actions {
   gap: 6px;
 }
 
-/* Oyun içi ikincil eylemler ayarlar penceresine taşındı: iPhone genişliğinde
-   başlıkta yalnızca can ve ayarlar kalır, sıkışma olmaz. */
+/* Oyun içi ikincil eylemler: başlıkta tek dişli düğmesi ayarları açar
+   (ses, anlatıcı, yardım, renk körü modu orada). Diğerleri gizli. */
 html.native-app .game-screen #shopBtn,
 html.native-app .game-screen #helpBtn,
 html.native-app .game-screen #voiceBtnGame,
 html.native-app .game-screen #soundBtnGame {
   display: none;
 }
+html.native-app .game-screen #gameSettingsBtn {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+}
+html.native-app .game-screen #gameSettingsBtn .ui-ic { width: 18px; height: 18px; }
 
 html.native-app .game-screen .game-lives {
   min-height: 34px;

@@ -530,3 +530,46 @@
 }
 @keyframes scCrownBob { 50% { transform: translateX(-50%) translateY(-4px); } }
 @keyframes scPlayBob { 50% { transform: translateX(-50%) translateY(3px); } }
+
+/* ==========================================================================
+   ERİŞİLEBİLİRLİK TURU: dokunma hedefleri ≥ 42px, mini yazılar ≥ 9px
+   ========================================================================== */
+.game-screen #gameSettingsBtn { display: none; }
+.hud-btn { min-width: 42px; min-height: 42px; }
+@media (max-width: 400px) {
+  .hud-btn { width: 42px; height: 42px; }
+  .hud-pill { height: 36px; }
+  .hp-plus { width: 26px; height: 26px; }
+}
+.modal-x { width: 42px; height: 42px; }
+.modal-x .ui-ic { width: 16px; height: 16px; }
+
+/* mini etiketler */
+.mv-label { font-size: 9px; letter-spacing: .12em; }
+.mv-sub { font-size: 9px; }
+.sb-label { font-size: 9px; letter-spacing: .12em; }
+.sb-target { font-size: 9px; }
+.gb-kicker { font-size: 9px; letter-spacing: .12em; }
+.game-pill .life-timer { font-size: 9px; }
+.goal-count { font-size: 9px; }
+.goal-body b { font-size: 9.5px; letter-spacing: 0; }
+.booster-name { font-size: 9px; letter-spacing: .01em; }
+.rail-lbl { font-size: 9px; letter-spacing: .04em; }
+.rail-stars b { font-size: 9px; }
+.wm-pl-kicker { font-size: 9px; letter-spacing: .16em; }
+.wm-pl-meta { font-size: 9px; }
+.wm-pl-lock { font-size: 9px; }
+.wm .sc-play { font-size: 9px; letter-spacing: .1em; }
+.ls-world { font-size: 10px; }
+.ls-diff { font-size: 10px; }
+.ls-goal b { font-size: 10px; }
+.bonus-note, .daily-line { font-size: 10px; }
+.cal-n, .cal-r { font-size: 9px; }
+.tier-lbl { font-size: 8.5px; }
+.tier-take { font-size: 9px; }
+.set-lbl i { font-size: 10px; }
+.modal .stat span { font-size: 9px; letter-spacing: .1em; }
+@media (max-width: 380px) {
+  .rail-lbl { font-size: 8.5px; letter-spacing: 0; }
+  .booster-name { font-size: 8.5px; }
+}

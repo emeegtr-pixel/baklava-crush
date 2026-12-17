@@ -287,7 +287,7 @@ Bu sürümde motor, denge ve oyuncu deneyimi tarafında kapatılan gerçek hatal
 | `towers` maskesi 2–3 sütunluk şeritti | Yatay eşleşme kurulamıyordu, bölüm bitmiyordu | İki kule, aralarında tek sütun: 4+4 |
 | Denetim botu yanlış ölçüyordu | "Bitmeyen bölüm" sandığımız 200+ bölüm aslında bitiyordu; bot puanı jöleden üstün tutuyordu | Bot ödülü jöle *katmanı* farkına ve jöle komşuluğuna göre veriyor; ölçüm `dev/tune.js` |
 
-Testler: `npm run verify` (34 test) · gerçek arayüzde oynatma: `npm run playtest` ·
+Testler: `npm run verify` (53 test) · gerçek arayüzde oynatma: `npm run playtest` ·
 native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
 
 ### Denge ölçümü (son durum)
@@ -295,7 +295,7 @@ native kabuk: `npm run smoke` · yayın öncesi: `npm run preflight`.
 | Ölçüt | Sonuç |
 |---|---|
 | Referans oyuncu (tam kaskad simülasyonu), 500 bölüm | **500 / 500** |
-| 3 hamlede veya kısa biten bölüm | %9.6 (öncesi %24.6) |
+| 3 hamlede veya kısa biten bölüm | %9.0 (öncesi %24.6) |
 | Hamle sayısı | 19–46, medyan 32 |
 | Puan hedefi | Hamle × 700 (+800) — ölçülen üretim ~1000/hamle |
 | Yıldız ortalaması (hedef odaklı bot) | 2.4 / 3 |

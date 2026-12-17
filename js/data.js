@@ -303,7 +303,7 @@
   /* Hedef bütçesi payı: 1 = hedefler hamle sayısının tamamını ister.
      dev/tune.js referans oyuncusu "gereken hamle / mevcut hamle" medyanını
      1.25 ölçtü; 0.8 pay bırakmak bölümleri bitirilebilir kılar. */
-  var GOAL_FIT = 0.66;
+  var GOAL_FIT = 0.78;
 
   /* Hedeflerin hamle maliyeti: denge simülatörüyle kalibre edildi.
      Hem elle yazılmış bölümler hem üreteç bu tek formülü kullanır. */
@@ -598,58 +598,127 @@
       'Gül Kapısı', 'Mermer Havuz', 'Altın Çeşme', 'Lale Tarhı', 'Servi Yolu',
       'Gül Bahçesi', 'Fıskıye Avlusu', 'Bülbül Kafesi', 'Çini Köşk', 'Saray Kapısı',
       'Hasbahçe', 'Sarmaşık Yolu', 'Beyaz Köşk', 'Selsebil', 'Gülhane',
-      'Kameriye', 'Sofa Çeşmesi', 'Sümbül Tarhı', 'Bülbül Yuvası', 'Nar Kapısı'],
+      'Kameriye', 'Sofa Çeşmesi', 'Sümbül Tarhı', 'Bülbül Yuvası', 'Nar Kapısı',
+      'Yukarı Gül Kapısı', 'Yukarı Mermer Havuz', 'Yukarı Altın Çeşme', 'Yukarı Lale Tarhı', 'Yukarı Servi Yolu',
+      'Yukarı Gül Bahçesi', 'Yukarı Fıskıye Avlusu', 'Yukarı Bülbül Kafesi', 'Yukarı Çini Köşk', 'Yukarı Saray Kapısı',
+      'Yukarı Hasbahçe', 'Yukarı Sarmaşık Yolu', 'Yukarı Beyaz Köşk', 'Yukarı Selsebil', 'Yukarı Gülhane',
+      'Yukarı Kameriye', 'Yukarı Sofa Çeşmesi', 'Yukarı Sümbül Tarhı', 'Yukarı Bülbül Yuvası', 'Yukarı Nar Kapısı',
+      'Aşağı Gül Kapısı', 'Aşağı Mermer Havuz', 'Aşağı Altın Çeşme', 'Aşağı Lale Tarhı', 'Aşağı Servi Yolu',
+      'Aşağı Gül Bahçesi', 'Aşağı Fıskıye Avlusu', 'Aşağı Bülbül Kafesi', 'Aşağı Çini Köşk', 'Aşağı Saray Kapısı'
+    ],
     baklava: [
       'Fıstık Çarşısı', 'Baklava Sofrası', 'Kırk Kat Tepsi', 'Şerbet Çeşmesi', 'Antep Ambarı',
       'Ceviz Ocağı', 'Baklava Kulesi', 'Tepsi Hanı', 'Fıstık Bahçesi', 'Şerbet Teknesi',
       'Börek Hanı', 'Fıstık Değirmeni', 'Baklava Kervanı', 'Gül Suyu Teknesi', 'Tepsi Ustası',
-      'Ceviz Sandığı', 'Şerbet Kuyusu', 'Kırk Kat Kule', 'Baklava Pazarı', 'Fıstık Yolu'],
+      'Ceviz Sandığı', 'Şerbet Kuyusu', 'Kırk Kat Kule', 'Baklava Pazarı', 'Fıstık Yolu',
+      'Yukarı Fıstık Çarşısı', 'Yukarı Baklava Sofrası', 'Yukarı Kırk Kat Tepsi', 'Yukarı Şerbet Çeşmesi', 'Yukarı Antep Ambarı',
+      'Yukarı Ceviz Ocağı', 'Yukarı Baklava Kulesi', 'Yukarı Tepsi Hanı', 'Yukarı Fıstık Bahçesi', 'Yukarı Şerbet Teknesi',
+      'Yukarı Börek Hanı', 'Yukarı Fıstık Değirmeni', 'Yukarı Baklava Kervanı', 'Yukarı Gül Suyu Teknesi', 'Yukarı Tepsi Ustası',
+      'Yukarı Ceviz Sandığı', 'Yukarı Şerbet Kuyusu', 'Yukarı Kırk Kat Kule', 'Yukarı Baklava Pazarı', 'Yukarı Fıstık Yolu',
+      'Aşağı Fıstık Çarşısı', 'Aşağı Baklava Sofrası', 'Aşağı Kırk Kat Tepsi', 'Aşağı Şerbet Çeşmesi', 'Aşağı Antep Ambarı',
+      'Aşağı Ceviz Ocağı', 'Aşağı Baklava Kulesi', 'Aşağı Tepsi Hanı', 'Aşağı Fıstık Bahçesi', 'Aşağı Şerbet Teknesi'
+    ],
     kunefe: [
       'Künefe Ocağı', 'Kadayıf Köşkü', 'Peynir Teknesi', 'Tel Kadayıf Hanı', 'Fıstık Ağacı',
       'Şerbet Havuzu', 'Künefe Platformu', 'Sıcak Tepsi', 'Kadayıf Çardağı', 'Peynir Ambarı',
       'Tel Tel Yolu', 'Közde Tepsi', 'Kadayıf Köprüsü', 'Peynir Kulesi', 'Künefe Sofası',
-      'Şerbet Çardağı', 'Kadayıf Değirmeni', 'Sıcak Bakır', 'Fıstık Serası', 'Künefe Kervanı'],
+      'Şerbet Çardağı', 'Kadayıf Değirmeni', 'Sıcak Bakır', 'Fıstık Serası', 'Künefe Kervanı',
+      'Yukarı Künefe Ocağı', 'Yukarı Kadayıf Köşkü', 'Yukarı Peynir Teknesi', 'Yukarı Tel Kadayıf Hanı', 'Yukarı Fıstık Ağacı',
+      'Yukarı Şerbet Havuzu', 'Yukarı Künefe Platformu', 'Yukarı Sıcak Tepsi', 'Yukarı Kadayıf Çardağı', 'Yukarı Peynir Ambarı',
+      'Yukarı Tel Tel Yolu', 'Yukarı Közde Tepsi', 'Yukarı Kadayıf Köprüsü', 'Yukarı Peynir Kulesi', 'Yukarı Künefe Sofası',
+      'Yukarı Şerbet Çardağı', 'Yukarı Kadayıf Değirmeni', 'Yukarı Sıcak Bakır', 'Yukarı Fıstık Serası', 'Yukarı Künefe Kervanı',
+      'Aşağı Künefe Ocağı', 'Aşağı Kadayıf Köşkü', 'Aşağı Peynir Teknesi', 'Aşağı Tel Kadayıf Hanı', 'Aşağı Fıstık Ağacı',
+      'Aşağı Şerbet Havuzu', 'Aşağı Künefe Platformu', 'Aşağı Sıcak Tepsi', 'Aşağı Kadayıf Çardağı', 'Aşağı Peynir Ambarı'
+    ],
     serbet: [
       'Tulumba Çeşmesi', 'Şerbet Hanı', 'Kestane Ocağı', 'Revani Bahçesi', 'Kapalıçarşı',
       'Lokum Dükkânı', 'Helva Tezgâhı', 'Şeker Çarşısı', 'Tatlıcı Sokağı', 'Bakırcılar Hanı',
       'Şerbet Kaldırımı', 'Helva Kazanı', 'Tulumba Sokağı', 'Revani Terası', 'Kestane Pazarı',
-      'Şeker Ambarı', 'Bakır Sini Hanı', 'Tatlı Su Çeşmesi', 'Helva Dükkânı', 'Şerbet Kervanı'],
+      'Şeker Ambarı', 'Bakır Sini Hanı', 'Tatlı Su Çeşmesi', 'Helva Dükkânı', 'Şerbet Kervanı',
+      'Yukarı Tulumba Çeşmesi', 'Yukarı Şerbet Hanı', 'Yukarı Kestane Ocağı', 'Yukarı Revani Bahçesi', 'Yukarı Kapalıçarşı',
+      'Yukarı Lokum Dükkânı', 'Yukarı Helva Tezgâhı', 'Yukarı Şeker Çarşısı', 'Yukarı Tatlıcı Sokağı', 'Yukarı Bakırcılar Hanı',
+      'Yukarı Şerbet Kaldırımı', 'Yukarı Helva Kazanı', 'Yukarı Tulumba Sokağı', 'Yukarı Revani Terası', 'Yukarı Kestane Pazarı',
+      'Yukarı Şeker Ambarı', 'Yukarı Bakır Sini Hanı', 'Yukarı Tatlı Su Çeşmesi', 'Yukarı Helva Dükkânı', 'Yukarı Şerbet Kervanı',
+      'Aşağı Tulumba Çeşmesi', 'Aşağı Şerbet Hanı', 'Aşağı Kestane Ocağı', 'Aşağı Revani Bahçesi', 'Aşağı Kapalıçarşı',
+      'Aşağı Lokum Dükkânı', 'Aşağı Helva Tezgâhı', 'Aşağı Şeker Çarşısı', 'Aşağı Tatlıcı Sokağı', 'Aşağı Bakırcılar Hanı'
+    ],
     lokum: [
       'Lokum Sarayı', 'Gül Lokumu Odası', 'Helva Köşkü', 'Renkli Şeker Hanı', 'Sakızlı Oda',
       'Meyve Lokumu Sofası', 'Kestane Şekeri Odası', 'Badem Ezmesi Odası', 'Şeker Kulesi', 'Lokum Bahçesi',
       'Gül Suyu Odası', 'Nar Lokumu Sofası', 'Sakız Adası', 'Badem Bahçesi', 'Şeker Fıskiyesi',
-      'Meyve Hanı', 'Lokum Kervanı', 'Kestane Kulesi', 'Gül Şekeri Odası', 'Renkli Sofa'],
+      'Meyve Hanı', 'Lokum Kervanı', 'Kestane Kulesi', 'Gül Şekeri Odası', 'Renkli Sofa',
+      'Yukarı Lokum Sarayı', 'Yukarı Gül Lokumu Odası', 'Yukarı Helva Köşkü', 'Yukarı Renkli Şeker Hanı', 'Yukarı Sakızlı Oda',
+      'Yukarı Meyve Lokumu Sofası', 'Yukarı Kestane Şekeri Odası', 'Yukarı Badem Ezmesi Odası', 'Yukarı Şeker Kulesi', 'Yukarı Lokum Bahçesi',
+      'Yukarı Gül Suyu Odası', 'Yukarı Nar Lokumu Sofası', 'Yukarı Sakız Adası', 'Yukarı Badem Bahçesi', 'Yukarı Şeker Fıskiyesi',
+      'Yukarı Meyve Hanı', 'Yukarı Lokum Kervanı', 'Yukarı Kestane Kulesi', 'Yukarı Gül Şekeri Odası', 'Yukarı Renkli Sofa',
+      'Aşağı Lokum Sarayı', 'Aşağı Gül Lokumu Odası', 'Aşağı Helva Köşkü', 'Aşağı Renkli Şeker Hanı', 'Aşağı Sakızlı Oda',
+      'Aşağı Meyve Lokumu Sofası', 'Aşağı Kestane Şekeri Odası', 'Aşağı Badem Ezmesi Odası', 'Aşağı Şeker Kulesi', 'Aşağı Lokum Bahçesi'
+    ],
     sofra: [
       'Sultan Sofrası', 'Ziyafet Salonu', 'Altın Tepsi Hanı', 'Büyük Şölen', 'Közde Kahve Odası',
       'Bakır Sini Sofası', 'Saray Mutfağı', 'Aşçıbaşı Odası', 'Tatlı Ziyafeti', 'Misafir Sofası',
       'Kahve Ocağı', 'Şerbet Sini', 'Aşçılar Avlusu', 'Büyük Mutfak', 'Altın Sini',
-      'Ziyafet Kervanı', 'Kahve Köşesi', 'Sini Hanı', 'Aşçıbaşı Kulesi', 'Şölen Sofası'],
+      'Ziyafet Kervanı', 'Kahve Köşesi', 'Sini Hanı', 'Aşçıbaşı Kulesi', 'Şölen Sofası',
+      'Yukarı Sultan Sofrası', 'Yukarı Ziyafet Salonu', 'Yukarı Altın Tepsi Hanı', 'Yukarı Büyük Şölen', 'Yukarı Közde Kahve Odası',
+      'Yukarı Bakır Sini Sofası', 'Yukarı Saray Mutfağı', 'Yukarı Aşçıbaşı Odası', 'Yukarı Tatlı Ziyafeti', 'Yukarı Misafir Sofası',
+      'Yukarı Kahve Ocağı', 'Yukarı Şerbet Sini', 'Yukarı Aşçılar Avlusu', 'Yukarı Büyük Mutfak', 'Yukarı Altın Sini',
+      'Yukarı Ziyafet Kervanı', 'Yukarı Kahve Köşesi', 'Yukarı Sini Hanı', 'Yukarı Aşçıbaşı Kulesi', 'Yukarı Şölen Sofası',
+      'Aşağı Sultan Sofrası', 'Aşağı Ziyafet Salonu', 'Aşağı Altın Tepsi Hanı', 'Aşağı Büyük Şölen', 'Aşağı Közde Kahve Odası',
+      'Aşağı Bakır Sini Sofası', 'Aşağı Saray Mutfağı', 'Aşağı Aşçıbaşı Odası', 'Aşağı Tatlı Ziyafeti', 'Aşağı Misafir Sofası'
+    ],
     istanbul: [
       'Boğaz Yalısı', 'Nazar Kulesi', 'Galata Çıkışı', 'Sultanahmet Meydanı', 'Çırağan Rıhtımı',
       'Kız Kulesi', 'Mısır Çarşısı', 'Boğaz Köprüsü', 'Vapur İskelesi', 'Yalı Bahçesi',
       'Balık Pazarı', 'Çamlıca Tepesi', 'Sarnıç Girişi', 'Sahil Yolu', 'Ada Vapuru',
-      'Rıhtım Hanı', 'Fener Yolu', 'Boğaz Sırtı', 'Kayık İskelesi', 'Yalı Sofası'],
+      'Rıhtım Hanı', 'Fener Yolu', 'Boğaz Sırtı', 'Kayık İskelesi', 'Yalı Sofası',
+      'Yukarı Boğaz Yalısı', 'Yukarı Nazar Kulesi', 'Yukarı Galata Çıkışı', 'Yukarı Sultanahmet Meydanı', 'Yukarı Çırağan Rıhtımı',
+      'Yukarı Kız Kulesi', 'Yukarı Mısır Çarşısı', 'Yukarı Boğaz Köprüsü', 'Yukarı Vapur İskelesi', 'Yukarı Yalı Bahçesi',
+      'Yukarı Balık Pazarı', 'Yukarı Çamlıca Tepesi', 'Yukarı Sarnıç Girişi', 'Yukarı Sahil Yolu', 'Yukarı Ada Vapuru',
+      'Yukarı Rıhtım Hanı', 'Yukarı Fener Yolu', 'Yukarı Boğaz Sırtı', 'Yukarı Kayık İskelesi', 'Yukarı Yalı Sofası',
+      'Aşağı Boğaz Yalısı', 'Aşağı Nazar Kulesi', 'Aşağı Galata Çıkışı', 'Aşağı Sultanahmet Meydanı', 'Aşağı Çırağan Rıhtımı',
+      'Aşağı Kız Kulesi', 'Aşağı Mısır Çarşısı', 'Aşağı Boğaz Köprüsü', 'Aşağı Vapur İskelesi', 'Aşağı Yalı Bahçesi'
+    ],
     sekerleme: [
       'Şekerleme Diyarı', 'Lolipop Ormanı', 'Pamuk Şeker Bulutu', 'Karamel Şelalesi', 'Marshmallow Tepesi',
       'Şeker Kamışı Yolu', 'Çikolata Nehri', 'Jöle Mağarası', 'Kraker Kalesi', 'Şeker Fıskiyesi',
       'Nuga Vadisi', 'Şeker Tüneli', 'Karamel Köprüsü', 'Badem Şekeri Yolu', 'Pamuk Bulut',
-      'Meyveli Ada', 'Şeker Değirmeni', 'Lolipop Bahçesi', 'Kraker Kulesi', 'Tatlı Rüzgâr'],
+      'Meyveli Ada', 'Şeker Değirmeni', 'Lolipop Bahçesi', 'Kraker Kulesi', 'Tatlı Rüzgâr',
+      'Yukarı Şekerleme Diyarı', 'Yukarı Lolipop Ormanı', 'Yukarı Pamuk Şeker Bulutu', 'Yukarı Karamel Şelalesi', 'Yukarı Marshmallow Tepesi',
+      'Yukarı Şeker Kamışı Yolu', 'Yukarı Çikolata Nehri', 'Yukarı Jöle Mağarası', 'Yukarı Kraker Kalesi', 'Yukarı Şeker Fıskiyesi',
+      'Yukarı Nuga Vadisi', 'Yukarı Şeker Tüneli', 'Yukarı Karamel Köprüsü', 'Yukarı Badem Şekeri Yolu', 'Yukarı Pamuk Bulut',
+      'Yukarı Meyveli Ada', 'Yukarı Şeker Değirmeni', 'Yukarı Lolipop Bahçesi', 'Yukarı Kraker Kulesi', 'Yukarı Tatlı Rüzgâr',
+      'Aşağı Şekerleme Diyarı', 'Aşağı Lolipop Ormanı', 'Aşağı Pamuk Şeker Bulutu', 'Aşağı Karamel Şelalesi', 'Aşağı Marshmallow Tepesi',
+      'Aşağı Şeker Kamışı Yolu', 'Aşağı Çikolata Nehri', 'Aşağı Jöle Mağarası', 'Aşağı Kraker Kalesi', 'Aşağı Şeker Fıskiyesi'
+    ],
     harem: [
       'Harem Bahçesi', 'Lale Sofası', 'Çini Odası', 'Gül Kokusu Avlusu', 'İnci Köşk',
       'Sedef Kapı', 'Mum Işığı Salonu', 'İpek Perde Odası', 'Sultan Hamamı', 'Harem Fıskiyesi',
       'Mermer Hamam', 'Sedef Sofa', 'İnci Kulesi', 'Gül Suyu Odası', 'Lale Kameriyesi',
-      'Mum Salonu', 'İpek Yolu', 'Çini Kulesi', 'Sedef Bahçesi', 'Harem Sofası'],
+      'Mum Salonu', 'İpek Yolu', 'Çini Kulesi', 'Sedef Bahçesi', 'Harem Sofası',
+      'Yukarı Harem Bahçesi', 'Yukarı Lale Sofası', 'Yukarı Çini Odası', 'Yukarı Gül Kokusu Avlusu', 'Yukarı İnci Köşk',
+      'Yukarı Sedef Kapı', 'Yukarı Mum Işığı Salonu', 'Yukarı İpek Perde Odası', 'Yukarı Sultan Hamamı', 'Yukarı Harem Fıskiyesi',
+      'Yukarı Mermer Hamam', 'Yukarı Sedef Sofa', 'Yukarı İnci Kulesi', 'Yukarı Gül Suyu Odası', 'Yukarı Lale Kameriyesi',
+      'Yukarı Mum Salonu', 'Yukarı İpek Yolu', 'Yukarı Çini Kulesi', 'Yukarı Sedef Bahçesi', 'Yukarı Harem Sofası',
+      'Aşağı Harem Bahçesi', 'Aşağı Lale Sofası', 'Aşağı Çini Odası', 'Aşağı Gül Kokusu Avlusu', 'Aşağı İnci Köşk',
+      'Aşağı Sedef Kapı', 'Aşağı Mum Işığı Salonu', 'Aşağı İpek Perde Odası', 'Aşağı Sultan Hamamı', 'Aşağı Harem Fıskiyesi'
+    ],
     ulusaray: [
       'Büyük Sultan Sarayı', 'Taht Salonu', 'Altın Kubbe', 'Son Ziyafet Sofası', 'Divan Odası',
       'Hazine Kapısı', 'Sultan Kulesi', 'Saltanat Yolu', 'Saray Terası', 'Zafer Salonu',
       'Kubbe Altı', 'Hazine Kulesi', 'Divan Sofası', 'Mermer Merdiven', 'Altın Kapı',
-      'Sultan Terası', 'Saltanat Sofası', 'Taht Kulesi', 'Büyük Kubbe', 'Son Zafer']
-  };
+      'Sultan Terası', 'Saltanat Sofası', 'Taht Kulesi', 'Büyük Kubbe', 'Son Zafer',
+      'Yukarı Büyük Sultan Sarayı', 'Yukarı Taht Salonu', 'Yukarı Altın Kubbe', 'Yukarı Son Ziyafet Sofası', 'Yukarı Divan Odası',
+      'Yukarı Hazine Kapısı', 'Yukarı Sultan Kulesi', 'Yukarı Saltanat Yolu', 'Yukarı Saray Terası', 'Yukarı Zafer Salonu',
+      'Yukarı Kubbe Altı', 'Yukarı Hazine Kulesi', 'Yukarı Divan Sofası', 'Yukarı Mermer Merdiven', 'Yukarı Altın Kapı',
+      'Yukarı Sultan Terası', 'Yukarı Saltanat Sofası', 'Yukarı Taht Kulesi', 'Yukarı Büyük Kubbe', 'Yukarı Son Zafer',
+      'Aşağı Büyük Sultan Sarayı', 'Aşağı Taht Salonu', 'Aşağı Altın Kubbe', 'Aşağı Son Ziyafet Sofası', 'Aşağı Divan Odası',
+      'Aşağı Hazine Kapısı', 'Aşağı Sultan Kulesi', 'Aşağı Saltanat Yolu', 'Aşağı Saray Terası', 'Aşağı Zafer Salonu'
+    ]
+  };;
 
   function levelName(n, region, cfg) {
     var pool = NAME_POOLS[region.key] || NAME_POOLS.bahce;
-    /* Dünya içindeki sıra: 0..49. Havuz 10 adet olduğu için 5 tur döner;
-       her turda isim korunur ama alt başlık numarası zaten HUD'da var. */
+    /* Dünya içindeki sıra: 0..49. Havuz 50 addır: her bölümün kendine özgü adı olur. */
     var idx = (n - region.from) % pool.length;
     var name = pool[idx];
     if (cfg.boss) name = 'Son Ziyafet';

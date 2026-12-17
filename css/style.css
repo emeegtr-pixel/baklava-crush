@@ -1181,7 +1181,8 @@ button { font-family: inherit; }
     inset 0 0 8px rgba(255, 255, 255, .9),
     inset 0 -3px 8px rgba(140, 185, 220, .3),
     0 0 10px rgba(180, 220, 250, .5);
-  backdrop-filter: blur(.3px);
+  /* backdrop-filter kaldırıldı: .3px bulanıklık görsel fark yaratmıyordu ama
+     yazılım raster'da her jöle karesinde pahalı bir kompozit katmanı açıyordu. */
 }
 .tile .jelly::before {
   content: "";

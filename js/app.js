@@ -1136,7 +1136,7 @@
       return '<li class="goal ' + (done ? 'done' : '') + '">' +
         '<span class="goal-icon ' + kind + '">' + (ICONS[kind] || '') + '</span>' +
         '<span class="goal-body"><b>' + label + '</b>' +
-        '<span class="goal-count">' + Math.min(have, need || have) + (need ? ' / ' + need : '') + '</span>' +
+        '<span class="goal-count">' + Math.min(have, need || have) + (need ? '/' + need : '') + '</span>' +
         (need ? '<i class="goal-bar"><span style="width:' + pct + '%"></span></i>' : '') +
         '</span></li>';
     }
@@ -1146,13 +1146,13 @@
     cfg.goalList.forEach(function (goal) {
       if (goal.type === 'score') return;
       if (goal.type === 'jelly') {
-        items.push(row('jelly', 'Pudra şekeri', goal.count - g.jelly, goal.count));
+        items.push(row('jelly', 'Pudra', goal.count - g.jelly, goal.count));
       } else if (goal.type === 'chain') {
         items.push(row('chain', 'Zincir', goal.count - g.chain, goal.count));
       } else if (goal.type === 'caramel') {
         items.push(row('caramel', 'Karamel', goal.count - g.caramel, goal.count));
       } else if (goal.type === 'rock') {
-        items.push(row('rock', 'Kaya şekeri', goal.count - g.rock, goal.count));
+        items.push(row('rock', 'Kaya', goal.count - g.rock, goal.count));
       } else if (goal.type === 'ingredient') {
         var left = (s.ingredientsLeft != null ? s.ingredientsLeft : goal.count);
         items.push(row('ingredient', 'Kaymak', goal.count - left, goal.count));
@@ -1171,7 +1171,7 @@
             '<img src="assets/sweets/' + sw.photo + '.png" alt="" width="18" height="18">' +
           '</span>' +
           '<span class="goal-body"><b>Sipariş · ' + sw.short + '</b>' +
-          '<span class="goal-count">' + have + ' / ' + cfg.order.count + '</span>' +
+          '<span class="goal-count">' + have + '/' + cfg.order.count + '</span>' +
           '<i class="goal-bar"><span style="width:' + Math.min(100, doneOrd ? 100 : pct) + '%"></span></i>' +
           '</span></li>');
       }
