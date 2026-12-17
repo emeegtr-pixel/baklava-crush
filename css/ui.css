@@ -243,6 +243,23 @@
 
 /* --------------------------------------------------------------- dükkân */
 .shop-row { position: relative; }
+.shop-row .btn.small {
+  background: linear-gradient(180deg, #ffeeb2 0%, #f6d57c 38%, #e2b54f 72%, #c9972f 100%);
+  box-shadow:
+    0 0 0 1px rgba(138, 104, 18, .4),
+    0 4px 10px rgba(138, 104, 18, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -2px 0 rgba(138, 104, 18, .3);
+  text-shadow: 0 1px 0 rgba(255, 250, 230, .6);
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+}
+.shop-row .btn.small .coin-ico { width: 1.05em; height: 1.05em; }
+.shop-row .btn.small:hover { filter: brightness(1.04); }
 .shop-row.is-poor .btn.small { filter: grayscale(.55) opacity(.62); }
 .shop-row .shop-info em { letter-spacing: .02em; }
 .shop-row.focus { background: linear-gradient(180deg, #fffdf5, #fdf2d6); }

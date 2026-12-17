@@ -796,16 +796,18 @@
     used = 0;
     var fdefs = S.foreDefs;
     var fFrom = lowerBound(fdefs, cam + D_NEAR / 1.3 - 0.05);
-    var fMax = cam + 5.2 / 1.3;
+    /* Ön plan yalnız kameranın hemen önünde, ekran kenarlarında görünür;
+       merkez koridoru kapatmaz (yol ve düğümler okunaklı kalır). */
+    var fMax = cam + 2.2 / 1.3;
     for (i = fFrom; i < fdefs.length && fdefs[i].pos <= fMax && used < S.forePool.length; i++) {
       def = fdefs[i];
       var dFg = (def.pos - cam) * 1.3;
       if (dFg < D_NEAR) continue;
       s = WM.scaleAt(dFg);
-      sc = clamp(s * S.k * 0.72, 0.28, 0.94);
-      x = S.CX + def.side * S.SW * 0.57 * clamp(s * 1.25, 0.8, 1.15);
-      x = clamp(x, 34, S.W - 34);
-      y = S.HZ + (S.H - S.HZ) * (Q / (dFg + Q)) + 14 + 26 * clamp(1 - dFg / 3, 0, 1);
+      sc = clamp(s * S.k * 0.82, 0.46, 0.86);
+      x = def.side < 0 ? Math.max(26, S.W * 0.13 * clamp(s * 1.1, 0.85, 1.1))
+                       : Math.min(S.W - 26, S.W * 0.87 * clamp(s * 1.1, 0.85, 1.15));
+      y = S.HZ + (S.H - S.HZ) * (Q / (dFg + Q)) + 30;
       slot = S.forePool[used++];
       if (slot.kind !== def.kind) {
         slot.kind = def.kind;
@@ -813,7 +815,7 @@
         slot.el.innerHTML = spriteFor(def.kind) || '';
       }
       slot.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-100%) scale(' + sc.toFixed(3) + ')';
-      slot.el.style.opacity = clamp(1.35 - dFg * 0.12, 0.55, 1).toFixed(2);
+      slot.el.style.opacity = clamp(1.25 - dFg * 0.42, 0.3, 0.9).toFixed(2);
       slot.shown = true;
     }
     for (; used < S.forePool.length; used++) {

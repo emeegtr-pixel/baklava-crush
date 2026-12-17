@@ -107,6 +107,12 @@ function pathOf(svg) {
   return paths.join(' ');
 }
 
+/* Phosphor'un "fill" sürümü kutu içinde X çiziyor; arayüzde sade X daha
+   temiz duruyor (Phosphor "x" regular path'i). */
+const EXTRA = {
+  close: 'M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'
+};
+
 (async () => {
   const out = {};
   const failed = [];
@@ -118,6 +124,7 @@ function pathOf(svg) {
       failed.push(key + ' (' + file + ')');
     }
   }
+  for (const k of Object.keys(EXTRA)) out[k] = EXTRA[k];
   fs.mkdirSync(OUT_LIC, { recursive: true });
   try {
     const lic = await get('https://raw.githubusercontent.com/phosphor-icons/core/main/LICENSE');
