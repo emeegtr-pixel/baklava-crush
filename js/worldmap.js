@@ -61,6 +61,7 @@
     var x = hexRgb(a), y = hexRgb(b);
     return rgbHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t);
   }
+  function rgbs(h, a) { return rgba(h, a); }
   function rgba(h, a) {
     var c = hexRgb(h);
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
@@ -331,200 +332,313 @@
     }
     g.restore();
 
-    /* 4) yol numune noktaları (yakın → uzak) */
-    var pts = [];
-    for (var i = 0; i < ROAD_DS.length; i++) {
-      var d = ROAD_DS[i], sc = WM.scaleAt(d), pct = L.nodeX(cam + d);
-      pts.push({
-        d: d, s: sc,
-        x: WM.roadX(cam + d, d),
-        y: HZ + (H - HZ) * (Q / (d + Q)),
-        half: ROAD_BASE * sc * k
+    /* ====================================================================
+       4) BÖLÜMLER ARASI YOL — perspektif altın taş yol
+          • yumuşak S kıvrımı, ufukta altın bir noktaya dönüşerek biten
+            (düz kesilmiş şerit değil) ogival kemer/kapı
+          • mermer döşeme: enine derzler + boyuna iki altın damar + dama
+            parıltısı • çift altın bordür + gölgeli dış korkuluk
+          • korkuluk dikmeleri: altın toplar, her 6. dikme ışıklı fener
+          • dönüş noktalarında (bölüm düğümleri) altın "düğüm taşı"
+          Çizim yalnız kamera değişince çalışır (rAF içinde, boşta sıfır).
+       ==================================================================== */
+    var ROAD_IN = 6.5;          /* mermer yüzey yarı genişliği (s*k biriminde) */
+    var i2, j2;
+    var firstD = ROAD_DS[0], lastD = ROAD_DS[ROAD_DS.length - 1];
+
+    function roadPts() {
+      var out = [], i;
+      for (i = 0; i < ROAD_DS.length; i++) {
+        var d = ROAD_DS[i], sc = WM.scaleAt(d);
+        out.push({
+          d: d, s: sc,
+          x: WM.roadX(cam + d, d),
+          y: HZ + (H - HZ) * (Q / (d + Q)),
+          half: ROAD_BASE * sc * k
+        });
+      }
+      return out;
+    }
+
+    /* Eşit genişlikli şerit (gölge, bordür, yüzey): sol kenar ileri, sağ geri */
+    function band(pts, extra, dy) {
+      g.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var q = pts[i];
+        var x = q.x - (q.half + extra * q.s * k);
+        if (i === 0) g.moveTo(x, q.y + (dy || 0)); else g.lineTo(x, q.y + (dy || 0));
+      }
+      for (var j = pts.length - 1; j >= 0; j--) {
+        var r = pts[j];
+        g.lineTo(r.x + (r.half + extra * r.s * k), r.y + (dy || 0));
+      }
+      g.closePath();
+    }
+
+    /* Kenar eğrisi (ince çizgi: damar, bordür çizgisi) */
+    function edge(pts, sign, off) {
+      g.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var q = pts[i];
+        var x = q.x + sign * (q.half - off * q.s * k);
+        if (i === 0) g.moveTo(x, q.y); else g.lineTo(x, q.y);
+      }
+    }
+
+    /* Yolun ortasına, verilen noktada (d) köşe çubuğu */
+    function across(pts, idx, off) {
+      var q = pts[idx], n = pts[Math.min(pts.length - 1, idx + 1)];
+      var dx = n.x - q.x, dy = n.y - q.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      /* yatay normal (yol eğimi ile uyumlu hafif dönük derz) */
+      var nx = -dy / len, ny = dx / len;
+      var w = q.half - off * q.s * k;
+      if (w < 0.8) return null;
+      var tilt = 0.35;
+      return {
+        x1: q.x - w * (1 + nx * tilt), y1: q.y - w * ny * tilt,
+        x2: q.x + w * (1 - nx * tilt), y2: q.y + w * ny * tilt,
+        x: q.x, y: q.y, w: w, s: q.s
+      };
+    }
+
+    g.save();
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+
+    /* ---- 4b) korkuluk gölgesi + gölgeli dış çizgi ---- */
+    var pts = roadPts();
+
+    band(pts, 13.5, 4.5);
+    g.fillStyle = 'rgba(46, 30, 6, .2)';
+    g.fill();
+
+    band(pts, 7.2, 0.5);
+    g.fillStyle = rgba(pal.goldD, 0.95);
+    g.fill();
+
+    /* ---- 4c) dış altın korkuluk (çift şerit + üst ışık) ---- */
+    band(pts, 4.6, 0);
+    g.fillStyle = pal.gold;
+    g.fill();
+    band(pts, 2.6, 0);
+    g.fillStyle = pal.goldL;
+    g.fill();
+    /* korkuluk gölge çizgisi (dış sınır) */
+    g.strokeStyle = rgba(mix(pal.goldD, '#2b1a04', 0.45), 0.75);
+    g.lineWidth = 1;
+    edge(pts, -1, -7.2);
+    g.stroke();
+    edge(pts, 1, -7.2);
+    g.stroke();
+
+    /* ---- 4d) mermer döşeme yüzeyi ---- */
+    band(pts, -ROAD_IN + 1.2, 0);
+    g.fillStyle = rgba(mix(pal.goldD, '#3a2406', 0.4), 0.55);
+    g.fill();
+    band(pts, -ROAD_IN, 0);
+    var surfG = g.createLinearGradient(0, HZ, 0, H);
+    surfG.addColorStop(0, mix(pal.marble, pal.haze, 0.45));
+    surfG.addColorStop(0.35, pal.marble);
+    surfG.addColorStop(0.8, mix(pal.marble, '#e8d9b0', 0.5));
+    surfG.addColorStop(1, mix(pal.marble, '#d9c690', 0.7));
+    g.fillStyle = surfG;
+    g.fill();
+
+    /* ---- 4e) mermer damarları: boyuna iki altın çizgi + orta bal damarı ---- */
+    g.strokeStyle = rgba(pal.gold, 0.42);
+    g.lineWidth = Math.max(0.7, 1.6 * k);
+    edge(pts, -1, ROAD_IN * 0.44); g.stroke();
+    edge(pts, 1, ROAD_IN * 0.44); g.stroke();
+
+    g.strokeStyle = rgba(pal.goldD, 0.22);
+    g.lineWidth = Math.max(0.6, 1.2 * k);
+    edge(pts, -1, ROAD_IN * 0.78); g.stroke();
+    edge(pts, 1, ROAD_IN * 0.78); g.stroke();
+
+    /* ---- 4f) enine derzler (dönüşümlü açık/koyu taş sıraları) ---- */
+    for (i2 = 1; i2 < pts.length - 2; i2++) {
+      var q = pts[i2];
+      var sc = q.s * k;
+      if (sc < 0.05) continue;
+      var wIn = q.half - ROAD_IN * sc;
+      if (wIn < 1) continue;
+      /* her şerit arası taş tonu (açık/koyu dama) */
+      if (i2 % 2 === 0) {
+        var segTop = q.y;
+        var qN = pts[i2 + 1];
+        var segBot = qN.y;
+        g.fillStyle = 'rgba(176, 143, 74, .06)';
+        g.fillRect(q.x - wIn, segTop, wIn * 2, segBot - segTop);
+      }
+      /* derz: hafif eğimli, gölgeli/ışıklı çift çizgi */
+      var a1 = across(pts, i2, ROAD_IN);
+      if (!a1) continue;
+      g.strokeStyle = 'rgba(150, 118, 58, .26)';
+      g.lineWidth = Math.max(0.7, 1.25 * sc);
+      g.beginPath(); g.moveTo(a1.x1, a1.y1); g.lineTo(a1.x2, a1.y2); g.stroke();
+      g.strokeStyle = 'rgba(255, 255, 255, .5)';
+      g.lineWidth = Math.max(0.5, 0.7 * sc);
+      g.beginPath(); g.moveTo(a1.x1, a1.y1 + 1.2); g.lineTo(a1.x2, a1.y2 + 1.2); g.stroke();
+      /* orta küçük altın rozet (her 3. derz) */
+      if (i2 % 3 === 0) {
+        g.fillStyle = rgba(pal.gold, 0.55);
+        var rr = Math.max(0.9, 2.2 * sc);
+        g.beginPath();
+        g.moveTo(q.x, q.y - rr); g.lineTo(q.x + rr * 1.3, q.y); g.lineTo(q.x, q.y + rr); g.lineTo(q.x - rr * 1.3, q.y);
+        g.closePath(); g.fill();
+      }
+    }
+
+    /* ---- 4g) düğüm taşları: bölüm düğümü konumlarında altın disk/motif ---- */
+    var nStart2 = Math.max(1, Math.floor(cam + 0.4));
+    var nEnd2 = Math.min(D.maxLevel, Math.ceil(cam + 11));
+    for (var ln2 = nStart2; ln2 <= nEnd2; ln2++) {
+      var ld = ln2 - cam;
+      var lsc = WM.scaleAt(ld);
+      var lu = lsc * k;
+      if (lu < 0.22) continue;
+      var lx = WM.roadX(ln2, ld);
+      var ly = HZ + (H - HZ) * (Q / (ld + Q));
+      var lw = (ROAD_BASE - ROAD_IN) * lsc * k * 0.5;
+      if (lw < 1.2) continue;
+      /* gölge */
+      g.fillStyle = 'rgba(46, 30, 6, .22)';
+      g.beginPath(); g.ellipse(lx, ly + 1.8 * lu, lw * 1.1, Math.max(1.2, 5.2 * lu), 0, 0, Math.PI * 2); g.fill();
+      /* altın çerçeve */
+      g.fillStyle = pal.gold;
+      g.beginPath(); g.ellipse(lx, ly, lw, Math.max(1.4, 4.8 * lu), 0, 0, Math.PI * 2); g.fill();
+      /* açık iç yüzey */
+      g.fillStyle = pal.goldL;
+      g.beginPath(); g.ellipse(lx, ly - 0.4 * lu, lw * 0.8, Math.max(1.0, 3.5 * lu), 0, 0, Math.PI * 2); g.fill();
+      /* iç mermer */
+      g.fillStyle = mix(pal.marble, pal.goldL, 0.35);
+      g.beginPath(); g.ellipse(lx, ly - 0.6 * lu, lw * 0.54, Math.max(0.8, 2.5 * lu), 0, 0, Math.PI * 2); g.fill();
+      /* yıldız motif (yakın düğümlerde) */
+      if (lu > 0.42) {
+        g.fillStyle = rgba(pal.goldD, 0.55);
+        var sr = Math.max(1.2, 2.4 * lu);
+        g.beginPath();
+        for (var st = 0; st < 8; st++) {
+          var sa = (Math.PI / 4) * st - Math.PI / 2;
+          var srad = st % 2 ? sr * 0.42 : sr;
+          var px2 = lx + Math.cos(sa) * srad * 1.25, py2 = ly - 0.9 * lu + Math.sin(sa) * srad * 0.7;
+          if (st === 0) g.moveTo(px2, py2); else g.lineTo(px2, py2);
+        }
+        g.closePath(); g.fill();
+      }
+    }
+
+    /* ---- 4h) korkuluk dikmeleri: her bölüm adımında bir çift altın
+       direk; dönüşümlü olarak birinde ışıklı fener yanar. Perspektifle
+       küçülür, ufukta tek toz zerresine döner. ---- */
+    var bStart = Math.max(1, Math.floor(cam + 0.3));
+    var bEnd = Math.min(D.maxLevel, Math.ceil(cam + 12));
+    for (var bn = bStart; bn <= bEnd; bn++) {
+      var bd = bn - cam;
+      var bs = WM.scaleAt(bd);
+      var bu = bs * k;
+      if (bu < 0.05) continue;
+      var bx0 = WM.roadX(bn, bd);
+      var by0 = HZ + (H - HZ) * (Q / (bd + Q));
+      var bh = ROAD_BASE * bs * k;
+      [-1, 1].forEach(function (sd) {
+        var bx = bx0 + sd * (bh + 3.6 * bu);
+        var by = by0 + 1.2 * bu;
+        var br = Math.max(1.2, 4.4 * bu);
+        /* gölge */
+        g.fillStyle = 'rgba(46, 30, 6, .32)';
+        g.beginPath(); g.ellipse(bx + 0.8 * bu, by + br * 0.8, br * 0.95, br * 0.42, 0, 0, Math.PI * 2); g.fill();
+        /* direk gövdesi (altın) */
+        g.fillStyle = pal.gold;
+        g.beginPath();
+        g.moveTo(bx - br * 0.66, by + br * 0.7);
+        g.lineTo(bx - br * 0.48, by - br * 1.6);
+        g.lineTo(bx + br * 0.48, by - br * 1.6);
+        g.lineTo(bx + br * 0.66, by + br * 0.7);
+        g.closePath(); g.fill();
+        g.fillStyle = rgba(pal.goldL, 0.85);
+        g.fillRect(bx - br * 0.16, by - br * 1.55, br * 0.32, br * 2.2);
+        /* başlık: top */
+        g.fillStyle = pal.goldL;
+        g.beginPath(); g.arc(bx, by - br * 1.95, br * 0.82, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = rgba(pal.goldD, 0.72);
+        g.lineWidth = Math.max(0.6, 0.8 * bu);
+        g.stroke();
+        g.fillStyle = 'rgba(255, 255, 255, .8)';
+        g.beginPath(); g.arc(bx - br * 0.28, by - br * 2.2, br * 0.26, 0, Math.PI * 2); g.fill();
+        /* her 2. direk çiftinde fener */
+        if (bn % 2 === 0 && bu > 0.14) {
+          var gl = g.createRadialGradient(bx, by - br * 2.8, 0, bx, by - br * 2.8, br * 4.6);
+          gl.addColorStop(0, 'rgba(255, 228, 150, .72)');
+          gl.addColorStop(0.5, 'rgba(255, 228, 150, .22)');
+          gl.addColorStop(1, 'rgba(255, 228, 150, 0)');
+          g.fillStyle = gl;
+          g.beginPath(); g.arc(bx, by - br * 2.8, br * 4.6, 0, Math.PI * 2); g.fill();
+          g.fillStyle = 'rgba(255, 244, 200, .96)';
+          g.beginPath(); g.arc(bx, by - br * 3.0, br * 0.54, 0, Math.PI * 2); g.fill();
+        }
       });
     }
 
-    /* yardımcı: yolun bir yanında şerit (offset'ler s*k biriminde) */
-    function sideBand(sign, aInner, width) {
+    /* ---- 4i) ufka karışan altın pus (yol odağa akar) ---- */
+    (function horizonFade() {
+      var hf = g.createLinearGradient(0, HZ - 4, 0, HZ + (H - HZ) * 0.26);
+      var topCol2 = mix(pal.sky2, pal.grassTop, 0.45);
+      hf.addColorStop(0, rgba(topCol2, 0.95));
+      hf.addColorStop(0.35, rgba(mix(pal.haze, pal.goldL, 0.35), 0.35));
+      hf.addColorStop(1, rgba(pal.haze, 0));
+      g.fillStyle = hf;
+      g.fillRect(0, HZ - 4, W, (H - HZ) * 0.26 + 4);
+    })();
+
+    /* ---- 4a) ufuk kapısı (yolun bittiği noktada yükselen altın kemer) ---- */
+    (function horizonGate() {
+      var anchor = ROAD_DS[ROAD_DS.length - 3];
+      var sc = WM.scaleAt(anchor);
+      var gx = WM.roadX(cam + anchor, anchor);
+      var gy = HZ + (H - HZ) * (Q / (anchor + Q));
+      var gw = Math.max(6, 30 * sc * k * 2.0);
+      var gh = gw * 2.1;
+      /* ışık halesi */
+      var halo = g.createRadialGradient(gx, gy - gh * 0.4, 0, gx, gy - gh * 0.4, gw * 3.2);
+      halo.addColorStop(0, rgbs(pal.goldL, 0.55));
+      halo.addColorStop(0.55, rgbs(pal.goldL, 0.16));
+      halo.addColorStop(1, rgbs(pal.goldL, 0));
+      g.fillStyle = halo;
+      g.beginPath(); g.arc(gx, gy - gh * 0.4, gw * 3.2, 0, Math.PI * 2); g.fill();
+      /* kapı gövdesi: sivri kemerli saray kapısı */
       g.beginPath();
-      for (var a = 0; a < pts.length; a++) {
-        var p = pts[a];
-        var x = p.x + sign * (p.half + aInner * p.s * k);
-        if (a === 0) g.moveTo(x, p.y); else g.lineTo(x, p.y);
-      }
-      for (var b = pts.length - 1; b >= 0; b--) {
-        var q = pts[b];
-        g.lineTo(q.x + sign * (q.half + (aInner + width) * q.s * k), q.y);
-      }
+      g.moveTo(gx - gw, gy);
+      g.lineTo(gx - gw, gy - gh * 0.52);
+      g.quadraticCurveTo(gx - gw, gy - gh * 0.86, gx, gy - gh);
+      g.quadraticCurveTo(gx + gw, gy - gh * 0.86, gx + gw, gy - gh * 0.52);
+      g.lineTo(gx + gw, gy);
       g.closePath();
-    }
-    function sideLine(sign, off) {
-      g.beginPath();
-      for (var a = 0; a < pts.length; a++) {
-        var p = pts[a];
-        var x = p.x + sign * (p.half + off * p.s * k);
-        if (a === 0) g.moveTo(x, p.y); else g.lineTo(x, p.y);
-      }
-      g.stroke();
-    }
-
-    /* 5) mermer yan yürüyüş yolları */
-    [-1, 1].forEach(function (sd) {
-      sideBand(sd, 13, 26);
-      g.fillStyle = 'rgba(253,247,230,.9)';
+      g.fillStyle = rgba(pal.goldD, 0.95);
       g.fill();
-      g.strokeStyle = 'rgba(168,138,72,.5)';
-      g.lineWidth = 1.1;
-      sideLine(sd, 13);
-      sideLine(sd, 39);
-      g.strokeStyle = 'rgba(255,255,255,.55)';
-      g.lineWidth = 0.8;
-      sideLine(sd, 26);
-    });
-
-    /* 5b) uzak parterler: ufka yakın boş şeridi dolduran alçak çit sıraları.
-        Perspektifle daralır; ufukta toprakla bütünleşir. */
-    g.save();
-    g.beginPath(); g.rect(0, HZ, W, H - HZ); g.clip();
-    /* Uzak çayır: ufukla orta mesafe arasındaki boş yeşil alanı dolduran
-       alçak, düzensiz çalı demetleri, uzak serviler ve çiçek benekleri.
-       Yalnız uzak/orta dilimde (d > 4.2); yakın bölgenin süsleri zaten orada. */
-    var hedgeCols = [mix(pal.land, '#3f7a3c', 0.54), mix(pal.land, '#5d9450', 0.44)];
-    var cyCol = mix(pal.accent, '#2d5832', 0.52);
-    var flowerCols = ['#f28fa6', '#f6d98a', '#ffffff', '#e2607f'];
-    for (var hd = 72, hRowIdx = 0; hd >= 4.2; hd /= 1.21, hRowIdx++) {
-      var hy2 = HZ + (H - HZ) * (Q / (hd + Q));
-      var hsc = WM.scaleAt(hd) * k;
-      if (hsc < 0.045) continue;
-      var roadC = WM.roadX(cam + hd, hd);
-      var roadH = ROAD_BASE * WM.scaleAt(hd) * k + 42 * WM.scaleAt(hd) * k;
-      var alpha = clamp((1 - (hd - 4.2) / 68) * 0.48 + 0.08, 0.08, 0.52);
-      var seed = Math.round(hd * 100) + hRowIdx * 17;
-      for (var hi = 0; hi < 10; hi++) {
-        var hx2 = hash(seed + hi, 1) * W;
-        /* yol koridorunun içine çalı dikme */
-        if (Math.abs(hx2 - roadC) < roadH + 18 * hsc) continue;
-        var segW = (13 + hash(seed + hi, 2) * 15) * hsc;
-        var jy = (hash(seed + hi, 3) - 0.5) * 9 * hsc;
-        var ha = alpha * (0.58 + hash(seed + hi, 4) * 0.42);
-        g.fillStyle = rgba(hedgeCols[(hi + hRowIdx) % 2], ha);
-        g.beginPath();
-        g.ellipse(hx2, hy2 + jy, segW, Math.max(1.1, 4.2 * hsc), 0, 0, Math.PI * 2);
-        g.fill();
-        /* arada uzak servi silueti: çayıra dikey ritim katar */
-        if ((hi + hRowIdx) % 5 === 0 && hd > 6.2 && Math.abs(hx2 - roadC) > roadH + 34 * hsc) {
-          var ch = (22 + hash(seed + hi, 6) * 12) * hsc;
-          var cw = ch * 0.22;
-          g.fillStyle = rgba(cyCol, ha * 0.78);
-          g.beginPath();
-          g.moveTo(hx2, hy2 + jy);
-          g.quadraticCurveTo(hx2 - cw, hy2 + jy - ch * 0.45, hx2, hy2 + jy - ch);
-          g.quadraticCurveTo(hx2 + cw, hy2 + jy - ch * 0.45, hx2, hy2 + jy);
-          g.fill();
-        }
-        /* üstünde birkaç çiçek beneği */
-        for (var fi = 0; fi < 2; fi++) {
-          g.fillStyle = rgba(flowerCols[(hi + fi + hRowIdx) % 4], ha * 0.95);
-          g.beginPath();
-          g.arc(hx2 + (hash(seed + hi * 3 + fi, 5) - 0.5) * segW * 1.2,
-            hy2 + jy - 2.4 * hsc, Math.max(0.7, 1.6 * hsc), 0, Math.PI * 2);
-          g.fill();
-        }
-      }
-    }
-    g.restore();
-
-    /* 6) çiçek tarhları + çalılar (yol kenarı, yürüyüş yolunun dışı) */
-    var nStart = Math.max(1, Math.floor(cam + 0.35));
-    var nEnd = Math.min(D.maxLevel + 1, Math.ceil(cam + 11));
-    for (var ln = nStart; ln <= nEnd; ln++) {
-      var ld = ln - cam;
-      var lsc = WM.scaleAt(ld);
-      var u = lsc * k;
-      if (u < 0.16) continue;
-      var lx = WM.roadX(ln, ld);
-      var ly = HZ + (H - HZ) * (Q / (ld + Q));
-      var lhalf = ROAD_BASE * lsc * k;
-      for (var si = 0; si < 2; si++) {
-        var sd2 = si === 0 ? -1 : 1;
-        var hx = lx + sd2 * (lhalf + (52 + hash(ln, si + 1) * 16) * u);
-        if (hx < -30 || hx > W + 30) continue;
-        var hy = ly + (hash(ln, si + 5) - 0.5) * 10 * lsc;
-        /* çalı */
-        g.fillStyle = rgba(mix(pal.land, '#3f7a3c', 0.55), 0.85);
-        g.beginPath(); g.ellipse(hx, hy, 21 * u, 8.5 * u, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = rgba(pal.grassMid, 0.9);
-        g.beginPath(); g.ellipse(hx - 5 * u, hy - 3.5 * u, 12 * u, 5 * u, 0, 0, Math.PI * 2); g.fill();
-        /* çiçekler */
-        var cols = ['#f28fa6', '#f6d98a', '#ffffff', '#e2607f'];
-        for (var fi = 0; fi < 4; fi++) {
-          if (u < 0.3 && fi > 1) break;
-          var fx = hx + (hash(ln * 3 + fi, si) - 0.5) * 30 * u;
-          var fy = hy - (5 + hash(ln + fi, si + 9) * 6) * u;
-          g.fillStyle = cols[(ln + fi + si) % cols.length];
-          g.beginPath(); g.arc(fx, fy, (2.0 + hash(ln + fi, 3) * 1.2) * u, 0, Math.PI * 2); g.fill();
-        }
-      }
-    }
-
-    /* 7) altın yol — katmanlı şeritler */
-    function ribbon(extra, fill, dy) {
+      g.strokeStyle = rgba(pal.goldL, 0.9);
+      g.lineWidth = Math.max(1.2, gw * 0.16);
+      g.stroke();
+      /* iç karanlık geçit + ışık */
       g.beginPath();
-      for (var a = 0; a < pts.length; a++) {
-        var p = pts[a];
-        var x = p.x - (p.half + extra * p.s * k);
-        if (a === 0) g.moveTo(x, p.y + (dy || 0)); else g.lineTo(x, p.y + (dy || 0));
-      }
-      for (var b = pts.length - 1; b >= 0; b--) {
-        var q = pts[b];
-        g.lineTo(q.x + (q.half + extra * q.s * k), q.y + (dy || 0));
-      }
+      g.moveTo(gx - gw * 0.62, gy);
+      g.lineTo(gx - gw * 0.62, gy - gh * 0.5);
+      g.quadraticCurveTo(gx - gw * 0.62, gy - gh * 0.8, gx, gy - gh * 0.9);
+      g.quadraticCurveTo(gx + gw * 0.62, gy - gh * 0.8, gx + gw * 0.62, gy - gh * 0.5);
+      g.lineTo(gx + gw * 0.62, gy);
       g.closePath();
-      g.fillStyle = fill;
+      var gateG = g.createLinearGradient(0, gy - gh, 0, gy);
+      gateG.addColorStop(0, rgba(pal.goldL, 0.95));
+      gateG.addColorStop(1, rgba(pal.gold, 0.55));
+      g.fillStyle = gateG;
       g.fill();
-    }
-
-    ribbon(9, 'rgba(60,40,8,.24)', 2.5);      /* yol gölgesi */
-    ribbon(3.5, pal.goldD);                    /* dış kenar */
-    ribbon(0.5, pal.gold);                     /* altın korkuluk */
-    ribbon(-2, pal.goldL);                     /* açık altın hat */
-    ribbon(-6.5, pal.marble);                  /* mermer yüzey */
-
-    /* mermer enine derzler */
-    g.strokeStyle = 'rgba(160,130,70,.14)';
-    g.lineWidth = 1;
-    for (var di = 3; di < 27; di += 2) {
-      var dp = pts[di];
-      var inner = dp.half - 6.5 * dp.s * k;
-      if (inner < 1) continue;
-      g.beginPath();
-      g.moveTo(dp.x - inner, dp.y);
-      g.lineTo(dp.x + inner, dp.y);
-      g.stroke();
-    }
-
-    /* orta dikiş: kısa altın çizgiler */
-    g.strokeStyle = rgba(pal.gold, 0.42);
-    g.lineCap = 'round';
-    for (var si2 = 2; si2 < 26; si2 += 2) {
-      var sp = pts[si2], sp2 = pts[Math.min(pts.length - 1, si2 + 1)];
-      g.lineWidth = Math.max(0.8, 2.2 * sp.s * k);
-      g.beginPath();
-      g.moveTo(sp.x, sp.y);
-      g.lineTo(sp2.x, sp2.y);
-      g.stroke();
-    }
-
-    /* korkuluk dikme noktaları */
-    for (var pi = 2; pi < 26; pi += 2) {
-      var pp = pts[pi];
-      var phalf = pp.half + 1 * pp.s * k;
-      var pr = Math.max(0.9, 2.5 * pp.s * k);
+      /* tepe süsü (alem) */
       g.fillStyle = pal.goldL;
-      g.strokeStyle = rgba(pal.goldD, 0.7);
-      g.lineWidth = 0.8;
-      g.beginPath(); g.arc(pp.x - phalf, pp.y - 1, pr, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.beginPath(); g.arc(pp.x + phalf, pp.y - 1, pr, 0, Math.PI * 2); g.fill(); g.stroke();
-    }
+      g.beginPath(); g.arc(gx, gy - gh - Math.max(1.5, gw * 0.2), Math.max(1.5, gw * 0.22), 0, Math.PI * 2); g.fill();
+    })();
+
+    g.restore();
 
     /* 8) alt kenarda okunabilirlik için hafif derinlik gölgesi */
     var fade = g.createLinearGradient(0, H - 150, 0, H);
