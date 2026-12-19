@@ -1181,7 +1181,11 @@
     /* Yalnızca puan hedefi olan bölümlerde hedef çipi kalmaz: satır daralır
        ve tahtaya daha çok yer kalır. */
     var rail = el.parentNode;
-    if (rail && rail.classList) rail.classList.toggle('no-goals', items.length === 0);
+    if (rail && rail.classList) {
+      rail.classList.toggle('no-goals', items.length === 0);
+      /* 1–2 hedefte ad görünür; 3+ hedefte dar ekranda yalnız simge kalır */
+      rail.classList.toggle('many-goals', items.length >= 3);
+    }
   };
 
   A.setQuote = function () {

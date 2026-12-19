@@ -574,13 +574,22 @@
   .booster-name { font-size: 8.5px; }
 }
 
-/* Hedef satırı: 4 eylem düğmesiyle birlikte dar ekranda ad yerine simge + sayaç
-   (ekran okuyucu aria-label'ı okur; .goal li'lerinde metin etiketi korunur). */
+/* Hedef satırı: 1–2 hedefte ad + sayaç görünür ("Pudra 0/11"); 3+ hedefte
+   dar ekranda yer kalmadığı için yalnız büyük simge + sayaç kalır
+   (many-goals sınıfını app.js renderGoals ekler). */
+.game-screen .goal-icon { width: 28px; height: 28px; }
+.game-screen .goal-icon svg { width: 17px; height: 17px; }
+.game-screen .goals-rail.many-goals .goal-body b { display: none; }
+.game-screen .goals-rail.many-goals .goal-body { align-items: center; text-align: center; }
 @media (max-width: 560px) {
-  .game-screen .goal-body b { display: none; }
-  .game-screen .goal-body { align-items: center; text-align: center; }
   .game-screen .goal-count { font-size: 10px; font-weight: 800; }
   .game-screen .goal { padding: 4px 7px; gap: 5px; }
-  .game-screen .goal-icon { width: 26px; height: 26px; }
-  .game-screen .goal-icon svg { width: 15px; height: 15px; }
+  .game-screen .goal-icon { width: 28px; height: 28px; }
+  .game-screen .goal-icon svg { width: 17px; height: 17px; }
+}
+@media (max-width: 400px) {
+  .game-screen .goal-body b { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile .jelly::after, .tile .jelly-2::after { animation: none !important; }
 }

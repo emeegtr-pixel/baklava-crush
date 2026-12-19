@@ -79,64 +79,125 @@
     })).then(function () { ready = true; });
   }
 
-  /* --------------------------------------------------- özel tatlı süslemesi */
+  /* --------------------------------------------------- özel tatlı süslemesi
+     Tasarım kuralı: süsler tatlı fotoğrafının ORTASINI ÖRTMEZ; kenarda
+     okunaklı bir "çerçeve" oluşturur. Her özel tatlının kendi imzası var:
+       şerit  → üst-alt (ya da sol-sağ) yön oklu altın raylar
+       bomba  → turuncu-amber alev dili halkası
+       kare   → köşe mücevherli altın kare çerçeve
+       renk   → sekiz renkli şerbet halkası + yıldız parıltıları */
+
+  /* Şeritli (row/col): iki altın ray, yön okları (satır: sağ/sol,
+     sütun: dikey döndürülmüş → aşağı/yukarı). */
   function drawStripe(ctx, vertical) {
     ctx.save();
     ctx.translate(M, M);
     ctx.scale(S / 176, S / 176);
     if (vertical) ctx.rotate(Math.PI / 2);
-    var g = ctx.createLinearGradient(-74, 0, 74, 0);
-    g.addColorStop(0, 'rgba(255, 214, 120, 0)');
-    g.addColorStop(0.25, 'rgba(255, 226, 150, .85)');
-    g.addColorStop(0.5, 'rgba(255, 250, 224, .97)');
-    g.addColorStop(0.75, 'rgba(255, 226, 150, .85)');
-    g.addColorStop(1, 'rgba(255, 214, 120, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(-74, -4, 148, 8);
+    ctx.lineJoin = 'round';
 
-    ctx.fillStyle = 'rgba(120, 62, 18, .88)';
-    ctx.beginPath();
-    ctx.moveTo(-70, 0); ctx.lineTo(-55, -7); ctx.lineTo(-55, 7); ctx.closePath();
-    ctx.moveTo(70, 0); ctx.lineTo(55, -7); ctx.lineTo(55, 7); ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 252, 232, .95)';
-    for (var i = -2; i <= 2; i++) {
-      ctx.beginPath();
-      ctx.arc(i * 20, 0, 2.1, 0, Math.PI * 2);
+    function rail(dir) {
+      ctx.save();
+      if (dir < 0) ctx.scale(1, -1);
+      var y = -62;
+      /* gölge (altın rayın arkasında) */
+      ctx.fillStyle = 'rgba(60, 32, 6, .55)';
+      rrPath(ctx, -62, y - 6 + 3, 100, 13, 6.5);
       ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(32, y - 11 + 3); ctx.lineTo(68, y + 3); ctx.lineTo(32, y + 17 + 3);
+      ctx.closePath(); ctx.fill();
+      /* altın gövde */
+      var g = ctx.createLinearGradient(0, y - 7, 0, y + 7);
+      g.addColorStop(0, '#fffbe2');
+      g.addColorStop(0.42, '#f8cf58');
+      g.addColorStop(1, '#c2821b');
+      ctx.fillStyle = g;
+      rrPath(ctx, -64, y - 7, 100, 14, 7);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(30, y - 13); ctx.lineTo(70, y); ctx.lineTo(30, y + 13);
+      ctx.closePath(); ctx.fill();
+      /* koyu kontur */
+      ctx.strokeStyle = 'rgba(110, 64, 10, .92)';
+      ctx.lineWidth = 2;
+      rrPath(ctx, -64, y - 7, 100, 14, 7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(30, y - 13); ctx.lineTo(70, y); ctx.lineTo(30, y + 13);
+      ctx.stroke();
+      /* üst ışık */
+      ctx.fillStyle = 'rgba(255, 255, 255, .72)';
+      rrPath(ctx, -56, y - 4.6, 82, 3.2, 1.6);
+      ctx.fill();
+      /* elmas çivi */
+      ctx.fillStyle = '#fffdf0';
+      ctx.beginPath();
+      ctx.moveTo(-42, y - 8.5); ctx.lineTo(-36, y); ctx.lineTo(-42, y + 8.5); ctx.lineTo(-48, y);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(110, 64, 10, .85)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
     }
+    rail(1);
+    rail(-1);
     ctx.restore();
   }
 
+  /* Künefe bombası: amber alev dili halkası + köşe parıltıları */
   function drawBurst(ctx) {
     ctx.save();
     ctx.translate(M, M);
     ctx.scale(S / 176, S / 176);
-    ctx.strokeStyle = 'rgba(255, 232, 160, .92)';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 200, 108, .4)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(0, 0, 73, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineJoin = 'round';
 
-    ctx.fillStyle = 'rgba(255, 244, 202, .94)';
-    for (var i = 0; i < 12; i++) {
+    /* dış halka: koyu kontur + turuncu-altın şerit */
+    ctx.strokeStyle = 'rgba(96, 44, 6, .9)';
+    ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+    var ring = ctx.createLinearGradient(-66, -66, 66, 66);
+    ring.addColorStop(0, '#fff2b8');
+    ring.addColorStop(0.45, '#f9a836');
+    ring.addColorStop(1, '#c24c1b');
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 250, 220, .6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 69.5, 0, Math.PI * 2); ctx.stroke();
+
+    /* 8 alev dili: dönüşümlü uzun / kısa */
+    for (var i = 0; i < 8; i++) {
       ctx.save();
-      ctx.rotate((Math.PI * 2 / 12) * i);
+      ctx.rotate((Math.PI / 4) * i + Math.PI / 8);
+      var len = i % 2 ? 11 : 16;
       ctx.beginPath();
-      ctx.moveTo(0, -80); ctx.lineTo(5.5, -66); ctx.lineTo(-5.5, -66);
+      ctx.moveTo(-7.5, -62);
+      ctx.quadraticCurveTo(-5.5, -62 - len, 0, -62 - len - 6);
+      ctx.quadraticCurveTo(5.5, -62 - len, 7.5, -62);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 ? '#ffd35a' : '#ff9a2e';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(96, 44, 6, .92)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 252, 230, .88)';
+      ctx.beginPath(); ctx.arc(0, -62 - len * 0.42, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    /* 4 köşe parıltısı */
+    ctx.fillStyle = 'rgba(255, 252, 232, .96)';
+    for (var k = 0; k < 4; k++) {
+      ctx.save();
+      ctx.rotate((Math.PI / 2) * k + Math.PI / 4);
+      ctx.translate(0, -80);
+      ctx.beginPath();
+      ctx.moveTo(0, -6.5); ctx.lineTo(2, -2); ctx.lineTo(6.5, 0); ctx.lineTo(2, 2);
+      ctx.lineTo(0, 6.5); ctx.lineTo(-2, 2); ctx.lineTo(-6.5, 0); ctx.lineTo(-2, -2);
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
-
-    ctx.globalCompositeOperation = 'screen';
-    var g = ctx.createRadialGradient(0, 0, 46, 0, 0, 82);
-    g.addColorStop(0, 'rgba(255, 214, 120, 0)');
-    g.addColorStop(0.7, 'rgba(255, 210, 120, .32)');
-    g.addColorStop(1, 'rgba(255, 190, 90, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -166,13 +227,18 @@
     ctx.lineWidth = 14;
     rrPath(ctx, -66, -66, 132, 132, 16);
     ctx.stroke();
+    /* koyu dış kontur (açık zeminlerde de okunur) */
+    ctx.strokeStyle = 'rgba(104, 60, 10, .92)';
+    ctx.lineWidth = 9;
+    rrPath(ctx, -66, -66, 132, 132, 16);
+    ctx.stroke();
     /* altın çerçeve */
     var g = ctx.createLinearGradient(-66, -66, 66, 66);
     g.addColorStop(0, '#fff6d6');
     g.addColorStop(0.45, '#f0cf7c');
     g.addColorStop(1, '#c8952f');
     ctx.strokeStyle = g;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5.5;
     rrPath(ctx, -66, -66, 132, 132, 16);
     ctx.stroke();
     /* ince iç çizgi */
@@ -180,12 +246,19 @@
     ctx.lineWidth = 2;
     rrPath(ctx, -55, -55, 110, 110, 10);
     ctx.stroke();
-    /* köşe çivileri */
-    ctx.fillStyle = '#fff8e0';
+    /* köşe mücevherleri (kehribar elmas + açık çekirdek) */
     [[-66, -66], [66, -66], [-66, 66], [66, 66]].forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], 6.4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#e8a12e';
+      ctx.fillRect(-6.6, -6.6, 13.2, 13.2);
+      ctx.strokeStyle = 'rgba(110, 64, 10, .92)';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(-6.6, -6.6, 13.2, 13.2);
+      ctx.fillStyle = '#fff6cf';
+      ctx.fillRect(-3.3, -3.3, 6.6, 6.6);
+      ctx.restore();
     });
     /* köşelerde küçük ışık yıldızları */
     ctx.fillStyle = 'rgba(255, 252, 232, .95)';
@@ -199,39 +272,54 @@
     ctx.restore();
   }
 
+  /* Renk bombası: sekiz renkli "şerbet halkası" + yıldız parıltıları.
+     Merkez yalnız hafif ısınır; tatlı fotoğrafı görünür kalır. */
   function drawColorBomb(ctx) {
     ctx.save();
     ctx.translate(M, M);
     ctx.scale(S / 176, S / 176);
-    ctx.globalCompositeOperation = 'screen';
 
-    var rg = ctx.createRadialGradient(0, 0, 8, 0, 0, 84);
-    rg.addColorStop(0, 'rgba(255, 252, 230, .95)');
-    rg.addColorStop(0.45, 'rgba(255, 214, 120, .55)');
-    rg.addColorStop(1, 'rgba(255, 170, 60, 0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(0, 0, 84, 0, Math.PI * 2); ctx.fill();
+    /* koyu conta */
+    ctx.strokeStyle = 'rgba(80, 40, 8, .82)';
+    ctx.lineWidth = 12.5;
+    ctx.beginPath(); ctx.arc(0, 0, 67, 0, Math.PI * 2); ctx.stroke();
 
-    /* altın tepsi halkası */
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = '#f6d98f';
-    ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(150, 96, 24, .55)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.stroke();
-
-    /* yıldızlar */
-    ctx.fillStyle = 'rgba(255, 252, 232, .95)';
+    /* gökkuşağı şerbet halkası */
+    var colors = ['#e9534b', '#f29a2e', '#f6d04a', '#5fb95a', '#3fb0a8', '#4a8fe0', '#8a6fe0', '#d95fb0'];
+    ctx.lineWidth = 9;
     for (var i = 0; i < 8; i++) {
+      var a0 = (Math.PI / 4) * i - Math.PI / 2 + 0.03;
+      var a1 = a0 + Math.PI / 4 - 0.06;
+      ctx.strokeStyle = colors[i];
+      ctx.beginPath(); ctx.arc(0, 0, 67, a0, a1); ctx.stroke();
+    }
+    /* altın iç ve dış hat */
+    ctx.strokeStyle = 'rgba(255, 248, 220, .92)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 60.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, 73.5, 0, Math.PI * 2); ctx.stroke();
+
+    /* 8 ışık yıldızı */
+    ctx.fillStyle = 'rgba(255, 255, 246, .97)';
+    for (var s = 0; s < 8; s++) {
       ctx.save();
-      ctx.rotate((Math.PI * 2 / 8) * i);
+      ctx.rotate((Math.PI / 4) * s);
+      ctx.translate(0, -80);
       ctx.beginPath();
-      ctx.moveTo(0, -86); ctx.lineTo(4.4, -74); ctx.lineTo(-4.4, -74);
+      ctx.moveTo(0, -7); ctx.lineTo(2.2, -2.2); ctx.lineTo(7, 0); ctx.lineTo(2.2, 2.2);
+      ctx.lineTo(0, 7); ctx.lineTo(-2.2, 2.2); ctx.lineTo(-7, 0); ctx.lineTo(-2.2, -2.2);
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
+    /* merkezde hafif sıcak ışık */
+    ctx.globalCompositeOperation = 'screen';
+    var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 54);
+    rg.addColorStop(0, 'rgba(255, 250, 228, .3)');
+    rg.addColorStop(0.6, 'rgba(255, 220, 140, .16)');
+    rg.addColorStop(1, 'rgba(255, 220, 140, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(0, 0, 54, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
