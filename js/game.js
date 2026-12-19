@@ -207,10 +207,10 @@
      kart açıkken oyun beklemez, oyuncu "Anladım" deyip devam eder. */
   var GOAL_TEACH = {
     jelly: {
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.2l1.2 3.6 3.6 1.2-3.6 1.2L12 16.8l-1.2-3.6L7.2 12l3.6-1.2z" fill="currentColor"/><circle cx="7.8" cy="7.8" r="1" fill="currentColor" opacity=".75"/><circle cx="16.2" cy="16.2" r="1" fill="currentColor" opacity=".75"/></svg>',
-      title: 'Pudra Şekeri',
-      what: 'Tatlının altındaki pudra, o kare temizlenince bir kat iner.',
-      how: 'İki kat pudralı kareler iki vuruş ister.'
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M9 5l3-2 3 2M9 19l3 2 3-2M5 9l-2 3 2 3M19 9l2 3-2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+      title: 'Buzlu Tatlı',
+      what: 'Bazı tatlılar ince buz içinde sunulur; o kare eşleşince buz çözülür.',
+      how: 'Kalın buzlu (derin dondurulmuş) kareler iki eşleşme ister.'
     },
     chain: {
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="12.6" width="7.4" height="5" rx="2.5" transform="rotate(-45 6.5 15.1)" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.8" y="6.4" width="7.4" height="5" rx="2.5" transform="rotate(-45 17.5 8.9)" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
@@ -488,11 +488,23 @@
             if (res.mega === 'board') A.Nida.say('combo');
           }
         }
-        if (res.mega === 'board') A.toast('Tüm tahta süpürüldü!', 1800);
-        else if (res.mega === 'striped') A.toast('Renk bombası + şerit: hat boyu temizlik!', 1700);
-        else if (res.mega === 'bomb') A.toast('Renk bombası + bomba: zincirleme patlama!', 1700);
-        else if (res.mega === 'square') A.toast('Renk bombası + kare şerbet: meydan süpürüldü!', 1700);
-        if (res.mega) A.announce('Büyük kombin!');
+        /* Tatlı kombolarının adları (board.activate mega değerleri) */
+        var MEGA_NAME = {
+          board: 'Sultan Sofrası! Tüm tahta temizlendi.',
+          striped: 'Altın Tepsi + Şerbet Fıskiyesi: hat boyu şerbet!',
+          bomb: 'Altın Tepsi + Közde Künefe: zincirleme patlama!',
+          square: 'Altın Tepsi + Kare Baklava: meydan süpürüldü!',
+          cross: 'Şerbet Kavşağı: satır ve sütun birden!',
+          double: 'Çifte Şerbet: iki hat birden!',
+          grand: 'Közde Şölen: 5×5 patlama!',
+          feast: 'Baklava Sofrası: 7×7 şölen!',
+          flood: 'Şerbet Fışkırması: üç hat birden!',
+          baklava: 'Baklava Fıskiyesi: şerbet ve tepsi!',
+          royal: 'Saray Ziyafeti: çifte künefe!'
+        };
+        if (res.mega && MEGA_NAME[res.mega]) A.toast(MEGA_NAME[res.mega], 1800);
+        if (res.mega === 'feast' || res.mega === 'board') A.Nida.say('combo');
+        if (res.mega) A.announce('Büyük kombin: ' + (MEGA_NAME[res.mega] || 'Büyük kombin!'));
       } else {
         res = board.resolve([a, b]);
       }
@@ -617,8 +629,8 @@
         var madeSquare = res.specials.some(function (sp) { return sp.special === 'square'; });
         if (madeSquare && !s.squareTaught) {
           s.squareTaught = true;
-          A.toast('Kare şerbet doğdu! Dokununca 5×5 alanı patlatır.', 2200);
-          A.announce('Kare şerbet doğdu.');
+          A.toast('Kare Baklava doğdu! Dokununca 5×5 alanı patlatır.', 2200);
+          A.announce('Kare Baklava doğdu.');
         }
       }
 
@@ -2289,10 +2301,10 @@
       return '<img src="' + R.sprite(i, null) + '" alt="' + D.sweets[i].name + '" title="' + D.sweets[i].name + '">';
     }).join('');
 
-    var rowIcon = '<img src="' + R.sprite(0, 'row') + '" alt="Çizgili tatlı">';
-    var squareIcon = '<img src="' + R.sprite(3, 'square') + '" alt="Kare şerbet">';
-    var burstIcon = '<img src="' + R.sprite(1, 'burst') + '" alt="Bomba">';
-    var colorIcon = '<img src="' + R.sprite(2, 'color') + '" alt="Renk bombası">';
+    var rowIcon = '<img src="' + R.sprite(0, 'row') + '" alt="Şerbet Fıskiyesi">';
+    var squareIcon = '<img src="' + R.sprite(3, 'square') + '" alt="Kare Baklava">';
+    var burstIcon = '<img src="' + R.sprite(1, 'burst') + '" alt="Közde Künefe">';
+    var colorIcon = '<img src="' + R.sprite(2, 'color') + '" alt="Altın Tepsi">';
 
     A.openModal(
       A.menuBadge('book') +
@@ -2301,11 +2313,12 @@
       '<p class="lede">“Tatlı yiyelim, tatlı konuşalım.”</p>' +
       '<div class="swatch-row">' + samples + '</div>' +
       '<div class="rule"><span class="r-ico">' + (ic('sparkle') || '✥') + '</span><span>Aynı tatlıdan <b>üç veya daha fazlasını</b> yan yana getir. Dokun, kaydır ya da iki komşu tatlıyı sırayla seç.</span></div>' +
-      '<div class="rule">' + rowIcon + '<span><b>Dörtlü sıra</b> şerbetli tatlı doğurur; tüm satırı ya da sütunu siler.</span></div>' +
-      '<div class="rule">' + squareIcon + '<span><b>Kare dörtlü (2×2)</b> altın çerçeveli kare şerbet doğurur; çevresindeki 5×5 alanı tek seferde patlatır.</span></div>' +
-      '<div class="rule">' + burstIcon + '<span><b>L / T biçiminde beşli</b> sıcak künefe olur; çevresindeki 3×3 alanı iki kez patlatır.</span></div>' +
-      '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> altın tepsi olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
-      '<div class="rule"><span class="r-ico">' + (ic('target') || '◆') + '</span><span><b>Pudra şekeri</b> altındaki tatlı eşleşince kırılır. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
+      '<div class="rule">' + rowIcon + '<span><b>Dörtlü sıra</b> <b>Şerbet Fıskiyesi</b> doğurur; tüm satırı ya da sütunu şerbet gibi temizler.</span></div>' +
+      '<div class="rule">' + squareIcon + '<span><b>Kare dörtlü (2×2)</b> altın çerçeveli <b>Kare Baklava</b> doğurur; çevresindeki 5×5 alanı tek seferde patlatır.</span></div>' +
+      '<div class="rule">' + burstIcon + '<span><b>L / T biçiminde beşli</b> <b>Közde Künefe</b> olur; çevresindeki 3×3 alanı iki kez patlatır.</span></div>' +
+      '<div class="rule">' + colorIcon + '<span><b>Düz beşli</b> <b>Altın Tepsi</b> olur; bir tatlıyla değiştirince o türün tamamı temizlenir.</span></div>' +
+      '<div class="rule">' + rowIcon + '<span><b>Tatlı komboları:</b> iki özel tatlıyı birleştir — <b>Şerbet Kavşağı</b> (satır+sütun), <b>Çifte Şerbet</b> (iki hat), <b>Közde Şölen</b> (5×5), <b>Baklava Sofrası</b> (7×7), <b>Şerbet Fışkırması</b> (üç hat), <b>Baklava Fıskiyesi</b>, <b>Saray Ziyafeti</b> ve <b>Altın Tepsi</b>yle <b>Sultan Sofrası</b> (tüm tahta).</span></div>' +
+      '<div class="rule"><span class="r-ico">' + (ic('target') || '◆') + '</span><span><b>Buzlu tatlı</b> ince buz içindedir; o kare eşleşince buz çözülür. <b>Zincir</b> kaymayı engeller, <b>kaya</b> sadece patlamayla kırılır, <b>karamel</b> her turda yayılır.</span></div>' +
       '<div class="rule"><span class="r-ico">' + (ic('flag') || '◍') + '</span><span><b>Kaymak</b> gibi malzemeleri en alt sıradan aşağı düşürerek topla.</span></div>' +
       '<div class="rule"><span class="r-ico">' + (ic('undo') || '↶') + '</span><span><b>Geri Al</b> (20 altın) son hamleyi geri sarar; <b>Karıştır</b> (30 altın) tahtayı yeniden dizer. Bölüm başında seçtiğin <b>başlangıç jokeri</b> tahtaya özel tatlı koyar.</span></div>' +
       '<div class="rule"><span class="r-ico">' + (ic('palette') || '◐') + '</span><span>Ayarlardan <b>renk körü modu</b> açabilir, ses ve anlatıcıyı kısabilirsin.</span></div>' +

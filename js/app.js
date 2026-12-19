@@ -330,7 +330,7 @@
         note(1600, 0.18, 'triangle', 0.045, 0, 1200);
         note(2350, 0.12, 'sine', 0.022, 0.03, 1900);
       },
-      /* pudra şekeri dağıldı */
+      /* buz kırıldı */
       powder: function () { noise(0.32, 0.028, 0, 'lowpass', 1100, 0.6); note(760, 0.26, 'sine', 0.03, 0.02, 580); },
       win: function () {
         /* darbuka */
@@ -1146,7 +1146,7 @@
     cfg.goalList.forEach(function (goal) {
       if (goal.type === 'score') return;
       if (goal.type === 'jelly') {
-        items.push(row('jelly', 'Pudra', goal.count - g.jelly, goal.count));
+        items.push(row('jelly', 'Buzlu', goal.count - g.jelly, goal.count));
       } else if (goal.type === 'chain') {
         items.push(row('chain', 'Zincir', goal.count - g.chain, goal.count));
       } else if (goal.type === 'caramel') {

@@ -1168,9 +1168,10 @@ button { font-family: inherit; }
 }
 
 /* Pudra şekeri — tatlıyı örtmeyen buzlu film (açık zeminde şeffaf) */
-/* Pudra şekeri (jöle) — tatlıyı örtmeyen "şeker kristali çerçeve":
-   fotoğrafın ortası tamamen görünür; yalnız kenarda buzlu çerçeve, köşelerde
-   şeker kristalleri ve parıltı. Eski yarı saydam film tatlıyı soluklaştırıyordu. */
+/* Buzlu tatlı (jöle) — "dondurulmuş tatlı" görünümü:
+   Tatlı fotoğrafının ortası tamamen görünür; kenarında buz çerçevesi, altta
+   hafif kırağı, sol üstte kar tanesi, köşelerde buz kristali taneleri.
+   İkinci kat (kalın buz): çift çerçeve + sağ üstte büyük mavi kar tanesi. */
 .tile .jelly {
   position: absolute;
   inset: 1.5%;
@@ -1179,14 +1180,14 @@ button { font-family: inherit; }
   z-index: 2;
   border: 2.5px solid rgba(255, 255, 255, .97);
   background:
-    linear-gradient(180deg, rgba(170, 215, 250, 0) 58%, rgba(140, 200, 245, .34) 100%);
+    linear-gradient(180deg, rgba(170, 215, 250, 0) 62%, rgba(150, 206, 246, .3) 86%, rgba(255, 255, 255, .62) 100%);
   box-shadow:
     0 0 0 1.5px rgba(96, 160, 220, .7),
     inset 0 2px 0 rgba(255, 255, 255, .95),
     inset 0 -3px 6px rgba(100, 160, 215, .4),
     0 0 10px rgba(160, 215, 255, .75);
 }
-/* köşelerde şeker kristali taneleri */
+/* köşelerde buz kristali taneleri */
 .tile .jelly::before {
   content: "";
   position: absolute;
@@ -1203,28 +1204,29 @@ button { font-family: inherit; }
     radial-gradient(circle at 10% 92%, rgba(255, 255, 255, .9) 0 1.6px, transparent 2.2px);
   pointer-events: none;
 }
-/* sol üstte parıldayan yıldız */
+/* sol üstte parıldayan kar tanesi */
 .tile .jelly::after {
   content: "";
   position: absolute;
-  left: 5%; top: 5%;
-  width: 21%; height: 21%;
+  left: 4%; top: 4%;
+  width: 25%; height: 25%;
   border-radius: 0;
-  filter: none;
-  background: #ffffff;
-  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+  filter: drop-shadow(0 1px 2px rgba(40, 100, 160, .55));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17'/%3E%3Cpath d='M8.7 4.2L12 2.2l3.3 2M8.7 19.8L12 21.8l3.3-2M4.4 8.7l-2 3.3 2 3.3M19.6 8.7l2 3.3-2 3.3'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
   box-shadow: none;
-  animation: jellyTwinkle 2.6s ease-in-out infinite;
+  animation: jellyTwinkle 2.8s ease-in-out infinite;
 }
 @keyframes jellyTwinkle {
-  0%, 100% { transform: scale(.82) rotate(0deg); opacity: .82; }
-  50%      { transform: scale(1.12) rotate(12deg); opacity: 1; }
+  0%, 100% { transform: scale(.86) rotate(0deg); opacity: .88; }
+  50%      { transform: scale(1.12) rotate(14deg); opacity: 1; }
 }
-/* ikinci kat: çift buz çerçevesi + köşede safir kristal */
+/* ikinci kat: kalın buz — çift çerçeve, daha yoğun kırağı, mavi kar tanesi */
 .tile .jelly-2 {
   inset: 0.5%;
   border-width: 3px;
   border-color: #ffffff;
+  background:
+    linear-gradient(180deg, rgba(180, 222, 252, 0) 50%, rgba(140, 200, 244, .36) 80%, rgba(255, 255, 255, .8) 100%);
   box-shadow:
     0 0 0 2px rgba(80, 145, 210, .6),
     inset 0 0 0 2px rgba(140, 195, 240, .82),
@@ -1235,13 +1237,15 @@ button { font-family: inherit; }
 .tile .jelly-2::after {
   left: auto;
   right: 3%; top: 3%;
-  width: 19%; height: 19%;
-  background: linear-gradient(135deg, #ffffff 0%, #9ad6ff 50%, #3b8fd6 100%);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  animation: jellyGem 2.2s ease-in-out infinite;
+  width: 23%; height: 23%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23bfe8ff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17'/%3E%3Cpath d='M8.7 4.2L12 2.2l3.3 2M8.7 19.8L12 21.8l3.3-2M4.4 8.7l-2 3.3 2 3.3M19.6 8.7l2 3.3-2 3.3'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(30, 90, 150, .7));
+  box-shadow: none;
+  clip-path: none;
+  animation: jellyGem 2.4s ease-in-out infinite;
 }
 @keyframes jellyGem {
-  0%, 100% { transform: scale(.9); opacity: .9; }
+  0%, 100% { transform: scale(.9); opacity: .88; }
   50%      { transform: scale(1.1); opacity: 1; }
 }
 /* tatlı jölenin üstünde dursun */

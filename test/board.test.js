@@ -329,7 +329,42 @@ describe('özel tatlı kombinleri', () => {
     const res = board.activate(['3,3', '3,4']);
     expect(res.clear['3,0'], 'satır').toBe(true);
     expect(res.clear['0,4'], 'sütun').toBe(true);
-    expect(res.mega).toBeUndefined();
+    expect(res.mega).toBe('cross');
+  });
+
+  it('tatlı komboları: çifte şerbet iki hat, közde şölen 5×5, sofra 7×7', () => {
+    const b1 = emptyBoard();
+    b1.grid[3][3].special = 'row';
+    b1.grid[3][4].special = 'row';
+    const r1 = b1.activate(['3,3', '3,4']);
+    expect(r1.mega).toBe('double');
+    expect(r1.clear['3,0']).toBe(true);
+    expect(r1.clear['4,0'], 'komşu satır da temizlenir').toBe(true);
+
+    const b2 = emptyBoard();
+    b2.grid[3][3].special = 'burst';
+    b2.grid[3][4].special = 'burst';
+    const r2 = b2.activate(['3,3', '3,4']);
+    expect(r2.mega).toBe('grand');
+    expect(r2.clear['1,1']).toBe(true);
+    expect(r2.clear['5,5']).toBe(true);
+    expect(r2.clear['0,3'], '5×5 dışı').toBeUndefined();
+
+    const b3 = emptyBoard();
+    b3.grid[3][3].special = 'square';
+    b3.grid[3][4].special = 'square';
+    const r3 = b3.activate(['3,3', '3,4']);
+    expect(r3.mega).toBe('feast');
+    expect(r3.clear['0,0']).toBe(true);
+    expect(r3.clear['6,6']).toBe(true);
+
+    const b4 = emptyBoard();
+    b4.grid[3][3].special = 'row';
+    b4.grid[3][4].special = 'burst';
+    const r4 = b4.activate(['3,3', '3,4']);
+    expect(r4.mega).toBe('flood');
+    expect(r4.clear['2,0']).toBe(true);
+    expect(r4.clear['4,0']).toBe(true);
   });
 });
 

@@ -235,7 +235,7 @@
     { moves: 19, target: 4600, board: ['full', 8, 7], types: 5, goals: {} },
     { moves: 19, target: 4800, board: ['full', 8, 7], types: 6, goals: {} },
 
-    /* 11-20 : jöle (pudra şekeri) tanıtımı — bitişik bölgeler, bol hamle */
+    /* 11-20 : buzlu tatlı (jöle) tanıtımı — bitişik bölgeler, bol hamle */
     { moves: 20, target: 3600, board: ['full', 7, 7], types: 5, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
     { moves: 20, target: 3600, board: ['full', 7, 7], types: 5, goals: { jelly: 11 }, obstacles: { jelly: 'center' } },
     { moves: 20, target: 3800, board: ['full', 7, 7], types: 5, goals: { jelly: 12 }, obstacles: { jelly: 'half' } },
@@ -930,7 +930,7 @@
     },
     {
       id: 'tepsi', name: 'Altın Tepsi', short: 'Tepsi',
-      desc: 'Seçtiğin tatlının üstüne renk bombası koyar.',
+      desc: 'Seçtiğin tatlının üstüne Altın Tepsi koyar.',
       icon: '<svg class="joker-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13.5" fill="#d9a536" stroke="#8a6212" stroke-width="1.2"/><circle cx="18" cy="18" r="10.4" fill="#fff4d2" stroke="#c9982c" stroke-width="1.1"/><polygon points="18,9.8 25.8,18 18,26.2 10.2,18" fill="#e8b848" stroke="#9b6f16" stroke-width="1"/><circle cx="18" cy="18" r="2.8" fill="#6ca853"/><circle cx="18" cy="8.2" r="1.4" fill="#d95c4a"/><circle cx="27.8" cy="18" r="1.4" fill="#4f93c9"/><circle cx="18" cy="27.8" r="1.4" fill="#6ca853"/><circle cx="8.2" cy="18" r="1.4" fill="#b86cb8"/><path d="M10.5 11.5a9.5 9.5 0 0 1 8.5-3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></svg>',
       cost: 200, uses: 1
     },
@@ -949,11 +949,11 @@
   ];
 
   /* Hedef simgeleri — 24×24, kalın ve dolgun: 14–28 px'te bile okunur.
-     "Pudra şekeri" artık içi boş kare değil, tepeleme pudra şekeri kaseli
-     bir ikram; diğerleri de tatlı temasına uygun. */
+     "Buzlu tatlı" (jöle) için kar tanesi: tatlı buz içinde donmuş, eşleşince
+     buz çözülür. Diğerleri de tatlı temasına uygun. */
   var GOAL_ICONS = {
     score: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5L2.5 9.3l6.6-.9z" fill="currentColor"/><path d="M12 6.4l1.5 3.1 3.4.5-2.5 2.4.6 3.3-3-1.6-3 1.6.6-3.3-2.5-2.4 3.4-.5z" fill="#fff" opacity=".45"/></svg>',
-    jelly: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 13.6h16.8c0 4.6-3.6 7.6-8.4 7.6s-8.4-3-8.4-7.6z" fill="currentColor"/><path d="M5.4 14.6h13.2c-.7 2.4-3.1 4-6.6 4s-5.9-1.6-6.6-4z" fill="#fff" opacity=".38"/><path d="M6.6 13.6C7 9.8 9.2 7 12 7s5 2.8 5.4 6.6z" fill="currentColor"/><path d="M8.7 13.6c.3-2.7 1.6-4.4 3.3-4.4s3 1.7 3.3 4.4z" fill="#fff" opacity=".82"/><path d="M5.2 3.2l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8L2.5 5.9l1.8-.9z" fill="currentColor"/><path d="M18.4 2.2l.7 1.3 1.3.7-1.3.7-.7 1.3-.7-1.3-1.3-.7 1.3-.7z" fill="currentColor" opacity=".85"/><circle cx="14.6" cy="4" r=".95" fill="currentColor" opacity=".7"/></svg>',
+    jelly: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v20.4M2.9 6.9l18.2 10.2M21.1 6.9L2.9 17.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M8.6 3.9L12 1.9l3.4 2M8.6 20.1L12 22.1l3.4-2M4.4 8.6l-2 3.4 2 3.4M19.6 8.6l2 3.4-2 3.4M4 5.4l2.4 1M20 18.6l-2.4-1M20 5.4l-2.4 1M4 18.6l2.4-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>',
     chain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 15.2l6-6.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect x="2.4" y="12.4" width="8.2" height="5.8" rx="2.9" transform="rotate(-45 6.5 15.3)" fill="none" stroke="currentColor" stroke-width="2.1"/><rect x="13.4" y="5.8" width="8.2" height="5.8" rx="2.9" transform="rotate(-45 17.5 8.7)" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="5.4" cy="16.4" r="1" fill="currentColor"/><circle cx="18.6" cy="7.6" r="1" fill="currentColor"/></svg>',
     caramel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.4h14a2.2 2.2 0 0 1 2.2 2.2v11.6a2.2 2.2 0 0 1-2.2 2.2H9.4c-.9 0-1.7-.5-2.2-1.3L3 13.1a1.6 1.6 0 0 1 .3-2.1z" fill="currentColor"/><path d="M6.4 8.4c2-2 3.9 1.8 5.9 0s2.9-.8 3.9 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".82"/><ellipse cx="8.2" cy="6.3" rx="2.4" ry=".9" fill="#fff" opacity=".55"/></svg>',
     rock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.8 4.6v9.2L12 21.2l-7.8-4.6V7.4z" fill="currentColor" opacity=".92"/><path d="M12 2.8l7.8 4.6L12 12 4.2 7.4z" fill="#fff" opacity=".42"/><path d="M12 12l7.8-4.6v9.2L12 21.2z" fill="#000" opacity=".16"/><path d="M12 12v9.2" stroke="#fff" stroke-width="1.2" opacity=".5"/></svg>',

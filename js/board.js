@@ -936,6 +936,100 @@
       };
     }
 
+    /* ---- İki özel tatlı (renk bombası hariç): TATLI KOMBOLARI ----
+       Her eşleşmenin kendi "tarifi" ve adı var (arayüz aynı adı gösterir):
+         şerbet + şerbet (satır/sütun)  → Şerbet Kavşağı: satır + sütun
+         şerbet + şerbet (aynı yön)     → Çifte Şerbet: iki komşu satır/sütun
+         künefe + künefe                → Közde Şölen: 5×5 alan
+         kare + kare                    → Baklava Sofrası: 7×7 alan
+         şerbet + künefe                → Şerbet Fışkırması: 3 şeritli hat
+         şerbet + kare                  → Baklava Fıskiyesi: 3 şeritli hat + 5×5
+         künefe + kare                  → Saray Ziyafeti: iki 5×5 alan
+       Kombine giren iki taş tüketilir; zincirleme patlamalar (expand) yine
+       çalışır, böylece alana düşen diğer özel tatlılar da tetiklenir. */
+    var sa = ca ? ca.special : null;
+    var sb = cb ? cb.special : null;
+    var self = this;
+    var mega = null;
+
+    function addSquare(cr, cc, rad) {
+      for (var i = -rad; i <= rad; i++) {
+        for (var j = -rad; j <= rad; j++) {
+          if (self.playable(cr + i, cc + j)) clear[k(cr + i, cc + j)] = true;
+        }
+      }
+    }
+    function addRow(rr) {
+      if (rr < 0 || rr >= self.rows) return;
+      for (var c = 0; c < self.cols; c++) if (self.playable(rr, c)) clear[k(rr, c)] = true;
+    }
+    function addCol(cc) {
+      if (cc < 0 || cc >= self.cols) return;
+      for (var r = 0; r < self.rows; r++) if (self.playable(r, cc)) clear[k(r, cc)] = true;
+    }
+    function band(dir, rr, cc) {
+      /* dir: 'row' → 3 satırlık kuşak, 'col' → 3 sütunluk kuşak */
+      for (var d = -1; d <= 1; d++) {
+        if (dir === 'row') addRow(rr + d); else addCol(cc + d);
+      }
+    }
+
+    if (sa && sb) {
+      var isStripeA = sa === 'row' || sa === 'col';
+      var isStripeB = sb === 'row' || sb === 'col';
+
+      if (isStripeA && isStripeB) {
+        if (sa !== sb) {
+          /* kavşak: satır + sütun (hangi taş hangi yöndeyse) */
+          addRow(sa === 'row' ? a.r : b.r);
+          addCol(sa === 'col' ? a.c : b.c);
+          /* iki taşın bulunduğu satır/sütun da kapsanır */
+          addRow(a.r); addRow(b.r); addCol(a.c); addCol(b.c);
+          mega = 'cross';
+        } else {
+          /* çifte şerbet: aynı yönde iki komşu hat */
+          if (sa === 'row') {
+            var r0 = Math.min(a.r, b.r);
+            addRow(r0); addRow(r0 + 1 >= this.rows ? r0 - 1 : r0 + 1);
+          } else {
+            var c0 = Math.min(a.c, b.c);
+            addCol(c0); addCol(c0 + 1 >= this.cols ? c0 - 1 : c0 + 1);
+          }
+          mega = 'double';
+        }
+      } else if (sa === 'burst' && sb === 'burst') {
+        addSquare(a.r, a.c, 2);
+        mega = 'grand';
+      } else if (sa === 'square' && sb === 'square') {
+        addSquare(a.r, a.c, 3);
+        mega = 'feast';
+      } else if ((isStripeA && sb === 'burst') || (isStripeB && sa === 'burst')) {
+        var st = isStripeA ? sa : sb;
+        band(st, a.r, a.c);
+        mega = 'flood';
+      } else if ((isStripeA && sb === 'square') || (isStripeB && sa === 'square')) {
+        var st2 = isStripeA ? sa : sb;
+        var sqp = isStripeA ? b : a;
+        band(st2, a.r, a.c);
+        addSquare(sqp.r, sqp.c, 2);
+        mega = 'baklava';
+      } else if ((sa === 'burst' && sb === 'square') || (sa === 'square' && sb === 'burst')) {
+        addSquare(a.r, a.c, 2);
+        addSquare(b.r, b.c, 2);
+        mega = 'royal';
+      }
+
+      if (mega) {
+        keys.forEach(function (key) {
+          var p = parse(key);
+          var cell = self.at(p.r, p.c);
+          if (cell) cell.special = null;      /* tüketildi: expand yeniden tetiklemesin */
+        });
+        this.expand(clear);
+        return { clear: clear, specials: [], runs: [], mega: mega };
+      }
+    }
+
     keys.forEach(function (key) { clear[key] = true; });
     this.expand(clear);
     return { clear: clear, specials: [], runs: [] };

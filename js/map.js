@@ -62,7 +62,7 @@
   /* ------------------------------------------------------ bölüm penceresi */
   var GOAL_META = {
     score: { label: 'Puan hedefi' },
-    jelly: { label: 'Pudra şekeri' },
+    jelly: { label: 'Buzlu tatlı' },
     chain: { label: 'Zincir çöz' },
     caramel: { label: 'Karamel temizle' },
     rock: { label: 'Kaya şekeri kır' },

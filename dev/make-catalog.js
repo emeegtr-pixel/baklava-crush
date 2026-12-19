@@ -31,18 +31,18 @@ const SHOTS = [
   { f: '01-harita', t: 'Saray Haritası', d: 'Ufka akan 2.5D perspektif yol, paralaks bahçe katmanları, altın madalyonlar.' },
   { f: '02-bolum', t: 'Bölüm ekranı', d: 'Puan, hamle, hedef çipleri ve gerçek tatlı render’ları.' },
   { f: '08-yeni-hedef', t: 'Yeni hedef tanıtımı', d: 'Her engel ilk kez çıktığında kısa bir kart anlatır.' },
-  { f: '03-engel', t: 'Engeller', d: 'Pudra şekeri, zincir, kaya şekeri, karamel ve kaymak.' },
+  { f: '03-engel', t: 'Engeller', d: 'Buzlu tatlı, zincir, kaya şekeri, karamel ve kaymak.' },
   { f: '04-joker', t: 'Jokerler', d: 'Merdane, kahve, şerbet, tepsi, havan ve ekstra hamle.' },
   { f: '05-bolum-sonu', t: 'Bölüm sonu', d: 'Yıldızlar, kalan hamle ödülü, günlük görev ilerlemesi.' },
-  { f: '09-sekerleme', t: 'Şekerleme Diyarı · Dünya 8', d: 'Pastel fon, çift kat pudra, zincir.' },
-  { f: '10-buyuk-saray', t: 'Büyük Sultan Sarayı · Dünya 10', d: 'Final dünyası: pudra, karamel ve kaya bir arada.' },
+  { f: '09-sekerleme', t: 'Şekerleme Diyarı · Dünya 8', d: 'Pastel fon, kalın buzlu tatlı, zincir.' },
+  { f: '10-buyuk-saray', t: 'Büyük Sultan Sarayı · Dünya 10', d: 'Final dünyası: buzlu tatlı, karamel ve kaya bir arada.' },
   { f: '06-harita-6', t: 'Dünya 6 · Sultan Sofrası', d: 'On dünyanın her biri kendi gökyüzü, ufuk manzarası ve paletiyle.' },
   { f: '07-gunluk-gorev', t: 'Günlük görevler', d: 'Üç görev, gece yarısı yenilenir, altın ödüllü.' }
 ];
 
 const GOALS = [
-  { ad: 'Pudra Şekeri', k: 'jelly', imgs: ['goal-jelly1', 'goal-jelly2'], ton: '#dff0ff',
-    ne: 'Tatlının altındaki katman; o kare temizlenince bir kat iner.', nasil: 'İki kat pudralı kareler iki vuruş ister.' },
+  { ad: 'Buzlu Tatlı', k: 'jelly', imgs: ['goal-jelly1', 'goal-jelly2'], ton: '#dff0ff',
+    ne: 'Tatlı ince buz içinde sunulur; o kare eşleşince buz çözülür.', nasil: 'Kalın buzlu (derin dondurulmuş) kareler iki eşleşme ister.' },
   { ad: 'Zincirli Tatlı', k: 'chain', imgs: ['goal-chain'], ton: '#e8ecf3',
     ne: 'Zincirli tatlı kaydırılamaz.', nasil: 'Onu bir eşleşmenin içine al, zincir kırılır.' },
   { ad: 'Kaya Şekeri', k: 'rock', imgs: ['goal-rock1', 'goal-rock2'], ton: '#e6e9f2',
@@ -54,11 +54,11 @@ const GOALS = [
 ];
 
 const SPECIALS = [
-  { ad: 'Şeritli tatlı', img: 'special-row', ton: '#fff2cc', nasil: 'Dörtlü sıra. Satırı ya da sütunu temizler.' },
-  { ad: 'Kare şerbet', img: 'special-square', ton: '#fdf0cf', nasil: '2×2 kare dörtlü. Çevresindeki 5×5 alanı tek seferde patlatır.' },
-  { ad: 'Bomba', img: 'special-burst', ton: '#ffe7bf', nasil: 'L/T kesişimi. 3×3 alanı iki kez patlatır.' },
-  { ad: 'Renk bombası', img: 'special-color', ton: '#f3e4ff', nasil: 'Beşli eşleşme. Bir tatlıyla değişince o rengin tümünü siler.' },
-  { ad: 'Büyük kombinler', imgs: ['special-col', 'special-row'], ton: '#e4f5e0', nasil: 'Renk + şerit/bomba zincirleme; iki renk bombası tüm tahtayı süpürür.' }
+  { ad: 'Şerbet Fıskiyesi', img: 'special-row', ton: '#fff2cc', nasil: 'Dörtlü sıra. Satırı ya da sütunu şerbet gibi temizler.' },
+  { ad: 'Kare Baklava', img: 'special-square', ton: '#fdf0cf', nasil: '2×2 kare dörtlü. Çevresindeki 5×5 alanı tek seferde patlatır.' },
+  { ad: 'Közde Künefe', img: 'special-burst', ton: '#ffe7bf', nasil: 'L/T kesişimi. 3×3 alanı iki kez patlatır.' },
+  { ad: 'Altın Tepsi', img: 'special-color', ton: '#f3e4ff', nasil: 'Düz beşli. Bir tatlıyla değişince o türün tamamını temizler.' },
+  { ad: 'Tatlı komboları', imgs: ['special-col', 'special-row'], ton: '#e4f5e0', nasil: 'İki özel tatlı birleşir: Şerbet Kavşağı, Çifte Şerbet, Közde Şölen (5×5), Baklava Sofrası (7×7), Şerbet Fışkırması, Saray Ziyafeti; iki Altın Tepsi tüm tahtayı süpürür (Sultan Sofrası).' }
 ];
 
 /* dünya tonları: tatlı/engel kartlarının arka ışığı için */
@@ -473,7 +473,7 @@ const html = `<!DOCTYPE html>
   <div class="sayaclar">
     <div class="sayac"><b>${D.maxLevel}</b><span>toplam bölüm</span></div>
     <div class="sayac"><b>${minMoves}–${maxMoves}</b><span>hamle aralığı</span></div>
-    <div class="sayac"><b>${jelly}</b><span>pudra şekeri bölümü</span></div>
+    <div class="sayac"><b>${jelly}</b><span>buzlu tatlı bölümü</span></div>
     <div class="sayac"><b>${chain}</b><span>zincir bölümü</span></div>
     <div class="sayac"><b>${caramel}</b><span>karamel bölümü</span></div>
     <div class="sayac"><b>${rock}</b><span>kaya şekeri bölümü</span></div>
@@ -531,7 +531,7 @@ const html = `<!DOCTYPE html>
 
   <h2 id="tatlilar">Yedi tatlı <small>oyunun tüm taşları</small></h2>
   <div class="cizgi"></div>
-  <p class="giris">Tahtadaki her taş, gerçek bir Türk tatlısının fotoğrafik render’ıdır; özel eşleşmelerde aynı görselin üstüne şerit, bomba ya da renk halkası biner.</p>
+  <p class="giris">Tahtadaki her taş, gerçek bir Türk tatlısının fotoğrafik render’ıdır; özel eşleşmelerde aynı görselin çevresine altın şerbet rayı, alev halkası, mücevherli kare ya da renkli şerbet halkası eklenir — tatlının kendisi hep net kalır.</p>
   <div class="tatli-izgara" id="tatlilar-tablo">
     ${D.sweets.filter((s) => s.photo).map((s) => {
       const idx = D.sweets.indexOf(s);

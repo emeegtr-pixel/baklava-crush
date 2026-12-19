@@ -56,10 +56,15 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
   5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
   tulumba, revani.
-- **Özel taşlar:** 4'lü → şerbetli tatlı, L/T 5'li → sıcak künefe (3×3 iki
-  kez), düz 5'li → altın tepsi (renk bombası).
-- **4 engel:** pudra şekeri (çift katlı), tarihi zincir, karamel barikat
-  (sınırlı yayılma), kaya şekeri (2 vuruş).
+- **Özel taşlar (tatlı komboları):** 4'lü sıra → **Şerbet Fıskiyesi** (satır
+  ya da sütun), 2×2 kare → **Kare Baklava** (5×5), L/T 5'li → **Közde Künefe**
+  (3×3 iki kez), düz 5'li → **Altın Tepsi** (o türün tamamı). İki özel taş
+  birleşince: Şerbet Kavşağı, Çifte Şerbet, Közde Şölen (5×5), Baklava
+  Sofrası (7×7), Şerbet Fışkırması (üç hat), Baklava Fıskiyesi, Saray
+  Ziyafeti ve Sultan Sofrası (iki Altın Tepsi → tüm tahta).
+- **4 engel:** buzlu tatlı (ince/kalın buz; eşleşince buz çözülür), tarihi
+  zincir (köşe menteşeli gümüş halka çerçeve), karamel barikat (sınırlı
+  yayılma), kaya şekeri (2 vuruş).
 - **4 hedef türü:** puan, engel temizleme, kaymak düşürme, zamana karşı.
 - **6 joker:** Saray Merdanesi, Közde Kahve, Şerbet Yağmuru, Altın Tepsi,
   Fıstık Havanı, Ekstra Hamle Kahvesi.
@@ -78,7 +83,7 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
 - **Efekt reformu:** her eşleşmede altın/gümüş yıldız simleri ve ışık
   hüzmeleri; şerbetli patlamada altın dalga + gümüş çekirdek; künefe
   bombasında fırın buharı, közler ve fıstık tozu; zincirde gümüş halka
-  kırıkları; pudrada toz bulutu; büyük komboda varak konfeti, havai fişek ve
+  kırıkları; buzlu tatlıda buz kırığı; büyük komboda varak konfeti, havai fişek ve
   tüm tahtayı yıkayan altın ışık.
 
   ![kombo efekti](docs/fx-combo.png)
@@ -202,9 +207,10 @@ Ayrıntılar: [`ACCOUNT.md`](ACCOUNT.md)
 Aynı tatlıdan üç veya daha fazlasını yan yana getir — dokun, kaydır ya da
 iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Enter).
 
-- **Pudra şekeri** altındaki tatlı eşleşince kırılır; **zincirli** tatlı
-  kaymaz; **kaya** sadece komşu patlamalarla kırılır; **karamel** iki turda
-  bir yayılır (başlangıç sayısını aşamaz).
+- **Buzlu tatlı** (jöle) ince buz içindedir; o kare eşleşince buz çözülür,
+  kalın buzlu kareler iki eşleşme ister; **zincirli** tatlı kaymaz; **kaya**
+  sadece komşu patlamalarla kırılır; **karamel** iki turda bir yayılır
+  (başlangıç sayısını aşamaz).
 - **Kaymak** gibi malzemeleri en alttan çıkar — yana kaydırıp uygun sütuna
   taşıyabilirsin; altı boşalan kaymak momentumla akar.
 - Süreli bölümlerde (351+, her 7. bölüm) hamle sınırsızdır, saat işler.
