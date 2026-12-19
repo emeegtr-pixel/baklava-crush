@@ -15,7 +15,7 @@
    ========================================================================== */
 'use strict';
 
-const VERSION = 'baklava-v6';
+const VERSION = 'baklava-v7';
 const CORE_CACHE = VERSION + '-core';
 const ASSET_CACHE = VERSION + '-assets';
 

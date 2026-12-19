@@ -2545,6 +2545,16 @@ button { font-family: inherit; }
   animation: wcLogoIn .8s cubic-bezier(.22,1.2,.36,1) .1s forwards;
   filter: drop-shadow(0 14px 28px rgba(120, 78, 24, .28));
 }
+/* Logo görseli her ortamda (tarayıcı + uygulama) kutunun içine sığsın:
+   384 px doğal genişlik, 283 px kutudan taşıp sağdan kırpılıyordu. */
+.welcome-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
 /* altın hale: logonun arkasında sıcak parlama */
 .welcome-logo::before {
   content: "";
