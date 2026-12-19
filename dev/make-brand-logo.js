@@ -104,6 +104,7 @@ const dataUri = (buf) => 'data:image/png;base64,' + buf.toString('base64');
 
   /* --- marka PNG'leri (şeffaf amblem) --- */
   await png('assets/brand/logo-master.png', 1024, { pad: 0.01 });
+  await png('assets/brand/logo-768.png', 768, { pad: 0.01 });
   await png('assets/brand/logo-384.png', 384, { pad: 0.01 });
   await png('assets/brand/logo-192.png', 192, { pad: 0.01 });
 
