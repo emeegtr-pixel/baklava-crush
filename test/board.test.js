@@ -236,14 +236,15 @@ describe('özel tatlı kombinleri', () => {
 
   it('renk bombası + bomba: hedef renk + 3×3 patlama', () => {
     const board = emptyBoard();
+    const far = board.cols - 1;      /* tahta boyutu (7/8/9) değişse de geçerli */
     board.grid[4][4].special = 'color';
     board.grid[4][5].special = 'burst';
     board.grid[4][5].type = 2;
-    board.grid[1][7].type = 2;
+    board.grid[1][far].type = 2;
 
     const res = board.activate(['4,4', '4,5']);
     expect(res.mega).toBe('bomb');
-    expect(res.clear['1,7'], 'hedef renk silinmeli').toBe(true);
+    expect(res.clear['1,' + far], 'hedef renk silinmeli').toBe(true);
     expect(res.clear['3,5'], 'bomba 3×3 komşusu').toBe(true);
     expect(res.clear['5,5'], 'bomba 3×3 komşusu').toBe(true);
   });
@@ -309,13 +310,14 @@ describe('özel tatlı kombinleri', () => {
 
   it('renk bombası + kare şerbet: hedef renk + 5×5 patlama', () => {
     const board = emptyBoard();
+    const far = board.cols - 1;
     board.grid[4][4].special = 'color';
     board.grid[4][5].special = 'square';
     board.grid[4][5].type = 2;
-    board.grid[1][7].type = 2;
+    board.grid[1][far].type = 2;
     const res = board.activate(['4,4', '4,5']);
     expect(res.mega).toBe('square');
-    expect(res.clear['1,7'], 'hedef renk silinmeli').toBe(true);
+    expect(res.clear['1,' + far], 'hedef renk silinmeli').toBe(true);
     expect(res.clear['2,5'], 'kare 5×5 komşusu').toBe(true);
     expect(res.clear['6,5'], 'kare 5×5 komşusu').toBe(true);
   });

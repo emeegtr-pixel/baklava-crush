@@ -97,7 +97,7 @@ function applyMove(nb, p) {
   nb.swap(p.a, p.b);
   let res = nb.resolve([p.a, p.b]);
   let score = 0, ing = 0, combo = 0, near = 0;
-  while (res) {
+  for (let cg = 0; res && cg < 400; cg++) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
@@ -144,7 +144,7 @@ function playReference(D, B, level, movesOverride, seed) {
 
   while (moves > 0) {
     const cs = candidates(b);
-    if (!cs.length) { b.shuffle(); continue; }
+    if (!cs.length) { if (!b.shuffle()) break; continue; }
 
     let best = null, bestScore = -1e9;
     for (const p of cs) {
@@ -171,7 +171,7 @@ function playReference(D, B, level, movesOverride, seed) {
     moves--;
     used++;
     let res = b.resolve([best.a, best.b]);
-    while (res) {
+    for (let cg = 0; res && cg < 400; cg++) {
       b.applyClear(res.clear);
       res.specials.forEach((sp) => {
         const cell = b.grid[sp.r] && b.grid[sp.r][sp.c];
@@ -240,14 +240,14 @@ function playSimple(D, B, level, movesCap, seed) {
         }
       }
     }
-    if (!cs.length) { b.shuffle(); continue; }
+    if (!cs.length) { if (!b.shuffle()) break; continue; }
     cs.sort((x, y) => y.w - x.w);
     const pick = cs[0];
 
     b.swap(pick.a, pick.b);
     moves--;
     let res = b.resolve([pick.a, pick.b]);
-    while (res) {
+    for (let cg = 0; res && cg < 400; cg++) {
       b.applyClear(res.clear);
       res.specials.forEach((sp) => {
         const cell = b.grid[sp.r] && b.grid[sp.r][sp.c];

@@ -576,6 +576,8 @@
 
       var keys = Object.keys(res.clear);
       if (!keys.length && !res.specials.length) return Promise.resolve();
+      /* güvenlik: zincirleme patlama asla sonsuz döngüye girmesin */
+      if (combo > 40) return Promise.resolve();
 
       combo++;
       s.combo = combo;

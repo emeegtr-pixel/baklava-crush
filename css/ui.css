@@ -573,3 +573,14 @@
   .rail-lbl { font-size: 8.5px; letter-spacing: 0; }
   .booster-name { font-size: 8.5px; }
 }
+
+/* Hedef satırı: 4 eylem düğmesiyle birlikte dar ekranda ad yerine simge + sayaç
+   (ekran okuyucu aria-label'ı okur; .goal li'lerinde metin etiketi korunur). */
+@media (max-width: 560px) {
+  .game-screen .goal-body b { display: none; }
+  .game-screen .goal-body { align-items: center; text-align: center; }
+  .game-screen .goal-count { font-size: 10px; font-weight: 800; }
+  .game-screen .goal { padding: 4px 7px; gap: 5px; }
+  .game-screen .goal-icon { width: 26px; height: 26px; }
+  .game-screen .goal-icon svg { width: 15px; height: 15px; }
+}

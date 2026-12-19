@@ -224,64 +224,64 @@
                  caramel:'patches', rock:'corners|random'}                    */
   var TEMPLATES = [
     /* 1-10 : saf eşleştirme, bol hamle */
-    { moves: 22, target: 3000, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 22, target: 3200, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 21, target: 3400, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 21, target: 3600, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 20, target: 3800, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 20, target: 4000, board: ['full', 8, 8], types: 5, goals: {} },
-    { moves: 20, target: 4200, board: ['diamond', 8, 8], types: 5, goals: {} },
-    { moves: 19, target: 4400, board: ['full', 9, 8], types: 5, goals: {} },
-    { moves: 19, target: 4600, board: ['full', 9, 8], types: 5, goals: {} },
-    { moves: 19, target: 4800, board: ['full', 9, 8], types: 6, goals: {} },
+    { moves: 22, target: 3000, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 22, target: 3200, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 21, target: 3400, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 21, target: 3600, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 20, target: 3800, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 20, target: 4000, board: ['full', 7, 7], types: 5, goals: {} },
+    { moves: 20, target: 4200, board: ['diamond', 7, 7], types: 5, goals: {} },
+    { moves: 19, target: 4400, board: ['full', 8, 7], types: 5, goals: {} },
+    { moves: 19, target: 4600, board: ['full', 8, 7], types: 5, goals: {} },
+    { moves: 19, target: 4800, board: ['full', 8, 7], types: 6, goals: {} },
 
     /* 11-20 : jöle (pudra şekeri) tanıtımı — bitişik bölgeler, bol hamle */
-    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
-    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 11 }, obstacles: { jelly: 'center' } },
-    { moves: 20, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 12 }, obstacles: { jelly: 'half' } },
-    { moves: 20, target: 3800, board: ['full', 8, 8], types: 6, goals: { jelly: 13 }, obstacles: { jelly: 'half' } },
-    { moves: 20, target: 3800, board: ['diamond', 8, 8], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
-    { moves: 20, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 14 }, obstacles: { jelly: 'all' } },
-    { moves: 21, target: 4000, board: ['full', 9, 8], types: 6, goals: { jelly: 15 }, obstacles: { jelly: 'all' } },
-    { moves: 21, target: 4200, board: ['full', 9, 8], types: 6, goals: { jelly: 16 }, obstacles: { jelly: 'all' }, hard: true },
-    { moves: 22, target: 4200, board: ['cross', 9, 9], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'all' } },
-    { moves: 24, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 12 }, obstacles: { jelly: 'all' }, hard: true },
+    { moves: 20, target: 3600, board: ['full', 7, 7], types: 5, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 3600, board: ['full', 7, 7], types: 5, goals: { jelly: 11 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 3800, board: ['full', 7, 7], types: 5, goals: { jelly: 12 }, obstacles: { jelly: 'half' } },
+    { moves: 20, target: 3800, board: ['full', 7, 7], types: 6, goals: { jelly: 13 }, obstacles: { jelly: 'half' } },
+    { moves: 20, target: 3800, board: ['diamond', 7, 7], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'center' } },
+    { moves: 20, target: 4000, board: ['full', 7, 7], types: 6, goals: { jelly: 14 }, obstacles: { jelly: 'all' } },
+    { moves: 21, target: 4000, board: ['full', 8, 7], types: 6, goals: { jelly: 15 }, obstacles: { jelly: 'all' } },
+    { moves: 21, target: 4200, board: ['full', 8, 7], types: 6, goals: { jelly: 16 }, obstacles: { jelly: 'all' }, hard: true },
+    { moves: 22, target: 4200, board: ['cross', 8, 8], types: 6, goals: { jelly: 10 }, obstacles: { jelly: 'all' } },
+    { moves: 24, target: 4400, board: ['cross', 8, 8], types: 6, goals: { jelly: 12 }, obstacles: { jelly: 'all' }, hard: true },
 
     /* 21-30 : zincir (tarihi kilit) â€” zincir ~3.5 hamle/adet */
-    { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
-    { moves: 22, target: 4000, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
-    { moves: 24, target: 4400, board: ['full', 8, 8], types: 6, goals: { jelly: 9, chain: 4 }, obstacles: { jelly: 'half', chain: 'rows' } },
-    { moves: 24, target: 4400, board: ['full', 9, 8], types: 6, goals: { jelly: 10, chain: 4 }, obstacles: { jelly: 'half', chain: 'cols' } },
-    { moves: 32, target: 4400, board: ['cross', 9, 9], types: 6, goals: { jelly: 5, chain: 2 }, obstacles: { jelly: 'all', chain: 'random' } },
-    { moves: 34, target: 4600, board: ['cross', 9, 9], types: 6, goals: { jelly: 5, chain: 3 }, obstacles: { jelly: 'all', chain: 'rows' } },
-    { moves: 26, target: 4600, board: ['full', 9, 9], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'random' } },
-    { moves: 26, target: 4600, board: ['full', 9, 9], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'rows' }, hard: true },
-    { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 9, chain: 2 }, obstacles: { jelly: 'all', chain: 'random' } },
-    { moves: 34, target: 4600, board: ['towers', 9, 9], types: 7, goals: { jelly: 6, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' }, hard: true },
+    { moves: 22, target: 4000, board: ['full', 7, 7], types: 6, goals: { jelly: 8, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
+    { moves: 22, target: 4000, board: ['full', 7, 7], types: 6, goals: { jelly: 9, chain: 3 }, obstacles: { jelly: 'center', chain: 'random' } },
+    { moves: 24, target: 4400, board: ['full', 7, 7], types: 6, goals: { jelly: 9, chain: 4 }, obstacles: { jelly: 'half', chain: 'rows' } },
+    { moves: 24, target: 4400, board: ['full', 8, 7], types: 6, goals: { jelly: 10, chain: 4 }, obstacles: { jelly: 'half', chain: 'cols' } },
+    { moves: 32, target: 4400, board: ['cross', 8, 8], types: 6, goals: { jelly: 5, chain: 2 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 34, target: 4600, board: ['cross', 8, 8], types: 6, goals: { jelly: 5, chain: 3 }, obstacles: { jelly: 'all', chain: 'rows' } },
+    { moves: 26, target: 4600, board: ['full', 8, 8], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 26, target: 4600, board: ['full', 8, 8], types: 7, goals: { jelly: 11, chain: 5 }, obstacles: { jelly: 'all', chain: 'rows' }, hard: true },
+    { moves: 34, target: 4600, board: ['towers', 8, 8], types: 7, goals: { jelly: 9, chain: 2 }, obstacles: { jelly: 'all', chain: 'random' } },
+    { moves: 34, target: 4600, board: ['towers', 8, 8], types: 7, goals: { jelly: 6, chain: 3 }, obstacles: { jelly: 'all', chain: 'random' }, hard: true },
 
     /* 31-40 : çift kat jöle + kaya şekeri — kaya 2 vuruş: ~5.5 hamle/adet */
-    { moves: 26, target: 4600, board: ['full', 8, 8], types: 6, goals: { jelly: 8 }, obstacles: { jelly: 'all', jellyTier: 2 } },
-    { moves: 28, target: 5000, board: ['full', 8, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'corners' } },
-    { moves: 28, target: 5000, board: ['full', 9, 8], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
-    { moves: 36, target: 5000, board: ['gates', 9, 8], types: 6, goals: { jelly: 6, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
-    { moves: 36, target: 5400, board: ['gates', 9, 8], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' } },
-    { moves: 30, target: 5400, board: ['diamond', 9, 9], types: 7, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
-    { moves: 30, target: 5400, board: ['diamond', 9, 9], types: 7, goals: { jelly: 8, chain: 4 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' }, hard: true },
+    { moves: 26, target: 4600, board: ['full', 7, 7], types: 6, goals: { jelly: 8 }, obstacles: { jelly: 'all', jellyTier: 2 } },
+    { moves: 28, target: 5000, board: ['full', 7, 7], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'corners' } },
+    { moves: 28, target: 5000, board: ['full', 8, 7], types: 6, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 36, target: 5000, board: ['gates', 8, 7], types: 6, goals: { jelly: 6, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 36, target: 5400, board: ['gates', 8, 7], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' } },
+    { moves: 30, target: 5400, board: ['diamond', 8, 8], types: 7, goals: { jelly: 8, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 30, target: 5400, board: ['diamond', 8, 8], types: 7, goals: { jelly: 8, chain: 4 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' }, hard: true },
     { moves: 36, target: 5400, board: ['hourglass', 9, 9], types: 7, goals: { jelly: 4, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
     { moves: 38, target: 5800, board: ['hourglass', 9, 9], types: 7, goals: { jelly: 4, chain: 2, rock: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows', rock: 'random' }, hard: true },
-    { moves: 32, target: 5800, board: ['full', 9, 9], types: 7, goals: { jelly: 10, chain: 3, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true },
+    { moves: 32, target: 5800, board: ['full', 8, 8], types: 7, goals: { jelly: 10, chain: 3, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true },
 
     /* 41-50 : ilk bölgenin finali — malzeme düşürme (az renk = bol eşleşme) */
-    { moves: 20, target: 3600, board: ['full', 8, 8], types: 5, goals: { jelly: 6, ingredient: 1 }, obstacles: { jelly: 'center' } },
-    { moves: 26, target: 3800, board: ['full', 8, 8], types: 5, goals: { jelly: 4, ingredient: 1 }, obstacles: { jelly: 'half' } },
-    { moves: 22, target: 4000, board: ['full', 9, 8], types: 5, goals: { jelly: 6, chain: 2, ingredient: 2 }, obstacles: { jelly: 'half', chain: 'random' } },
-    { moves: 24, target: 4200, board: ['gates', 9, 8], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' } },
-    { moves: 34, target: 4400, board: ['gates', 9, 8], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' }, hard: true },
-    { moves: 32, target: 4600, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' } },
-    { moves: 34, target: 4800, board: ['ring', 9, 9], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
-    { moves: 34, target: 5000, board: ['full', 9, 9], types: 6, goals: { jelly: 4, chain: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows' }, hard: true },
-    { moves: 34, target: 5200, board: ['donut', 9, 9], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' }, hard: true },
-    { moves: 40, target: 6200, board: ['full', 9, 9], types: 7, goals: { jelly: 8, chain: 2, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true, boss: true }
+    { moves: 20, target: 3600, board: ['full', 7, 7], types: 5, goals: { jelly: 6, ingredient: 1 }, obstacles: { jelly: 'center' } },
+    { moves: 26, target: 3800, board: ['full', 7, 7], types: 5, goals: { jelly: 4, ingredient: 1 }, obstacles: { jelly: 'half' } },
+    { moves: 22, target: 4000, board: ['full', 8, 7], types: 5, goals: { jelly: 6, chain: 2, ingredient: 2 }, obstacles: { jelly: 'half', chain: 'random' } },
+    { moves: 24, target: 4200, board: ['gates', 8, 7], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' } },
+    { moves: 34, target: 4400, board: ['gates', 8, 7], types: 5, goals: { jelly: 6, ingredient: 2 }, obstacles: { jelly: 'all' }, hard: true },
+    { moves: 32, target: 4600, board: ['ring', 8, 8], types: 6, goals: { jelly: 4, chain: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random' } },
+    { moves: 34, target: 4800, board: ['ring', 8, 8], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' } },
+    { moves: 34, target: 5000, board: ['full', 8, 8], types: 6, goals: { jelly: 4, chain: 2, ingredient: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'rows' }, hard: true },
+    { moves: 34, target: 5200, board: ['donut', 8, 8], types: 6, goals: { jelly: 4, rock: 2, ingredient: 1 }, obstacles: { jelly: 'all', jellyTier: 2, rock: 'random' }, hard: true },
+    { moves: 40, target: 6200, board: ['full', 8, 8], types: 7, goals: { jelly: 8, chain: 2, rock: 2 }, obstacles: { jelly: 'all', jellyTier: 2, chain: 'random', rock: 'random' }, hard: true, boss: true }
   ];
 
   /* ---------------------------------------------------- 51-500 için üreteç */
@@ -441,7 +441,9 @@
 
     /* Tahta boyutu ve şekli — dünya ilerledikçe büyür ve çetrefilleşir */
     var w = region.index;
-    var sizePool = w <= 2 ? [8, 8, 9] : (w <= 6 ? [8, 9, 9] : [9, 9, 10]);
+    /* Daha az kare = daha büyük tatlı görselleri: 7'li tahta esastır,
+       geç dünyalarda 8'e çıkar (eskiden 8–10 arasıydı). */
+    var sizePool = w <= 2 ? [7, 7, 8] : (w <= 6 ? [7, 8, 8] : [8, 8, 9]);
     var rows = sizePool[Math.floor(rnd() * sizePool.length)];
     var cols = rows;
     var shapePool;
@@ -451,6 +453,8 @@
     else if (w <= 7) shapePool = ['gates', 'diamond', 'hourglass', 'ring', 'towers', 'cross'];
     else shapePool = ['hourglass', 'ring', 'towers', 'donut', 'gates', 'diamond'];
     var shape = shapePool[Math.floor(rnd() * shapePool.length)];
+    /* Kum saati dar tahtada (≤8) 20 hücreye düşüp kilitleniyor; yalnız 9'da */
+    if (shape === 'hourglass' && rows < 9) shape = 'gates';
     /* Oymalı tahtada renk sayısı 5e iner: delikli tahtada geçerli hamle
        sayısı 5-8e düşüyor, 6 renkle hedefler bitmiyor (ölçüldü). */
     var shapeTypes = shape === 'full' ? 6 : 5;
