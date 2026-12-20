@@ -39,17 +39,18 @@
 
   /* ---------------------------------------------------------- perde görselleri
      Her perdenin renk ikilisi (koyu → açık), mührü ve kısa özü. */
+  /* ta: koyu metin vurgusu (krem zeminde AA kontrast); a/b/deep: grafik tonları */
   var ART = [
-    { emblem: 'rose',      a: '#2f8f6a', b: '#8fd3ae', deep: '#123f2d', label: 'Gül Kokulu Kapı' },
-    { emblem: 'baklava',   a: '#b0731a', b: '#f0c56a', deep: '#5a3708', label: 'Kırk Kat Yufka' },
-    { emblem: 'kunefe',    a: '#c2551a', b: '#f5a85a', deep: '#63260a', label: 'Közde Tel Tel' },
-    { emblem: 'bazaar',    a: '#a63d6a', b: '#e894b4', deep: '#4e1630', label: 'Çarşının Şerbeti' },
-    { emblem: 'lokum',     a: '#6b4bb8', b: '#b9a2ee', deep: '#2f1f5c', label: 'Renklerin Sarayı' },
-    { emblem: 'tray',      a: '#9a6a12', b: '#e8c56a', deep: '#4a3107', label: 'Altın Tepside Ziyafet' },
-    { emblem: 'bosphorus', a: '#1f6f9c', b: '#7fc4e8', deep: '#0c3450', label: 'Boğaz’dan Esinti' },
-    { emblem: 'candy',     a: '#c05b8a', b: '#f6b3d2', deep: '#5c2342', label: 'Bulutların Şekeri' },
-    { emblem: 'tulip',     a: '#0f7f86', b: '#6fcbd1', deep: '#043c41', label: 'Lale ve Çini' },
-    { emblem: 'crown',     a: '#a8791c', b: '#ffd97a', deep: '#4d3406', label: 'Yüzyıl Sofrası' }
+    { emblem: 'rose',      a: '#2f8f6a', ta: '#277859', b: '#8fd3ae', deep: '#123f2d', label: 'Gül Kokulu Kapı' },
+    { emblem: 'baklava',   a: '#b0731a', ta: '#946116', b: '#f0c56a', deep: '#5a3708', label: 'Kırk Kat Yufka' },
+    { emblem: 'kunefe',    a: '#c2551a', ta: '#b24e18', b: '#f5a85a', deep: '#63260a', label: 'Közde Tel Tel' },
+    { emblem: 'bazaar',    a: '#a63d6a', ta: '#a63d6a', b: '#e894b4', deep: '#4e1630', label: 'Çarşının Şerbeti' },
+    { emblem: 'lokum',     a: '#6b4bb8', ta: '#6b4bb8', b: '#b9a2ee', deep: '#2f1f5c', label: 'Renklerin Sarayı' },
+    { emblem: 'tray',      a: '#9a6a12', ta: '#8f6311', b: '#e8c56a', deep: '#4a3107', label: 'Altın Tepside Ziyafet' },
+    { emblem: 'bosphorus', a: '#1f6f9c', ta: '#1f6f9c', b: '#7fc4e8', deep: '#0c3450', label: 'Boğaz’dan Esinti' },
+    { emblem: 'candy',     a: '#c05b8a', ta: '#a54e77', b: '#f6b3d2', deep: '#5c2342', label: 'Bulutların Şekeri' },
+    { emblem: 'tulip',     a: '#0f7f86', ta: '#0e777e', b: '#6fcbd1', deep: '#043c41', label: 'Lale ve Çini' },
+    { emblem: 'crown',     a: '#a8791c', ta: '#8b6417', b: '#ffd97a', deep: '#4d3406', label: 'Yüzyıl Sofrası' }
   ];
   Story.art = function (index) { return ART[Math.min(ART.length, Math.max(1, index)) - 1]; };
 
@@ -324,10 +325,10 @@
   /* ----------------------------------------------------- Hikâye Defteri
      Deri kaplı kitap: raf, sekmeli perdeler, renkli portreler. */
   var PEOPLE = {
-    crown: { a: '#a8791c', b: '#ffd97a', initial: 'T' },
-    sparkle: { a: '#b0456e', b: '#f4a3c0', initial: 'N' },
-    castle: { a: '#5b47a8', b: '#b9a2ee', initial: 'S' },
-    event: { a: '#c2601f', b: '#f6b27a', initial: 'R' }
+    crown: { a: '#a8791c', ta: '#8b6417', b: '#ffd97a', initial: 'T' },
+    sparkle: { a: '#b0456e', ta: '#8f3358', b: '#f4a3c0', initial: 'N' },
+    castle: { a: '#5b47a8', ta: '#4d3b98', b: '#b9a2ee', initial: 'S' },
+    event: { a: '#c2601f', ta: '#a34d17', b: '#f6b27a', initial: 'R' }
   };
 
   function chapterItem(ch) {
@@ -345,7 +346,7 @@
     if (!done && ch.index !== 1 && !Story.isSeen(ch.index)) {
       /* görülmemiş ama açık diyar: kilit yok, soluk sekme */
     }
-    return '<details class="story-ch' + (done ? ' is-done' : ' is-open') + '" style="--a:' + art.a + ';--b:' + art.b + '"' + (done ? '' : ' open') + '>' +
+    return '<details class="story-ch' + (done ? ' is-done' : ' is-open') + '" style="--a:' + art.a + ';--ta:' + art.ta + ';--b:' + art.b + '"' + (done ? '' : ' open') + '>' +
       '<summary>' +
         '<span class="sch-no">' + emblemSvg(art.emblem) + '</span>' +
         '<span class="sch-body"><b>' + ch.title + '</b>' +
@@ -366,7 +367,7 @@
     var chapters = ST.chapters.map(chapterItem).join('');
     var people = ST.characters.map(function (c) {
       var pp = PEOPLE[c.icon] || PEOPLE.crown;
-      return '<div class="story-person" style="--a:' + pp.a + ';--b:' + pp.b + '">' +
+      return '<div class="story-person" style="--a:' + pp.a + ';--ta:' + pp.ta + ';--b:' + pp.b + '">' +
         '<span class="sp-ico" aria-hidden="true">' + emblemSvg(c.icon === 'event' ? 'candy' : (c.icon === 'castle' ? 'bazaar' : (c.icon === 'sparkle' ? 'rose' : 'crown'))) + '</span>' +
         '<b>' + c.name + '</b>' +
         '<em>' + c.role + '</em>' +

@@ -226,6 +226,24 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
   taşıyabilirsin; altı boşalan kaymak momentumla akar.
 - Süreli bölümlerde (351+, her 7. bölüm) hamle sınırsızdır, saat işler.
 
+## Test komutları
+
+```
+npm run verify        # eslint + vitest (57 birim testi)
+npm run e2e           # dev/e2e.js — 71 uçtan uca kontrol (sunucu 8788 açık olmalı)
+node dev/playtest.js  # gerçek DOM'a dokunuşlarla otomatik oynatma
+node dev/sweep.js     # 500 bölüm arayüzde açılıyor mu
+node dev/tune.js · dev/trivial.js · dev/balance.js   # denge
+node dev/perf.js      # kare süresi / bellek bütçesi
+node dev/preflight.js · dev/smoke-native.js · dev/text-audit.js
+```
+
+`e2e.js` kapsamı: ilk açılış/önsöz/harita/Hikâye Defteri, oynanış (hamle,
+geçersiz hamle, geri al, karıştır, joker, mega kombo, Altın Tepsi), kaybetme/
+kazanma/parşömen töreni/kalıcılık, meta pencereler, 6 ekran boyutu, axe-core
+WCAG AA (harita/oyun/defter/ayarlar), konsol/ağ ve service worker + çevrimdışı
+açılış.
+
 ## Geliştirici notları
 
 ```

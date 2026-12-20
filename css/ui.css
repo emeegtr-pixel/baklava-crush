@@ -609,22 +609,24 @@
      diyar   → ahşap rulolu parşömen + diyarın tablosu + perde rengi
      kapanış → renkli berat / mühür; finalde altın ışınlar
      defter  → deri kaplı kitap + parşömen rafı + sekmeler + portreler */
-.modal.story { text-align: center; --a: #c9a227; --b: #f0d38a; --deep: #7a5a16; }
-.modal.story-prologue { --a: #e0a53a; --b: #ffe08a; --deep: #4a2c5e; }
+.modal.story { text-align: center; --a: #c9a227; --ta: #7a5a16; --b: #f0d38a; --deep: #7a5a16; }
+.modal.story-prologue { --a: #e0a53a; --ta: #ffe08a; --b: #ffe08a; --deep: #4a2c5e; }
 .modal.story .actions .btn .ui-ic { width: 15px; height: 15px; margin-right: 6px; flex: none; vertical-align: -2px; }
 .st-emblem { width: 100%; height: 100%; display: block; }
 
 /* perde renkleri (hem modal kabuğu hem içerik aynı değişkenleri kullanır) */
-.modal.st-accent-1  { --a: #2f8f6a; --b: #8fd3ae; --deep: #123f2d; }
-.modal.st-accent-2  { --a: #b0731a; --b: #f0c56a; --deep: #5a3708; }
-.modal.st-accent-3  { --a: #c2551a; --b: #f5a85a; --deep: #63260a; }
-.modal.st-accent-4  { --a: #a63d6a; --b: #e894b4; --deep: #4e1630; }
-.modal.st-accent-5  { --a: #6b4bb8; --b: #b9a2ee; --deep: #2f1f5c; }
-.modal.st-accent-6  { --a: #9a6a12; --b: #e8c56a; --deep: #4a3107; }
-.modal.st-accent-7  { --a: #1f6f9c; --b: #7fc4e8; --deep: #0c3450; }
-.modal.st-accent-8  { --a: #c05b8a; --b: #f6b3d2; --deep: #5c2342; }
-.modal.st-accent-9  { --a: #0f7f86; --b: #6fcbd1; --deep: #043c41; }
-.modal.st-accent-10 { --a: #a8791c; --b: #ffd97a; --deep: #4d3406; }
+/* --a: grafik vurgu (mühür, çerçeve, düğme) · --ta: küçük metin için koyu
+   vurgu (krem zeminde WCAG AA ≥ 4.5 kontrast — axe ölçümüyle seçildi) */
+.modal.st-accent-1  { --a: #2f8f6a; --ta: #277859; --b: #8fd3ae; --deep: #123f2d; }
+.modal.st-accent-2  { --a: #b0731a; --ta: #946116; --b: #f0c56a; --deep: #5a3708; }
+.modal.st-accent-3  { --a: #c2551a; --ta: #b24e18; --b: #f5a85a; --deep: #63260a; }
+.modal.st-accent-4  { --a: #a63d6a; --ta: #a63d6a; --b: #e894b4; --deep: #4e1630; }
+.modal.st-accent-5  { --a: #6b4bb8; --ta: #6b4bb8; --b: #b9a2ee; --deep: #2f1f5c; }
+.modal.st-accent-6  { --a: #9a6a12; --ta: #8f6311; --b: #e8c56a; --deep: #4a3107; }
+.modal.st-accent-7  { --a: #1f6f9c; --ta: #1f6f9c; --b: #7fc4e8; --deep: #0c3450; }
+.modal.st-accent-8  { --a: #c05b8a; --ta: #a54e77; --b: #f6b3d2; --deep: #5c2342; }
+.modal.st-accent-9  { --a: #0f7f86; --ta: #0e777e; --b: #6fcbd1; --deep: #043c41; }
+.modal.st-accent-10 { --a: #a8791c; --ta: #8b6417; --b: #ffd97a; --deep: #4d3406; }
 
 /* --------------------------------------------- ortak parçalar */
 .story-text {
@@ -660,7 +662,7 @@
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--a, #9a7a2c);
+  color: var(--ta, #7a5a16);
 }
 .story-epilogue {
   margin: 0 0 12px;
@@ -696,7 +698,7 @@
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--a, #8a6a24);
+  color: var(--ta, #7a5a16);
 }
 .story-unlocked {
   margin: -2px 0 12px;
@@ -895,7 +897,7 @@ body:not(.in-game) .overlay .modal.story-unlock {
 }
 .st-plate-seal { position: absolute; right: 10px; top: 10px; z-index: 2; width: 46px; height: 46px; }
 .st-plate-seal .st-emblem, .st-cert-seal .st-emblem, .st-cover-seal .st-emblem { width: 62%; height: 62%; }
-.st-eyebrow { color: var(--a) !important; letter-spacing: .22em !important; margin: 0 0 4px !important; }
+.st-eyebrow { color: var(--ta, #7a5a16) !important; letter-spacing: .22em !important; margin: 0 0 4px !important; }
 .modal.story-unlock h2,
 body:not(.in-game) .overlay .modal.story-unlock h2 {
   color: var(--deep);
@@ -909,7 +911,7 @@ body:not(.in-game) .overlay .modal.story-unlock h2 {
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--a);
+  color: var(--ta, #7a5a16);
 }
 .modal.story-unlock .story-text {
   background: linear-gradient(180deg, rgba(255, 253, 246, .9), rgba(251, 240, 214, .85));
@@ -981,7 +983,7 @@ body:not(.in-game) .overlay .modal.story-closing {
   font-weight: 800;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--a);
+  color: var(--ta, #7a5a16);
 }
 .st-cert-kicker b {
   display: block;
@@ -1181,7 +1183,7 @@ body:not(.in-game) .overlay .modal.story-journal .st-cover-plate h2 {
   font-size: .62rem;
   font-weight: 700;
   letter-spacing: .04em;
-  color: var(--a, #8f8672);
+  color: var(--ta, #8f8672);
 }
 .sch-tag {
   flex: none;
@@ -1220,12 +1222,12 @@ body:not(.in-game) .overlay .modal.story-journal .st-cover-plate h2 {
 }
 .story-ch.is-locked .sch-no .ui-ic { width: 14px; height: 14px; }
 .story-ch.is-locked .sch-body b { color: #756d5c; }
-.story-ch.is-locked .sch-body i { color: #9a917d; }
+.story-ch.is-locked .sch-body i { color: #7d7462; }
 .sch-text { padding: 2px 12px 10px; border-top: 1px dashed rgba(201, 162, 39, .32); }
 .sch-text p { margin: 8px 0 8px; font-size: .76rem; line-height: 1.55; color: #4a3718; }
 .sch-text .sch-closing { color: var(--deep, #7a5a16); font-weight: 700; }
 .sch-text .story-quote { margin-bottom: 2px; font-size: .74rem; padding: 7px 10px 7px 12px; border-left-color: var(--a, #d4a63a); }
-.sch-text .story-quote cite { color: var(--a, #9a7a2c); }
+.sch-text .story-quote cite { color: var(--ta, #7a5a16); }
 .story-people { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .story-person {
   display: flex;
@@ -1261,7 +1263,7 @@ body:not(.in-game) .overlay .modal.story-journal .st-cover-plate h2 {
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--a, #9a7a2c);
+  color: var(--ta, #7a5a16);
 }
 .story-person span:last-child { font-size: .64rem; line-height: 1.42; color: #6a5a3e; }
 
