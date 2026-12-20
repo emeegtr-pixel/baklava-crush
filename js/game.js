@@ -950,6 +950,16 @@
 
     var last = cur >= D.maxLevel;
 
+    /* Diyarın son bölümü ilk kez bitince parşömen toplanır (js/story.js). */
+    var StoryMod = global.BaklavaStory;
+    var storyCh = null;
+    var regNow = s.cfg.region || D.regionOf(cur);
+    if (StoryMod && regNow && cur === regNow.to && !StoryMod.isDone(regNow.index)) {
+      storyCh = StoryMod.regionChapter(regNow);
+      StoryMod.state().done[storyCh.index] = true;
+      A.save();
+    }
+
     A.openModal(
       A.menuBadge(last ? 'crown' : 'trophy') +
       '<div class="eyebrow">Bölüm ' + cur + ' · Tamamlandı</div>' +
@@ -968,13 +978,25 @@
         '<div class="stat"><span>Bölge</span><strong>' + s.cfg.region.name + '</strong></div>' +
       '</div>' +
       dailyLine() +
+      (storyCh
+        ? '<p class="story-unlocked">' + (ic('scroll') || '') + ' <b>Parşömen ' + storyCh.index + ' / ' + StoryMod.total + ' toplandı:</b> ' + storyCh.title + '</p>'
+        : '') +
       '<div class="actions">' +
+        (storyCh ? '<button class="btn reward wide" id="scrollBtn">' + btnIc('scroll') + 'Parşömeni Oku</button>' : '') +
         (unlockedBonus ? '<button class="btn reward wide" id="bnGo">' + btnIc('sparkle') + 'Gizli Bölümü Oyna</button>' : '') +
         (last ? '<button class="btn wide" id="toMap">' + btnIc('map') + 'Haritaya Dön</button>'
               : '<button class="btn wide" id="nextBtn">Sonraki Bölüm · ' + (cur + 1) + ' ' + ic('next') + '</button>') +
         '<button class="btn soft wide" id="toMap2">' + btnIc('map') + 'Haritaya Dön</button>' +
       '</div>', 'win'
     );
+
+    if (storyCh) {
+      A.bindModal('scrollBtn', function () {
+        A.Sound.click();
+        A.closeModal();
+        StoryMod.openClosing(storyCh);
+      });
+    }
 
     if (unlockedBonus) {
       A.bindModal('bnGo', function () { A.closeModal(); A.startBonus(cur); });
@@ -2262,6 +2284,12 @@
     var questsBtn = A.$('questsBtn');
     if (questsBtn) questsBtn.addEventListener('click', function () { A.Sound.click(); openQuests(); });
 
+    var storyBtn = A.$('storyBtn');
+    if (storyBtn) storyBtn.addEventListener('click', function () {
+      A.Sound.click();
+      if (global.BaklavaStory) global.BaklavaStory.openJournal();
+    });
+
     var settingsBtn = A.$('settingsBtn');
     if (settingsBtn) settingsBtn.addEventListener('click', function () { A.Sound.click(); openSettings(); });
 
@@ -2366,6 +2394,11 @@
   function showIntro() {
     A.state.seenIntro = true;
     A.save();
+    /* Hikâye varsa ilk ziyaret üç sayfalık önsözle açılır; yoksa eski karşılama. */
+    if (global.BaklavaStory) {
+      global.BaklavaStory.openPrologue(function () { /* haritaya dönüldü */ }, function () { showHelp(); });
+      return;
+    }
     var sw = D.sweets.map(function (x, i) {
       return '<img src="' + R.sprite(i, null) + '" alt="' + x.name + '">';
     }).join('');

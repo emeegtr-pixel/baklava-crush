@@ -53,6 +53,13 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
 - **500 bölüm, 5 bölge:** Saray Bahçesi (1–50) → Şerbet Odası (51–120) →
   Baklava Atölyesi (121–220) → Kervansaray Yolu (221–350) → Sultanın
   Sofrası (351–500). Her 10. bölüm kurukafalı, 500. bölüm "Son Ziyafet".
+- **Hikâye — "Sarayın Büyülü Lezzetleri":** Yüzyıl Şöleni'ne on gün kala
+  Tarçın Rüzgârı sarayın on tarif parşömenini diyarlara savurur. Oyuncu,
+  Başşerbetçi Nida'nın rehberliğinde Sarayın yeni Tatlı Ustası olarak altın
+  yoldan geçer. İlk açılışta üç sayfalık önsöz; her diyara girişte o diyarın
+  perdesi (parşömen + Nida'nın öğüdü); diyarın son bölümünü bitirince
+  "parşömen toplandı" töreni; haritadaki **Hikâye** düğmesiyle 10 parşömen,
+  karakterler ve ilerleme gösterilen **Hikâye Defteri** (`js/story.js`).
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
   5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
   tulumba, revani.
@@ -221,6 +228,7 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
 index.html     ekran iskeleti          js/data.js    veri + 500 bölüm üreteci
 js/board.js    oyun motoru             js/render.js  sprite üretimi
 js/fx.js       efekt motoru            js/ads.js     ödüllü reklamlar
+js/story.js    hikâye anlatısı          js/meta.js    takvim/şölen/albüm
 js/app.js      UI + ses + anlatıcı     js/map.js     Saray Haritası
 js/map-layout.js  harita eğrisi        js/map-props.js  yol kenarı süsleri
 js/game.js     akış + joker + ekonomi  css/style.css tema

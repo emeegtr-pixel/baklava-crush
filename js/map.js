@@ -240,6 +240,8 @@
   Map.announceWorld = function (level, onGo) {
     var r = D.regionOf(level);
     if (r.from !== level) { if (onGo) onGo(); return; }
+    /* Hikâye varsa diyara giriş parşömeni gösterilir (js/story.js). */
+    if (global.BaklavaStory) { global.BaklavaStory.openChapter(r, onGo); return; }
     var UIw = global.BaklavaUI;
     A.openModal(
       '<div class="world-unlock">' +

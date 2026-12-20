@@ -744,10 +744,14 @@
       stars += s.stars[n] || 0;
     }
     var locked = s.unlocked < region.from;
+    var UIp = global.BaklavaUI;
     S.els.plaque.innerHTML =
       '<span class="wm-pl-kicker">Dünya ' + region.index + '</span>' +
       '<h2>' + region.name + '</h2>' +
-      '<span class="wm-pl-meta">Bölüm ' + region.from + '–' + region.to + ' · ★ ' + stars + '</span>' +
+      (region.storyTitle && !locked
+        ? '<span class="wm-pl-story">' + (UIp && UIp.has('scroll') ? UIp.icon('scroll') : '') + region.storyTitle + '</span>'
+        : '') +
+      '<span class="wm-pl-meta">Bölüm ' + region.from + '-' + region.to + ' · ★ ' + stars + '</span>' +
       '<i class="wm-pl-bar"><i style="width:' + Math.round(done / levels * 100) + '%"></i></i>' +
       (locked ? '<span class="wm-pl-lock">🔒 Bölüm ' + region.from + ' ile açılır</span>' : '');
     S.els.plaque.classList.toggle('is-locked', locked);

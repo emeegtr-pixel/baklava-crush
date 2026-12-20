@@ -414,6 +414,15 @@ html.native-app .map-screen .map-scroll { padding-bottom: 0; }
   text-shadow: 0 1px 0 rgba(255, 255, 255, .9);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* plakanın altında o diyarın hikâye perdesi: "Parşömen: Kırk Kat Yufka" */
+.wm-pl-story {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  margin-top: 1px;
+  font-size: .58rem; font-weight: 700; letter-spacing: .04em;
+  color: #7a5d22;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wm-pl-story .ui-ic { width: 11px; height: 11px; flex: none; }
 .wm-pl-meta {
   display: block; margin-top: 2px;
   font-size: .54rem; font-weight: 700; letter-spacing: .06em; color: #8a6a22;

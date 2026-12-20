@@ -51,6 +51,7 @@
     daily: null,              /* { date, levels, hard, claim } günlük görevler */
     taught: null,             /* hedef türü → tanıtım gösterildi mi */
     meta: null,               /* takvim, şölen, lokum avı, albüm, meydan okuma (js/meta.js) */
+    story: null,              /* { seen:{dünya:true}, done:{dünya:true}, prologue } — js/story.js */
     startBooster: null,       /* seviye penceresinde seçilen başlangıç jokeri */
     challenge: false          /* şu anki bölüm Günün Meydan Okuması mı */
   };
@@ -102,6 +103,7 @@
       if (d.dailyGift) s.dailyGift = d.dailyGift;
       if (d.daily) s.daily = d.daily;
       if (d.meta) s.meta = d.meta;
+      if (d.story) s.story = d.story;
       if (d.taught) s.taught = d.taught;
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
@@ -132,6 +134,7 @@
         dailyGift: s.dailyGift,
         daily: s.daily,
         meta: s.meta,
+        story: s.story,
         taught: s.taught,
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
@@ -1190,7 +1193,15 @@
 
   A.setQuote = function () {
     var q = A.$('quoteText');
-    if (q) q.textContent = A.pick(D.quotes);
+    if (!q) return;
+    var pool = D.quotes.slice();
+    /* bulunduğun diyarın hikâye öğüdü de havuza katılır */
+    if (D.story) {
+      var r = D.regionOf(A.state.unlocked || 1);
+      var ch = D.story.chapters[(r.index || 1) - 1];
+      if (ch && ch.quote) pool.push('"' + ch.quote + '"');
+    }
+    q.textContent = A.pick(pool);
   };
 
   /* --------------------------------------------------------------- joker */

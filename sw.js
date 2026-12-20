@@ -46,6 +46,7 @@ const CORE = [
   './js/worldmap.js',
   './js/map.js',
   './js/meta.js',
+  './js/story.js',
   './js/game.js',
   './favicon.svg',
   './assets/brand/logo-192.png',

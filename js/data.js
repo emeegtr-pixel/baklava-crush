@@ -145,6 +145,90 @@
     }
   ];
 
+  /* ============================================================== HİKÂYE
+     "Sarayın Büyülü Lezzetleri" — on perdelik bir tatlı yolculuğu.
+     Yüzyıl Şöleni'ne on gün kala Tarçın Rüzgârı, saray mutfağının on tarif
+     parşömenini bahçelere savurur. Oyuncu, sarayın yeni Tatlı Ustası olarak
+     Nida'nın rehberliğinde altın yoldan geçip parşömenleri toplar.
+     Her dünyanın kendi perdesi (storyTitle), giriş anlatısı (story),
+     kapanış sözü (closing) ve Nida'nın öğüdü (quote) vardır. */
+  var STORY = {
+    title: 'Sarayın Büyülü Lezzetleri',
+    hero: 'Tatlı Ustası',
+    guide: 'Nida — Sarayın Başşerbetçisi',
+    villain: 'Tarçın Rüzgârı',
+    sultan: 'Büyük Sultan',
+    premise: 'Yüzyıl Şöleni\'ne tam on gün kaldı. Saray mutfağının yeni Tatlı Ustası sensin. ' +
+      'Ama şakacı Tarçın Rüzgârı, sarayın on tarif parşömenini kapıp on ayrı diyara savurmuş. ' +
+      'Başşerbetçi Nida\'nın rehberliğinde altın yoldan geç, tatlının katlarını eşleştir, ' +
+      'parşömenleri topla ve Büyük Sultan Sarayı\'ndaki sofrayı kur.',
+    prologue: [
+      { title: 'Sarayda Bir Sabah', text: 'Güneş altın kubbelerin ardından doğarken saray mutfağında bakır siniler parlıyordu. Nida, önlüğünü bağlayıp sana gülümsedi: "Hoş geldin Tatlı Ustası. Bugün sabırdan başlıyoruz."' },
+      { title: 'Tarçın Rüzgârı', text: 'Tam o sırada pencereden tarçın kokulu bir esinti girdi; raflardaki on parşömen birer birer havalanıp bahçelere, çarşıya, Boğaz\'a ve bulutlara doğru savruldu.' },
+      { title: 'Yüzyıl Şöleni', text: 'Büyük Sultan, on gün sonra düzenlenecek Yüzyıl Şöleni\'nin sofrasını sana emanet etti. Nida, tahta kaşığını uzattı: "Her diyar bir tarif; her tarif bir sabır. Yola çıkalım mı?"' }
+    ],
+    characters: [
+      { name: 'Tatlı Ustası', role: 'Sen', icon: 'crown', text: 'Sarayın yeni ustası; eşleştirir, temizler, parşömenleri toplar.' },
+      { name: 'Nida', role: 'Başşerbetçi', icon: 'sparkle', text: 'Rehberin; her diyarda öğüt verir, büyük kombinlerde "Hah!" diye bağırır.' },
+      { name: 'Büyük Sultan', role: 'Şölenin sahibi', icon: 'castle', text: 'On gün sonra sofraya oturacak; sabırsız, amma tatlıya düşkün.' },
+      { name: 'Tarçın Rüzgârı', role: 'Şakacı esinti', icon: 'event', text: 'Hırsız değil, yaramaz; parşömenleri saklar ki oyun uzasın.' }
+    ],
+    epilogue: 'On parşömen, on diyar, tek bir cümle: "Tatlı yiyelim, tatlı konuşalım." ' +
+      'Büyük Sultan kadehini kaldırdı; sofrada artık senin imzan var.',
+    chapters: [
+      { index: 1, title: 'Gül Kokulu Kapı',
+        text: 'Yüzyıl Şöleni\'ne on gün kaldı. İlk günün, gül kokulu bahçe kapısında başlıyor; mermer havuzlar ve altın çeşmeler arasında ilk parşömeni gül yapraklarının altında bulacaksın. Nida elinde tahta kaşıkla bekliyor: "Önce sabır öğreneceksin; tıpkı tatlının katları gibi."',
+        closing: 'Bahçe kapısı açıldı; gül yaprakları arasında ilk parşömen parlıyor. Nida başıyla onayladı: "Sabır, ilk tariftir."',
+        quote: 'Tatlı, sabırla dövülen gümüş gibidir.' },
+      { index: 2, title: 'Kırk Kat Yufka',
+        text: 'Tarçın Rüzgârı fıstık bahçelerini dolaşmış, yufkaları havaya savurmuş. Baklava kulelerinin dibinde kırk katın sırrını çözmek için Antep fıstığı toplaman gerekiyor; her kat bir parşömen satırı.',
+        closing: 'Kulelerin gölgesinde ikinci parşömen açıldı: "Kırk kat yufka, bir o kadar sabır."',
+        quote: 'Baklava kırk kat ise, muhabbet bin kattır.' },
+      { index: 3, title: 'Közde Tel Tel',
+        text: 'Tel kadayıfın altın telleri rüzgârla düğümlenmiş, peynir tenekeleri güneşte bekliyor. Künefenin sıcaklığını yeniden tutuşturmak senin elinde; ateşi doğru anda yak ki köz tadı kaçmasın.',
+        closing: 'Közler yeniden parladı; üçüncü parşömen ateşin kokusunu taşıyor.',
+        quote: 'Künefe sıcak yenir, dostluk hiç soğumaz.' },
+      { index: 4, title: 'Çarşının Şerbeti',
+        text: 'Kapalıçarşı\'nın tatlıcı sokağında tezgâhlar boş kalmış: tulumba, revani, lokma… Tarçın Rüzgârı şerbet kazanlarını devirmiş. Bakırcıların çekiç sesleri arasında çarşının bereketini geri getir.',
+        closing: 'Tüm çarşı şerbet kokuyor; dördüncü parşömen bakırcıların ustasından geldi.',
+        quote: 'Şerbetle yıkanmış her tatlı, bir sohbetin başlangıcıdır.' },
+      { index: 5, title: 'Renklerin Sarayı',
+        text: 'Gül suyu, nar, sakız, badem… Lokum kuleleri renk renk yükseliyor ama katmanları karışmış, helva tepsileri yana devrilmiş. Renkleri ayır, kuleleri dengele; bu diyarın tarifi gözle tadılır.',
+        closing: 'Lokum kuleleri ışıl ışıl; beşinci parşömen gül suyu kokuyor.',
+        quote: 'Lokum paylaştıkça çoğalan bir tattır.' },
+      { index: 6, title: 'Altın Tepside Ziyafet',
+        text: 'Sofra kurulmuş, kâseler dizilmiş; ama şölenin ana yemeği bir türlü yetişmiyor. Büyük Sultan sabırsız, Nida ise sakin: "Acele eden aşçı, tuzu fazla atar." Altın tepsileri hazırla, ziyafeti dengele.',
+        closing: 'Sofranın bereketi yerinde; altıncı parşömen baş köşede, en parlak tepsinin üstünde.',
+        quote: 'Sofrası şen olanın gönlü de şen olur.' },
+      { index: 7, title: 'Boğaz\'dan Esinti',
+        text: 'Tarçın Rüzgârı Boğaz\'a doğru savrulmuş; rıhtımda vapur düdüğü, yalı mutfağında tencereler kaynıyor. Martıların ve dalgaların arasından deniz esintisiyle gelen tarifi yakala.',
+        closing: 'Boğaz\'ın iki yakası tatlının kokusunu duydu; yedinci parşömen dalgalardan çıktı.',
+        quote: 'Yalının mutfağı, Boğaz\'ın esintisiyle tatlanır.' },
+      { index: 8, title: 'Bulutların Şekeri',
+        text: 'Sınırda masal başlıyor: pamuk şeker bulutları, lolipop ormanları, çikolata nehirleri. Tarçın Rüzgârı burada şakacı bir çocuğa dönüşmüş; oyunu bozmadan, gülerek şekeri topla.',
+        closing: 'Bulutlar şeker gibi gülümsüyor; sekizinci parşömen masalın tam ortasında.',
+        quote: 'Hayal kurmak, dünyanın en tatlı şekeridir.' },
+      { index: 9, title: 'Lale ve Çini',
+        text: 'Çinilerin mavisi, lalelerin kırmızısı… Harem bahçesinde her köşe bir tablo gibi. Tarçın Rüzgârı çini desenlerini üflemiş, renkler birbirine karışmış; tarifi renklerden yeniden onar.',
+        closing: 'Laleler eğilip selam verdi; dokuzuncu parşömen çini motifiyle süslendi.',
+        quote: 'Haremde her lale bir renk, her çini bir hikâyedir.' },
+      { index: 10, title: 'Yüzyıl Sofrası',
+        text: 'Son kapı: altın kubbeler, mermer merdivenler, muhteşem ziyafet salonu. On parşömen birleşince Yüzyıl Şöleni başlayacak. Büyük Sultan tahtında, Nida yanında; son tarif seni bekliyor.',
+        closing: 'On parşömen tamam! Yüzyıl Şöleni başladı; artık sarayın Tatlı Ustası sensin.',
+        quote: 'Tatlıyla taçlanan sofraya, sultan bile oturmayı bekler.' }
+    ]
+  };
+  STORY.chapters.forEach(function (ch) {
+    for (var i = 0; i < REGIONS.length; i++) {
+      if (REGIONS[i].index === ch.index) {
+        REGIONS[i].storyTitle = ch.title;
+        REGIONS[i].story = ch.text;
+        REGIONS[i].closing = ch.closing;
+        REGIONS[i].quote = ch.quote;
+      }
+    }
+  });
+
   function regionOf(level) {
     for (var i = 0; i < REGIONS.length; i++) {
       if (level >= REGIONS[i].from && level <= REGIONS[i].to) return REGIONS[i];
@@ -977,6 +1061,7 @@
     swapFail: SWAP_FAIL,
     winLines: WIN_LINES,
     loseLines: LOSE_LINES,
+    story: STORY,
     boosters: BOOSTERS,
     goalIcons: GOAL_ICONS,
     bonusLevels: BONUS_LEVELS,
