@@ -502,15 +502,123 @@
     addBeam(pos.x, pos.y, pos.size * 1.4, Math.max(1.5, pos.size * 0.04), GOLD, 0.45);
   };
 
-  /* tahtayı altın ışıkla yıka (DOM sınıfı) */
-  FX.flash = function () {
+  /* ------------------------------------------------- dinamiK oyunculuk efektleri */
+  /* Takas izi: iki karo arasında süzülen altın tozlar + varış halkası */
+  FX.swap = function (r1, c1, r2, c2, typeIndex) {
+    if (!ensure()) return;
+    var a = center(r1, c1), b = center(r2, c2);
+    var candy = sweetOf(typeIndex);
+    var n = REDUCE ? 3 : 8;
+    for (var i = 0; i < n; i++) {
+      var k = (i + 0.5) / n;
+      var p = spark(a.x + (b.x - a.x) * k + rand(-4, 4), a.y + (b.y - a.y) * k + rand(-4, 4),
+        rand(1.6, 3) * (a.size / 62), i % 3 === 0 ? (candy.fx2 || GOLD_LIGHT) : GOLD_LIGHT);
+      p.vy = rand(-0.8, 0.4); p.vx = rand(-0.8, 0.8); p.g = 0.02;
+      p.life = rand(0.28, 0.5);
+      parts.push(p);
+    }
+    rings.push({
+      x: b.x, y: b.y, r: a.size * 0.12, rMax: a.size * 0.66,
+      width: Math.max(1.4, a.size * 0.035), color: candy.fx2 || GOLD_LIGHT,
+      t: 0, life: 0.26, kind: 'ring'
+    });
+  };
+
+  /* Geçersiz hamle: iki taşın ortasında kısa gri-pembe "yok" tozu */
+  FX.nope = function (r1, c1, r2, c2) {
+    if (!ensure()) return;
+    var a = center(r1, c1), b = center(r2, c2);
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var n = REDUCE ? 3 : 7;
+    for (var i = 0; i < n; i++) {
+      parts.push(dust(mx + rand(-a.size * 0.32, a.size * 0.32), my + rand(-a.size * 0.32, a.size * 0.32),
+        rand(3, 6), 'rgba(196,170,176,.8)'));
+    }
+  };
+
+  /* İniş tozu: yere oturan karonun altından ince bulut (+ güçlü inişte kıvılcım) */
+  FX.land = function (r, c, strength) {
+    if (!ensure() || REDUCE) return;
+    var pos = center(r, c);
+    var tile = pos.size;
+    var n = strength > 1 ? 5 : 3;
+    for (var i = 0; i < n; i++) {
+      var p = dust(pos.x + rand(-tile * 0.32, tile * 0.32), pos.y + tile * 0.32 + rand(-2, 3),
+        rand(3, 6) * (tile / 62), 'rgba(255,246,222,.85)');
+      p.vy = rand(-0.5, -0.1); p.vx = rand(-0.7, 0.7); p.g = 0.01; p.life = rand(0.3, 0.55);
+      parts.push(p);
+    }
+    if (strength > 1) {
+      parts.push(spark(pos.x + rand(-tile * 0.2, tile * 0.2), pos.y - tile * 0.2, rand(1.6, 2.6), GOLD_LIGHT));
+    }
+  };
+
+  /* Mega komboların imza efektleri (board.activate mega değerine göre):
+     her kombin yalnız adıyla değil, ışık imzasıyla da ayrılır. */
+  FX.mega = function (kind, r, c) {
+    if (!ensure()) return;
+    var pos = center(r || 0, c || 0);
+    var tile = pos.size;
+    var cx = pos.x, cy = pos.y;
+    var big = Math.max(w, h);
+
+    if (kind === 'cross') {
+      /* altın haç: satır + sütun tek vuruşta */
+      beams.push({ x: 0, y: cy, angle: 0, len: w, width: Math.max(4, tile * 0.14), color: GOLD_LIGHT, life: 0.55, t: 0 });
+      beams.push({ x: cx, y: 0, angle: Math.PI / 2, len: h, width: Math.max(4, tile * 0.14), color: GOLD_LIGHT, life: 0.55, t: 0 });
+      rings.push({ x: cx, y: cy, r: tile * 0.3, rMax: tile * 1.7, width: tile * 0.36, color: GOLD, t: 0, life: 0.45, kind: 'glow' });
+      rings.push({ x: cx, y: cy, r: tile * 0.5, rMax: tile * 1.4, width: 0, color: GOLD_LIGHT, t: 0, life: 0.55, kind: 'rays' });
+    }
+    if (kind === 'double' || kind === 'flood') {
+      /* ikiz / üçüz şerbet hatları: hem yatay hem dikey */
+      var lines = kind === 'double' ? 2 : 3;
+      for (var l = 0; l < lines; l++) {
+        var off = (l - (lines - 1) / 2) * tile * 0.95;
+        beams.push({ x: 0, y: cy + off, angle: 0, len: w, width: Math.max(5, tile * 0.12), color: l === 1 ? GOLD_LIGHT : GOLD, life: 0.5 + l * 0.04, t: 0 });
+        beams.push({ x: cx + off, y: 0, angle: Math.PI / 2, len: h, width: Math.max(4, tile * 0.1), color: l === 1 ? GOLD_LIGHT : SILVER, life: 0.5 + l * 0.04, t: 0 });
+      }
+      rings.push({ x: cx, y: cy, r: tile * 0.3, rMax: tile * 1.9, width: tile * 0.34, color: GOLD, t: 0, life: 0.5, kind: 'glow' });
+    }
+    if (kind === 'grand' || kind === 'feast' || kind === 'royal' || kind === 'baklava' ||
+        kind === 'striped' || kind === 'bomb' || kind === 'square' || kind === 'board') {
+      var rad = kind === 'feast' ? 3.4 : ((kind === 'grand' || kind === 'royal') ? 2.6 : 2.2);
+      rings.push({ x: cx, y: cy, r: tile * 0.4, rMax: tile * rad, width: Math.max(3, tile * 0.1), color: GOLD_LIGHT, t: 0, life: 0.55, kind: 'ring' });
+      rings.push({ x: cx, y: cy, r: tile * 0.2, rMax: tile * rad * 0.8, width: tile * 0.5, color: kind === 'board' ? '#ffe08a' : GOLD, t: 0.02, life: 0.5, kind: 'glow' });
+      rings.push({ x: cx, y: cy, r: tile * 0.8, rMax: tile * rad * 1.25, width: 0, color: GOLD_LIGHT, t: 0, life: 0.7, kind: 'rays' });
+      var spokes = REDUCE ? 10 : 28;
+      for (var s = 0; s < spokes; s++) {
+        var ang = (Math.PI * 2 / spokes) * s + rand(-0.08, 0.08);
+        var sp = rand(2.6, 6) * (tile / 62);
+        parts.push({
+          kind: 'streak',
+          x: cx + Math.cos(ang) * tile * 0.4, y: cy + Math.sin(ang) * tile * 0.4,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          size: rand(2, 4) * (tile / 62),
+          color: s % 3 === 0 ? SILVER : GOLD_LIGHT,
+          life: rand(0.35, 0.65), t: 0, rot: ang + Math.PI / 2, a: 1
+        });
+      }
+    }
+    if (kind === 'board') {
+      for (var i = 0; i < 8; i++) addBeam(cx, cy, big * 0.95, Math.max(3, tile * 0.08), i % 2 ? SILVER : GOLD, 0.7);
+      FX.celebrate(0, 6);
+      FX.flash('white');
+    } else if (kind === 'feast' || kind === 'royal') {
+      FX.celebrate(0, 4);
+      FX.flash('white');
+    }
+  };
+
+  /* tahtayı ışıkla yıka (DOM sınıfı): 'gold' (varsayılan) | 'white' */
+  FX.flash = function (variant) {
     var board = boardEl();
     if (!board) return;
-    board.classList.remove('flash-gold');
+    var cls = variant === 'white' ? 'flash-white' : 'flash-gold';
+    board.classList.remove('flash-gold', 'flash-white');
     /* yeniden tetiklemek için reflow */
     void board.offsetWidth;
-    board.classList.add('flash-gold');
-    setTimeout(function () { board.classList.remove('flash-gold'); }, 680);
+    board.classList.add(cls);
+    setTimeout(function () { board.classList.remove(cls); }, 680);
   };
 
   /* -------------------------------------------------------------- çizim */
@@ -808,6 +916,25 @@
         [0, 'rgba(255,255,255,.9)'], [0.55, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']
       ]);
       blitSprite(ssp, ring.x, ring.y, Math.max(1, r));
+    } else if (ring.kind === 'rays') {
+      /* mega ışın demeti: dönen çok uçlu yıldız patlaması */
+      var rn = REDUCE ? 8 : 12;
+      ctx.globalAlpha = alpha * 0.8;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = ring.color;
+      ctx.translate(ring.x, ring.y);
+      ctx.rotate(k * 0.9);
+      for (var q = 0; q < rn; q++) {
+        ctx.rotate(Math.PI * 2 / rn);
+        var rl = Math.max(1, r) * (q % 2 ? 0.62 : 0.95);
+        var rw = Math.max(1.2, rl * 0.075);
+        ctx.beginPath();
+        ctx.moveTo(0, -rw);
+        ctx.lineTo(rl, 0);
+        ctx.lineTo(0, rw);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else {
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = 'screen';
@@ -919,7 +1046,7 @@
     });
   }
 
-  ['burst', 'line', 'boom', 'square', 'celebrate', 'bless', 'chainBreak', 'powder'].forEach(function (name) {
+  ['burst', 'line', 'boom', 'square', 'celebrate', 'bless', 'chainBreak', 'powder', 'swap', 'nope', 'land', 'mega', 'flash'].forEach(function (name) {
     var orig = FX[name];
     FX[name] = function () {
       var out = orig.apply(null, arguments);

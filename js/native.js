@@ -62,7 +62,7 @@
     if (!native || !A) return;
 
     var S = A.Sound;
-    var orig = { match: S.match, special: S.special, booster: S.booster, chain: S.chain, win: S.win, lose: S.lose };
+    var orig = { match: S.match, special: S.special, booster: S.booster, chain: S.chain, win: S.win, lose: S.lose, fail: S.fail, combo: S.combo };
 
     S.match = function () {
       var combo = arguments[0] || 1;
@@ -74,6 +74,8 @@
     S.chain = function () { Native.haptic('light'); return orig.chain.apply(S, arguments); };
     S.win = function () { Native.haptic('success'); return orig.win.apply(S, arguments); };
     S.lose = function () { Native.haptic('error'); return orig.lose.apply(S, arguments); };
+    S.fail = function () { Native.haptic('warning'); return (orig.fail || function () {}).apply(S, arguments); };
+    S.combo = function (n) { Native.haptic((n || 3) >= 5 ? 'heavy' : 'medium'); return (orig.combo || function () {}).apply(S, arguments); };
 
     /* buton dokunuşları */
     document.addEventListener('pointerdown', function (e) {

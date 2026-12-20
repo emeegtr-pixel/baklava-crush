@@ -324,6 +324,12 @@
         note(400, 0.22, 'sawtooth', 0.03, 0, 1400);
         chime(0.045, 0.03);
       },
+      /* zincir kademesi yükseldikçe tırmanan kısa kanun arpeji */
+      combo: function (n) {
+        for (var i = 0; i < 3; i++) {
+          note(SCALE[(A.clamp((n || 3) + i, 1, 6) - 1) % SCALE.length] * 2, 0.12, 'sine', 0.026, i * 0.045);
+        }
+      },
       chime: chime,
       booster: function () { thud(0.12); chime(0.05, 0.06); },
       /* zincir kırıldı: gümüş şakırtısı */
@@ -706,6 +712,8 @@
     wrap.innerHTML = '';
     A.tiles = {};
     A.state.selected = null;
+    A._shownScore = null;
+    A._lastScore = 0;
     if (!b) return;
     if (global.BaklavaFX) global.BaklavaFX.reset();
     wrap.style.setProperty('--cols', b.cols);
@@ -744,11 +752,13 @@
     if (global.BaklavaFX) global.BaklavaFX.resize();
   };
 
-  /* Model ile DOM'u eşitler; yeni tatlılar üstten düşer. */
-  A.syncTiles = function () {
+  /* Model ile DOM'u eşitler; yeni tatlılar üstten düşer.
+     land=true (kaskad çöküşü): yer değiştiren karolar yere otururken hafif
+     ezilip yaylanır ve altlarından ince toz bulutu kalkar. */
+  A.syncTiles = function (land) {
     var b = A.state.board;
     if (!b) return;
-    var newPerCol = {}, spawned = [], r, c, cell;
+    var newPerCol = {}, spawned = [], moved = [], r, c, cell;
 
     /* Modelde artık olmayan karoları (karamel yayılması, engel dönüşümü) temizle */
     var live = {};
@@ -783,7 +793,27 @@
           A.el.board.appendChild(el);
           spawned.push(el);
         } else {
+          var prevPos = el.dataset.r + ',' + el.dataset.c;
           A.placeTile(el, r, c);
+          if (land && prevPos !== r + ',' + c) moved.push(el);
+        }
+      }
+    }
+
+    if (land && moved.length) {
+      var spots = [];
+      moved.forEach(function (node) {
+        node.classList.remove('drop');
+        void node.offsetWidth;
+        node.classList.add('drop');
+        setTimeout(function () { node.classList.remove('drop'); }, 300);
+        spots.push({ r: +node.dataset.r, c: +node.dataset.c });
+      });
+      var fxNow = global.BaklavaFX;
+      if (fxNow && fxNow.land && spots.length) {
+        var stepN = Math.max(1, Math.ceil(spots.length / 9));
+        for (var si = 0; si < spots.length; si += stepN) {
+          fxNow.land(spots[si].r, spots[si].c, spots.length > 6 ? 1.5 : 1);
         }
       }
     }
@@ -942,10 +972,10 @@
     global.BaklavaFX.burst(r, c, type, count ? Math.min(3, 0.6 + count / 6) : 1);
   };
 
-  A.floatText = function (r, c, text, size) {
+  A.floatText = function (r, c, text, size, cls) {
     var pos = A.tileCenter(r, c);
     var f = document.createElement('span');
-    f.className = 'float-score';
+    f.className = 'float-score' + (cls ? ' ' + cls : '');
     f.textContent = text;
     f.style.left = pos.x + '%';
     f.style.top = pos.y + '%';
@@ -954,14 +984,31 @@
     setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
   };
 
-  A.setComboLabel = function (text) {
+  A.setComboLabel = function (text, level) {
     var el = A.el.combo;
     if (!el) return;
-    if (!text) { el.classList.remove('show'); return; }
+    if (!text) { el.classList.remove('show', 'hot', 'mega'); return; }
     el.textContent = text;
+    el.classList.toggle('hot', level >= 3 && level < 5);
+    el.classList.toggle('mega', level >= 5);
+    /* her kademede zıplayarak yeniden girsin */
+    el.classList.remove('show');
+    void el.offsetWidth;
     el.classList.add('show');
     clearTimeout(A._comboT);
     A._comboT = setTimeout(function () { el.classList.remove('show'); }, 1600);
+  };
+
+  /* Tahta sarsıntısı: 1 hafif · 2 orta · 3 büyük kombin */
+  A.boardShake = function (power) {
+    var b = A.el.board;
+    if (!b) return;
+    var p = Math.max(1, Math.min(3, power || 1));
+    b.classList.remove('shake-1', 'shake-2', 'shake-3');
+    void b.offsetWidth;
+    b.classList.add('shake-' + p);
+    clearTimeout(A._shakeT);
+    A._shakeT = setTimeout(function () { b.classList.remove('shake-1', 'shake-2', 'shake-3'); }, 540);
   };
 
   /* Ekran okuyucuya duyuru. Görsel toast'tan bağımsızdır: ses açık/kapalı
@@ -1069,7 +1116,35 @@
       nm.classList.toggle('xlong', cleanName.length > 22);
     }
     var sc = A.$('scoreVal');
-    if (sc) sc.textContent = A.fmt(s.score);
+    if (sc) {
+      var prevShown = A._shownScore == null ? s.score : A._shownScore;
+      if (s.score !== prevShown) {
+        /* puan sayacı hedefe kısa bir yumuşama ile akar (hızlı ama okunur) */
+        A._shownScore = s.score;
+        if (A._scoreRaf) { global.cancelAnimationFrame(A._scoreRaf); A._scoreRaf = 0; }
+        if (s.score < prevShown || !global.requestAnimationFrame) {
+          sc.textContent = A.fmt(s.score);
+        } else {
+          var from = prevShown, to = s.score, t0 = 0;
+          var tickScore = function (now) {
+            if (!t0) t0 = now;
+            var k = Math.min(1, (now - t0) / 260);
+            var e = 1 - Math.pow(1 - k, 3);
+            var cur = Math.round(from + (to - from) * e);
+            sc.textContent = A.fmt(k >= 1 ? to : cur);
+            if (k < 1) A._scoreRaf = global.requestAnimationFrame(tickScore);
+            else A._scoreRaf = 0;
+          };
+          A._scoreRaf = global.requestAnimationFrame(tickScore);
+        }
+        if (s.score > (A._lastScore || 0)) {
+          sc.classList.remove('bump');
+          void sc.offsetWidth;
+          sc.classList.add('bump');
+        }
+        A._lastScore = s.score;
+      }
+    }
 
     /* Puan hedefi yalnızca bölüm tanımında "puan" hedefi varsa gösterilir.
        İlerleme çubuğu ise 3 yıldız ölçeğine (stars[2]) göre akar ve

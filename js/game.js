@@ -433,6 +433,7 @@
       board.swap(a, b);
       A.syncTiles();
       A.Sound.swap();
+      if (global.BaklavaFX) global.BaklavaFX.swap(a.r, a.c, b.r, b.c, ca.type >= 0 ? ca.type : 0);
       if (!free && !s.cfg.timed) { s.moves = Math.max(0, s.moves - 1); A.updateHUD(); }
       return A.wait(240).then(function () {
         if (gen !== s.gen) { s.busy = false; return; }
@@ -451,7 +452,11 @@
       board.swap(a, b);
       A.syncTiles();
       A.Sound.special();
-      if (global.BaklavaFX) global.BaklavaFX.boom(normalPos.r, normalPos.c, targetType);
+      if (global.BaklavaFX) {
+        global.BaklavaFX.swap(a.r, a.c, b.r, b.c, targetType);
+        global.BaklavaFX.boom(normalPos.r, normalPos.c, targetType);
+      }
+      A.boardShake(2);
 
       /* bomba artık normalPos'ta: o hücre + hedef türün tamamı silinir */
       var resColor = board.colorBomb(normalPos, targetType);
@@ -466,8 +471,9 @@
     board.swap(a, b);
     A.syncTiles();
     A.Sound.swap();
+    if (global.BaklavaFX) global.BaklavaFX.swap(a.r, a.c, b.r, b.c, ca.type >= 0 ? ca.type : 0);
 
-    return A.wait(210).then(function () {
+    return A.wait(190).then(function () {
       if (gen !== s.gen) { s.busy = false; return; }
 
       var res;
@@ -485,6 +491,8 @@
           /* büyük kombin: tahta sarsılsın, oyuncu "bir şey oldu" desin */
           if (res.mega) {
             global.BaklavaFX.celebrate(0, res.mega === 'board' ? 6 : 4);
+            if (global.BaklavaFX.mega) global.BaklavaFX.mega(res.mega, a.r, a.c);
+            A.boardShake(res.mega === 'board' || res.mega === 'feast' || res.mega === 'royal' ? 3 : 2);
             if (res.mega === 'board') A.Nida.say('combo');
           }
         }
@@ -524,6 +532,17 @@
         board.swap(a, b);
         A.syncTiles();
         A.Sound.fail();
+        /* ret geri bildirimi: iki karo başını sallar, ortada toz kalkar */
+        [a, b].forEach(function (pp) {
+          var rc = board.at(pp.r, pp.c);
+          var eln = rc ? A.tiles[rc.id] : null;
+          if (!eln) return;
+          eln.classList.remove('nope');
+          void eln.offsetWidth;
+          eln.classList.add('nope');
+          setTimeout(function () { eln.classList.remove('nope'); }, 320);
+        });
+        if (global.BaklavaFX) global.BaklavaFX.nope(a.r, a.c, b.r, b.c);
         A.toast(A.pick(D.swapFail));
         return A.wait(240).then(function () {
           if (gen !== s.gen) return;
@@ -604,6 +623,15 @@
         s.targetNotified = true;
         A.announce('Puan hedefine ulaştın: ' + A.fmt(s.score));
         A.toast('Hedefe ulaştın!', 1400);
+        A.Sound.reward();
+        A.boardShake(1);
+        var tgtEl = A.$('scoreSub');
+        if (tgtEl) {
+          tgtEl.classList.remove('hit');
+          void tgtEl.offsetWidth;
+          tgtEl.classList.add('hit');
+          setTimeout(function () { tgtEl.classList.remove('hit'); }, 760);
+        }
       }
 
       var firstType = -1;
@@ -613,7 +641,8 @@
         if (kc && kc.type >= 0) { firstType = kc.type; break; }
       }
       A.Sound.match(combo, firstType);
-      if (combo >= 2) A.setComboLabel(D.comboWords[Math.min(combo, D.comboWords.length - 1)]);
+      if (combo >= 2) A.setComboLabel(D.comboWords[Math.min(combo, D.comboWords.length - 1)], combo);
+      if (combo >= 3) A.Sound.combo(combo);
 
       /* yeni doğan özel tatlılar */
       res.specials.forEach(function (sp) {
@@ -725,7 +754,10 @@
       });
       if (keys.length) {
         var ar = sumR / keys.length, ac = sumC / keys.length;
-        A.floatText(ar, ac, '+' + A.fmt(points), combo > 2 ? '1.35rem' : '1.05rem');
+        /* kombo katsayısı baloncukta görünür: "+1.250 ×3" */
+        A.floatText(ar, ac, '+' + A.fmt(points) + (combo > 1 ? '  ×' + combo : ''),
+          combo >= 4 ? '1.45rem' : (combo >= 2 ? '1.2rem' : '1.05rem'),
+          combo >= 5 ? 'mega' : (combo >= 2 ? 'combo' : ''));
         if (combo >= 3 && Math.random() < 0.55) {
           var pool = combo >= 4 ? D.shouts.combo : D.shouts.big;
           A.floatText(ar, ac - 0.6, A.pick(pool), combo >= 5 ? '1.25rem' : '1rem');
@@ -744,11 +776,11 @@
       /* Kaskad temposu: ilk adımlar okunaklı, uzun zincirler hızlanır.
          Sabit tempo 6 adımlı kaskadda hamleyi 1.6 s'ye çıkarıyordu
          (ölçüldü). Oyuncu ilk iki adımı görür, sonrası hızlı akar. */
-      var stepWait = combo <= 2 ? 250 : 130;
-      return A.wait(combo === 1 ? 200 : 160).then(function () {
+      var stepWait = combo <= 2 ? 235 : 115;
+      return A.wait(combo === 1 ? 175 : 135).then(function () {
         if (gen !== s.gen) return;
         s.board.collapse();
-        A.syncTiles();
+        A.syncTiles(true);
         A.updateHUD();
         return A.wait(stepWait);
       }).then(function () {
@@ -848,6 +880,8 @@
     clearInterval(tickTimer);
     stopHint();
     A.Sound.win();
+    if (global.BaklavaFX) global.BaklavaFX.celebrate(0, 6);
+    A.boardShake(2);
     A.Nida.say(s.cfg.hard || s.cfg.boss ? 'hardWin' : 'win');
 
     /* Kalan hamle/süre ödülü. Hedefler dolunca bölüm bittiği için oyuncu
