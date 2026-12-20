@@ -3184,3 +3184,414 @@ button { font-family: inherit; }
   .board.shake-1, .board.shake-2, .board.shake-3 { animation: none !important; }
   .tile.selected::after { animation: none !important; }
 }
+
+/* ==========================================================================
+   CİLA 2 — OYUN EKRANI (yumuşak saray cilası)
+   --------------------------------------------------------------------------
+   Oyun içi açık gümüş-altın kimliği korunur; yüzeylere saten parlaklığı,
+   altın pervaz, ince ışık geçişleri ve mikro hareket eklenir. Yalnız
+   .game-screen kapsamında çalışır; harita/menüler unity.css'te kalır.
+   ========================================================================== */
+
+/* sahne ışığı: üstte sıcak, altta serin yıkama (içerik: z-index 0 üstü) */
+.game-screen { position: relative; isolation: isolate; }
+.game-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 42% at 50% 0%, rgba(255, 240, 196, .55) 0%, rgba(255, 240, 196, 0) 64%),
+    radial-gradient(110% 38% at 50% 100%, rgba(146, 172, 208, .26) 0%, rgba(146, 172, 208, 0) 66%);
+}
+
+/* ------------------------------------------------------------ üst bar */
+.game-screen .gamebar .icon-btn {
+  color: #7a5a12;
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #fffaf0 38%, #f4e7c6 74%, #e0cb98 100%);
+  border: 1.5px solid rgba(201, 162, 39, .72);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, .88),
+    0 4px 10px rgba(110, 80, 20, .26),
+    inset 0 2px 0 rgba(255, 255, 255, .96),
+    inset 0 -3px 5px rgba(160, 120, 40, .26);
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.game-screen .gamebar .icon-btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+.game-screen .gamebar .icon-btn:active { transform: scale(.93); }
+
+/* bölüm madalyonu: dönen ince ışık çizgisi */
+.gb-medal::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 60%, rgba(255, 255, 255, .95) 73%, transparent 86%);
+  -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 1.4px), #000 calc(50% - .6px));
+  mask: radial-gradient(circle, transparent 0 calc(50% - 1.4px), #000 calc(50% - .6px));
+  animation: clSheen 5.5s linear infinite;
+  opacity: .9;
+}
+@keyframes clSheen { to { transform: rotate(360deg); } }
+
+/* para / can kapsülleri: saten yüzey + kabartma */
+.game-screen .game-pill.coins {
+  color: #6b4c08;
+  background: linear-gradient(180deg, #fffef5 0%, #fdf2cb 44%, #f3dd9e 78%, #e0c072 100%);
+  border: 1.5px solid rgba(255, 255, 255, .92);
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .55),
+    inset 0 2px 0 rgba(255, 255, 255, .96),
+    inset 0 -2px 4px rgba(150, 105, 20, .24),
+    0 4px 9px rgba(110, 80, 20, .22);
+}
+.game-screen .game-pill.lives {
+  color: #9a2a32;
+  background: linear-gradient(180deg, #fffefe 0%, #fdefef 44%, #f7d8dc 80%, #e9bac2 100%);
+  border: 1.5px solid rgba(255, 255, 255, .92);
+  box-shadow:
+    0 0 0 1px rgba(180, 70, 80, .46),
+    inset 0 2px 0 rgba(255, 255, 255, .96),
+    inset 0 -2px 4px rgba(150, 40, 60, .18),
+    0 4px 9px rgba(120, 40, 50, .18);
+}
+
+/* ------------------------------------------------- hamle madalyonu */
+.game-screen .moves-card {
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff 0%, #fbfcff 40%, #eef2f8 72%, #dbe2ec 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .98),
+    inset 0 -7px 14px rgba(150, 165, 190, .26),
+    0 0 0 1px rgba(255, 255, 255, .65),
+    0 10px 22px rgba(120, 135, 160, .24),
+    0 0 26px rgba(232, 199, 102, .24);
+}
+.game-screen .moves-card::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(60% 42% at 32% 20%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%);
+}
+.game-screen .mv-ring {
+  box-shadow: 0 6px 14px rgba(138, 104, 18, .3), 0 0 14px rgba(232, 199, 102, .5);
+  animation: clRing 7s linear infinite;
+}
+@keyframes clRing { to { transform: rotate(360deg); } }
+.game-screen .moves-card.low .mv-ring { animation-duration: 2.2s; }
+
+/* ------------------------------------------------------- puan bandı */
+.game-screen .score-block {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(165deg, #fffdf8 0%, #f7f3e8 46%, #eadfc4 100%);
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .46),
+    inset 0 2px 0 #fff,
+    inset 0 -2px 4px rgba(150, 110, 40, .16),
+    0 8px 18px rgba(110, 90, 50, .2);
+}
+.game-screen .progress { height: 8px; }
+.game-screen #scoreBar { overflow: hidden; }
+.game-screen #scoreBar::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: 99px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .9), rgba(255, 255, 255, 0));
+  animation: clBarShine 2.8s ease-in-out infinite;
+}
+@keyframes clBarShine {
+  0% { left: -45%; }
+  55%, 100% { left: 112%; }
+}
+.game-screen .ps-mark.on { animation: clStar 2.4s ease-in-out infinite; }
+@keyframes clStar {
+  50% { box-shadow: 0 0 12px rgba(232, 199, 102, 1), 0 0 0 3px rgba(232, 199, 102, .28), 0 1px 3px rgba(120, 84, 16, .35); }
+}
+
+/* ---------------------------------------------------- tahta çerçevesi */
+.game-screen .board-frame {
+  background:
+    linear-gradient(145deg, #ffffff 0%, #e9eff6 16%, #bcc6d4 38%, #f9fbfd 54%, #d4dce6 76%, #ffffff 100%);
+  box-shadow:
+    0 0 0 1px rgba(121, 132, 143, .55),
+    0 0 0 5px rgba(255, 255, 255, .92),
+    0 0 0 6.5px rgba(201, 162, 39, .74),
+    0 0 30px rgba(232, 199, 102, .36),
+    0 26px 54px rgba(120, 135, 160, .36),
+    inset 0 2px 0 rgba(255, 255, 255, .98),
+    inset 0 -3px 8px rgba(120, 132, 150, .28);
+}
+.game-screen .frame-corner {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 220, 130, .75));
+}
+.game-screen .board {
+  background:
+    radial-gradient(90% 70% at 50% 42%, #ffffff 0%, #f8fafc 44%, #e9eef5 78%, #dde3ec 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(201, 162, 39, .42),
+    inset 0 2px 12px rgba(255, 255, 255, .98),
+    inset 0 -12px 28px rgba(140, 156, 182, .3),
+    inset 0 0 0 6px rgba(255, 255, 255, .46);
+}
+
+/* ----------------------------------------------------- hedefler & dock */
+.game-screen .goal {
+  background: linear-gradient(160deg, #ffffff 0%, #f6f8fb 52%, #e6ebf3 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .4),
+    inset 0 1.5px 0 #fff,
+    0 5px 12px rgba(120, 135, 160, .18);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.game-screen .goal.done {
+  background: linear-gradient(160deg, #fffef8 0%, #fbf1cf 55%, #f1e0a4 100%);
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, .82),
+    inset 0 1.5px 0 #fff,
+    0 0 14px rgba(255, 220, 130, .62),
+    0 5px 12px rgba(120, 100, 40, .18);
+}
+.game-screen .goal-icon {
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #f6f8fb 45%, #e3e9f2 100%);
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    inset 0 -2px 3px rgba(150, 165, 190, .3),
+    0 0 0 1px rgba(255, 255, 255, .9),
+    0 2px 4px rgba(120, 135, 160, .18);
+}
+.game-screen .rail-icon-btn {
+  color: #7a5a12;
+  background: linear-gradient(180deg, #fffef7 0%, #fcf1d2 44%, #f1db9f 78%, #e1c277 100%);
+  border: 1.5px solid #fffdf3;
+  box-shadow:
+    0 0 0 1.5px rgba(170, 124, 26, .6),
+    inset 0 2px 0 rgba(255, 255, 255, .96),
+    inset 0 -3px 5px rgba(160, 115, 30, .25),
+    0 4px 9px rgba(110, 80, 20, .25);
+}
+.game-screen .rail-icon-btn:hover { box-shadow: 0 0 0 1.5px rgba(170, 124, 26, .65), inset 0 2px 0 rgba(255, 255, 255, .96), 0 6px 12px rgba(110, 80, 20, .28); }
+
+/* --------------------------------------------------------- joker çubuğu */
+.game-screen .booster-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .99) 0%, rgba(247, 249, 252, .97) 50%, rgba(228, 234, 243, .97) 100%);
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .5),
+    inset 0 2px 0 #fff,
+    inset 0 -3px 8px rgba(150, 165, 190, .24),
+    0 14px 28px rgba(120, 135, 160, .24);
+}
+.game-screen .booster-plate {
+  background: radial-gradient(circle at 34% 24%, #ffffff 0%, #fbfcff 38%, #edf1f8 72%, #d8e0ec 100%);
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .45),
+    inset 0 2px 0 #fff,
+    inset 0 -4px 8px rgba(150, 165, 190, .26),
+    0 4px 10px rgba(120, 135, 160, .2);
+}
+.game-screen .booster:hover .booster-plate {
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .55),
+    inset 0 2px 0 #fff,
+    inset 0 -4px 8px rgba(150, 165, 190, .26),
+    0 0 14px rgba(232, 199, 102, .55),
+    0 6px 12px rgba(120, 135, 160, .22);
+}
+.game-screen .booster.active .booster-plate { animation: clBooster 1.3s ease-in-out infinite; }
+@keyframes clBooster {
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(201, 162, 39, .58),
+      0 0 24px rgba(232, 199, 102, .95),
+      0 8px 18px rgba(138, 104, 18, .28);
+  }
+}
+.game-screen .booster-count {
+  box-shadow: 0 2px 5px rgba(138, 104, 18, .32), inset 0 1.5px 0 rgba(255, 255, 255, .9);
+}
+
+/* --------------------------------------------------------------- toast */
+.toast {
+  color: #6b430e;
+  font-weight: 700;
+  letter-spacing: .01em;
+  background: linear-gradient(180deg, #fffefb 0%, #fdf4dc 55%, #f6e3b4 100%);
+  border: 1.5px solid #fffdf5;
+  box-shadow:
+    0 0 0 1px rgba(170, 124, 26, .55),
+    0 14px 30px rgba(120, 70, 40, .28),
+    inset 0 1.5px 0 #fff;
+}
+
+/* ------------------------------------------------- 320–350 px ince ayar
+   Dar ekranda bölüm adı kırpılmasın (2 satıra sarar), hedef çipleri
+   ikon + sayaç olarak dikey ve tam sığsın. */
+@media (max-width: 350px) {
+  .game-screen .gamebar { padding: 10px 10px 4px; gap: 5px; }
+  /* çok dar ekran: para kapsülü ve "BÖLÜM" etiketi çıkar, bölüm adı tek satırda kalır */
+  .game-screen .gamebar .game-pill.coins { display: none; }
+  .game-screen .gb-kicker { display: none; }
+  .game-screen .gamebar .icon-btn { width: 40px; height: 40px; min-width: 40px; }
+  .game-screen .gamebar-title { gap: 6px; }
+  .game-screen .gamebar .gb-name {
+    font-size: .8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .game-screen .gamebar .gb-name.long,
+  .game-screen .gamebar .gb-name.xlong { font-size: .74rem; }
+  .game-screen .game-pill { padding: 0 7px; height: 30px; font-size: .68rem; }
+  .game-screen .game-pill.lives { gap: 3px; }
+  .game-screen .game-pill.lives b { display: none; }
+  .game-screen .game-pill.lives .hearts { font-size: .62rem; }
+  .game-screen .gb-medal { width: 34px; height: 34px; }
+  .game-screen .gb-medal b { width: 26px; height: 26px; font-size: .78rem; }
+  .game-screen .goals-rail .goal { flex-direction: column; gap: 1px; padding: 3px 6px; }
+  .game-screen .goals-rail .goal-body { align-items: center; text-align: center; }
+  .game-screen .goals-rail .goal-body b { display: none; }
+  .game-screen .goals-rail .goal-bar { width: 28px; }
+  .game-screen .goals-rail .rail-icon-btn { width: 42px; height: 42px; }
+}
+
+/* hareket azaltma: dönen/akan ışıklar durur */
+@media (prefers-reduced-motion: reduce) {
+  .gb-medal::after, .game-screen .mv-ring, .game-screen #scoreBar::after,
+  .game-screen .ps-mark.on, .game-screen .booster.active .booster-plate { animation: none !important; }
+}
+}
+/* ------------------------------------------------- oyun içi pencereler (cila)
+   Harita/menülerde unity.css lake cilası var; oyun içinde (body.in-game)
+   açılan ayarlar, kazanma/kaybetme, dükkân ve yardım pencereleri de aynı
+   saray dilini konuşsun: sıcak krem zemin, altın çerçeve, saten düğmeler. */
+.in-game .overlay { padding: 16px; }
+.in-game .modal {
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, 0) 14%),
+    linear-gradient(168deg, #fffdf6 0%, #fbf3dd 40%, #f4e6c2 76%, #e8d6a8 100%);
+  border: 2px solid #fff8e2;
+  box-shadow:
+    0 0 0 2px rgba(160, 118, 30, .75),
+    0 0 0 6px rgba(255, 255, 255, .72),
+    0 0 0 7.5px rgba(201, 162, 39, .82),
+    0 26px 60px rgba(20, 30, 24, .48),
+    inset 0 2px 0 #fff,
+    inset 0 -8px 18px rgba(120, 82, 22, .16);
+}
+.in-game .modal::before { border-color: rgba(201, 162, 39, .42); }
+.in-game .modal .modal-x {
+  background: radial-gradient(circle at 34% 26%, #fff7d9 0%, #f9d77c 40%, #e0aa3c 72%, #b07f22 100%);
+  border: 2px solid #fff6dc;
+  box-shadow: 0 0 0 1.5px rgba(160, 118, 30, .85), 0 3px 0 rgba(90, 60, 14, .4), inset 0 2px 0 #fff;
+  color: #5a3f0c;
+}
+.in-game .modal .menu-badge {
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #fff4cf 32%, #f4cf6a 66%, #d39a2a 100%);
+  border: 2px solid #fffbe8;
+  box-shadow:
+    0 0 0 2px rgba(160, 118, 30, .75),
+    inset 0 3px 0 rgba(255, 255, 255, .95),
+    inset 0 -6px 10px rgba(120, 82, 22, .32),
+    0 5px 0 rgba(90, 60, 14, .35),
+    0 10px 16px rgba(70, 48, 12, .3);
+}
+.in-game .modal .set-row,
+.in-game .modal .shop-row,
+.in-game .modal .stat,
+.in-game .modal .kutu,
+.in-game .modal .meta-card {
+  background: linear-gradient(180deg, #fffef8 0%, #fdf3da 55%, #f3e3bc 100%);
+  border: 1.5px solid #fff6dc;
+  box-shadow:
+    0 0 0 1px rgba(160, 118, 30, .45),
+    inset 0 1px 0 #fff,
+    inset 0 -2px 4px rgba(120, 82, 22, .14),
+    0 3px 0 rgba(90, 60, 14, .22),
+    0 6px 10px rgba(70, 48, 12, .14);
+}
+.in-game .modal .btn.soft {
+  color: #5c4a22;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf5e6 55%, #efe1bf 100%);
+  border: 1.5px solid #fff9ea;
+  box-shadow:
+    0 0 0 1px rgba(160, 118, 30, .45),
+    inset 0 2px 0 #fff,
+    inset 0 -2px 0 rgba(140, 110, 50, .3),
+    0 4px 0 rgba(150, 120, 60, .45),
+    0 8px 12px rgba(90, 60, 20, .16);
+  text-shadow: 0 1px 0 #fff;
+}
+.in-game .modal .btn.soft:hover { filter: brightness(1.03); }
+.in-game .modal .btn.soft:active { transform: translateY(3px); box-shadow: 0 0 0 1px rgba(160, 118, 30, .45), inset 0 2px 4px rgba(90, 60, 20, .25), 0 1px 0 rgba(150, 120, 60, .45); }
+.in-game .modal .btn.soft.wide {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #ffffff 0%, #fbf4e2 52%, #ecdcb6 100%);
+  color: #5c4a22;
+}
+.in-game .modal .btn.wide {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #ffe58a 0%, #f8cf5e 36%, #e2a52f 74%, #b97a14 100%);
+  color: #4a3606;
+  box-shadow:
+    0 0 0 1.5px rgba(120, 80, 14, .7),
+    inset 0 2px 0 rgba(255, 255, 255, .95),
+    inset 0 -4px 0 rgba(120, 76, 12, .45),
+    0 5px 0 #8a5a10,
+    0 10px 16px rgba(90, 55, 10, .38);
+  text-shadow: 0 1px 0 rgba(255, 250, 230, .7);
+  transition: transform .1s ease, box-shadow .1s ease, filter .1s ease;
+}
+.in-game .modal .btn.wide:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 1.5px rgba(120, 80, 14, .7),
+    inset 0 2px 4px rgba(90, 55, 10, .4),
+    0 1px 0 #8a5a10,
+    0 3px 5px rgba(90, 55, 10, .3);
+  filter: brightness(.97);
+}
+.in-game .modal .btn.reward.wide {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #b6f29a 0%, #6bd35a 36%, #35a844 74%, #1d7a33 100%);
+  color: #0c3a18;
+  text-shadow: 0 1px 0 rgba(230, 255, 220, .55);
+  box-shadow:
+    0 0 0 1.5px rgba(20, 90, 36, .75),
+    inset 0 2px 0 rgba(255, 255, 255, .85),
+    inset 0 -4px 0 rgba(16, 80, 30, .45),
+    0 5px 0 #17602a,
+    0 0 26px rgba(120, 230, 110, .6),
+    0 10px 16px rgba(20, 70, 30, .35);
+}
+.in-game .modal .btn.ghost,
+.in-game .modal .btn.ghost.wide,
+.in-game .modal .btn.ghost.wide:active {
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: #7a6a48;
+  transform: none;
+  filter: none;
+  border-color: rgba(150, 130, 90, .45);
+}
+.in-game .modal .btn.ghost.wide:hover { background: rgba(255, 250, 236, .6); filter: none; }
+.in-game .modal h2 { color: var(--gold-deep); }
+.in-game .modal .eyebrow { color: #9a7a2c; }
+.in-game .modal .lede { color: #6d5a36; }
