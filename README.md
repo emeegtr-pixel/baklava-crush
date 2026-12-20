@@ -60,6 +60,10 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   perdesi (parşömen + Nida'nın öğüdü); diyarın son bölümünü bitirince
   "parşömen toplandı" töreni; haritadaki **Hikâye** düğmesiyle 10 parşömen,
   karakterler ve ilerleme gösterilen **Hikâye Defteri** (`js/story.js`).
+  Her yüzeyin kendi tasarımı var: önsöz gece kadifesi masal kitabı (illüstrasyonlu
+  sayfalar), diyarda ahşap rulolu parşömen + o diyarın tablosu + perdeye özel
+  renk ve mühür (10 farklı renk/amblem), kapanışta renkli berat (finalde altın
+  ışınlar), defterde deri kaplı kitap + parşömen rafı + renkli portreler.
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
   5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
   tulumba, revani.
