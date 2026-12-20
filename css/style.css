@@ -3595,3 +3595,235 @@ button { font-family: inherit; }
 .in-game .modal h2 { color: var(--gold-deep); }
 .in-game .modal .eyebrow { color: #9a7a2c; }
 .in-game .modal .lede { color: #6d5a36; }
+
+/* ==========================================================================
+   BÖLÜM 1 EĞİTİMİ & ŞENLİK ÇARPANI (js/tutorial.js · js/data.js)
+   --------------------------------------------------------------------------
+   • .tut-card  : tahtanın üstünde koç kartı (3 adım, "Atla" düğmesi)
+   • .tut-hint  : ışıldayan hamle — iki karo altın kesikli halka + zıplama
+   • .sb-boost  : puan bandındaki "×2,5 ŞENLİK" rozeti (ilk 20 bölüm)
+   • .float-score.boost : şenlikli puan baloncuğu (sıcak kehribar)
+   ========================================================================== */
+
+/* ------------------------------------------------------------ koç kartı */
+.tut-card {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto 8px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 9px 9px 11px;
+  border-radius: 18px;
+  text-align: left;
+  color: #fff7e4;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(170deg, #7d4b10 0%, #63380a 55%, #4a2906 100%);
+  border: 2px solid #ffdf94;
+  box-shadow:
+    0 0 0 1.5px rgba(40, 22, 4, .85),
+    0 0 0 5px rgba(255, 224, 150, .22),
+    0 14px 30px rgba(20, 12, 4, .5),
+    inset 0 1px 0 rgba(255, 240, 200, .35);
+}
+.tut-card[hidden] { display: none; }
+.tut-card.pop { animation: tutPop .36s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes tutPop {
+  0% { transform: translateY(-14px) scale(.94); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.tut-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  color: #5c3806;
+  background: radial-gradient(circle at 34% 26%, #fffdf2 0%, #ffe6a3 42%, #f0b94a 78%, #c4881e 100%);
+  border: 2px solid #fff6dc;
+  box-shadow: 0 0 0 1.5px rgba(120, 70, 10, .7), inset 0 2px 0 rgba(255, 255, 255, .9), 0 3px 6px rgba(20, 10, 2, .4);
+  animation: tutIcoPulse 1.6s ease-in-out infinite;
+}
+.tut-ico .ui-ic { width: 20px; height: 20px; display: block; }
+@keyframes tutIcoPulse { 50% { transform: scale(1.08); } }
+.tut-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tut-kicker { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tut-kicker b {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #4a2c05;
+  background: linear-gradient(180deg, #ffeeb8 0%, #f3c65a 100%);
+  border: 1px solid #fff6dc;
+  box-shadow: 0 1px 2px rgba(20, 10, 2, .35);
+  font-variant-numeric: tabular-nums;
+}
+.tut-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #ffdf94;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tut-text { font-size: 11.5px; line-height: 1.38; color: #fff7e4; font-weight: 500; }
+.tut-skip {
+  flex: none;
+  align-self: stretch;
+  min-width: 46px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff3d6;
+  background: rgba(255, 240, 200, .12);
+  border: 1.5px solid rgba(255, 226, 160, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+  transition: transform .12s ease, background .12s ease;
+}
+.tut-skip:hover { background: rgba(255, 240, 200, .22); }
+.tut-skip:active { transform: scale(.94); }
+
+/* -------------------------------------------------- ışıldayan hamle karosu */
+.tile.tut-hint { z-index: 5; }
+.tile.tut-hint::after {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border-radius: 22%;
+  pointer-events: none;
+  border: 3px dashed rgba(255, 214, 96, .98);
+  box-shadow:
+    0 0 0 2px rgba(255, 250, 232, .92),
+    0 0 18px rgba(255, 198, 74, .95),
+    inset 0 0 14px rgba(255, 216, 120, .6);
+  animation: tutRing 1.1s ease-in-out infinite;
+}
+.tile.tut-hint img { animation: tutBob 1.1s ease-in-out infinite; }
+@keyframes tutRing {
+  0%, 100% { transform: scale(1); opacity: .96; }
+  50% { transform: scale(1.07); opacity: .68; }
+}
+@keyframes tutBob {
+  0%, 100% { transform: scale(1.04); }
+  50% { transform: scale(1.13); }
+}
+
+/* ------------------------------------------------- şenlik çarpanı rozeti */
+.sb-boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 4px 0 auto;
+  padding: 1px 6px 1px 6px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: .01em;
+  color: #5c2a05;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff4c8 0%, #ffd166 55%, #f2a92e 100%);
+  border: 1px solid #fff8e4;
+  box-shadow: 0 0 0 1px rgba(170, 96, 10, .6), 0 2px 5px rgba(120, 70, 10, .22);
+  animation: boostGlow 2.2s ease-in-out infinite;
+  font-variant-numeric: tabular-nums;
+}
+.sb-boost[hidden] { display: none; }
+.sb-boost i {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 8px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .82;
+}
+@keyframes boostGlow {
+  50% { box-shadow: 0 0 0 1px rgba(170, 96, 10, .6), 0 0 11px rgba(255, 200, 90, .95), 0 2px 5px rgba(120, 70, 10, .22); }
+}
+.float-score.boost {
+  color: #a8530c;
+  text-shadow: 0 1px 0 #fff, 0 0 4px #fff, 0 0 16px rgba(255, 196, 90, .98), 0 2px 4px rgba(120, 60, 16, .32);
+}
+
+/* eğitim açıkken tahta, koç kartıyla birlikte ekrana sığsın */
+body.tut-on .board-frame { width: min(100%, 540px, calc(100dvh - 372px)); }
+body.tut-on .board-caption { height: 22px; }
+/* yerel kabuk (ios.css) tahtayı kendi formülüyle sınırlar; eğitimde koç kartının
+   yerini de düşür (özgüllük ios.css kurallarından yüksek) */
+html.native-app body.tut-on .game-screen .board-frame { width: min(100%, 560px, calc(100dvh - 312px - var(--sat) - var(--sab))); }
+/* kısa ekranlar (iPhone SE/mini, küçük Android): tahta genişlikle sınırlı kalır,
+   koç kartı aşağı ittiği için tahtayı kart boyu kadar daralt */
+@media (max-height: 760px) {
+  html.native-app body.tut-on .game-screen .board-frame { width: min(calc(100% - 68px), 560px, calc(100dvh - 292px - var(--sat) - var(--sab))); }
+}
+@media (max-height: 700px) {
+  body.tut-on .board-frame { width: min(100%, 540px, calc(100dvh - 344px)); }
+  html.native-app body.tut-on .game-screen .board-frame { width: min(calc(100% - 68px), 560px, calc(100dvh - 292px - var(--sat) - var(--sab))); }
+  .tut-card { padding-top: 7px; padding-bottom: 7px; margin-bottom: 5px; }
+  .tut-ico { width: 32px; height: 32px; }
+  .tut-ico .ui-ic { width: 17px; height: 17px; }
+  .tut-text { font-size: 10.5px; line-height: 1.32; }
+}
+
+/* ------------------------------------------------- web (telefon genişliği)
+   Yerel kabukta ikincil üst bar düğmeleri gizlenip tek dişliye (ayarlar)
+   indirgeniyor; web sürümünde de dar ekranda aynısı geçerli — böylece üst bar
+   taşmıyor, yardım/ses/anlatıcı ayarlar penceresinden erişiliyor. */
+@media (max-width: 640px) {
+  /* dekoratif yapraklar taşsa da yatay kaydırma çubuğu doğmasın */
+  body.in-game { overflow-x: clip; }
+  html:not(.native-app) .game-screen #shopBtn,
+  html:not(.native-app) .game-screen #helpBtn,
+  html:not(.native-app) .game-screen #voiceBtnGame,
+  html:not(.native-app) .game-screen #soundBtnGame { display: none; }
+  html:not(.native-app) .game-screen #gameSettingsBtn { display: grid; }
+  html:not(.native-app) .game-screen .game-pill.lives b { display: none; }
+  html:not(.native-app) .game-screen .gamebar-actions { gap: 5px; }
+}
+/* "Bölümü Yeniden Başlat" tek sütun düzende simge düğmesi olur (yerel kabuktaki gibi) */
+@media (max-width: 860px) {
+  html:not(.native-app) .game-screen .goals-rail .btn.small {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    min-height: 0;
+    padding: 0;
+    font-size: 0;
+    border-radius: 13px;
+  }
+  html:not(.native-app) .game-screen .goals-rail .btn.small .btn-ic { margin: 0; width: 20px; height: 20px; display: grid; }
+  html:not(.native-app) .game-screen .goals-rail .btn.small .btn-ic .ui-ic { width: 20px; height: 20px; }
+  html:not(.native-app) .game-screen .goals-rail { align-items: center; }
+}
+
+/* ------------------------------------------ bölüm penceresi: eğitim satırı */
+.ls-diff.ls-tut-badge { display: inline-flex; align-items: center; gap: 3px; color: #7a4a08; background: linear-gradient(180deg, #fff2c2, #f5cf6e); border-color: rgba(170, 110, 20, .6); }
+.ls-diff.ls-tut-badge .ui-ic { width: 12px; height: 12px; display: block; }
+.ls-tut-row .ls-meta { white-space: normal; text-align: right; line-height: 1.35; }
+
+/* ------------------------------------------------------ dar ekran (≤350) */
+@media (max-width: 350px) {
+  .tut-card { gap: 8px; padding: 8px 7px 8px 8px; border-radius: 16px; }
+  .tut-ico { width: 32px; height: 32px; }
+  .tut-ico .ui-ic { width: 17px; height: 17px; }
+  .tut-text { font-size: 10.5px; }
+  .tut-title { font-size: 10px; letter-spacing: .06em; }
+  .tut-skip { min-width: 42px; padding: 0 7px; font-size: 9px; }
+  .sb-boost { margin-right: 2px; padding: 1px 5px; }
+  .sb-boost i { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-card.pop, .tut-ico, .tile.tut-hint::after, .tile.tut-hint img, .sb-boost { animation: none !important; }
+}

@@ -141,8 +141,52 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check('Defter kapatıldı', !(await overlayOpen()));
   await page.click('.lvl[data-level="1"] .lvl-btn');
   await page.waitForFunction(() => document.querySelector('.modal.level'), null, { timeout: 4000 });
-  check('Bölüm penceresi açıldı', (await modalText()).includes('Bölümü Başlat'));
-  check('Başlangıç jokeri seçimi gösteriliyor', await page.evaluate(() => document.querySelectorAll('.pre-boost').length > 0));
+  const sheet1 = await modalText();
+  check('Bölüm 1 penceresi: Eğitim rozeti + "Bölümü Başlat"', sheet1.includes('Bölümü Başlat') && sheet1.includes('Eğitim') && !(await page.evaluate(() => document.querySelectorAll('.pre-boost').length)), '');
+  await page.click('#lsStart');
+  await page.waitForFunction(() => document.body.classList.contains('in-game') && document.querySelectorAll('.tile').length > 0, null, { timeout: 6000 });
+  await sleep(800);
+  const g1 = await page.evaluate(() => {
+    const A = window.BaklavaApp, b = A.state.board;
+    let n = 0; for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++) if (b.playable(r, c)) n++;
+    const br = document.getElementById('board').getBoundingClientRect();
+    return { tiles: document.querySelectorAll('.tile').length, expect: n, rows: b.rows, cols: b.cols, boardW: Math.round(br.width), fits: br.width <= innerWidth && br.height <= innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth };
+  });
+  check('Bölüm 1 tahtası kuruldu (7×7, karo sayısı = oynanabilir hücre)', g1.tiles === g1.expect && g1.tiles === 49, JSON.stringify(g1));
+  check('Tahta ekrana sığıyor (430×932)', g1.fits && g1.sw <= g1.iw, 'sw=' + g1.sw);
+
+  /* ---------------- A2) Bölüm 1 eğitimi + şenlik çarpanı ---------------- */
+  console.log('\nA2) Bölüm 1 eğitimi (koç kartı, ışıldayan hamleler) & şenlik çarpanı');
+  const readTut = () => page.evaluate(() => {
+    const A = window.BaklavaApp, s = A.state;
+    const card = document.getElementById('tutorialCard');
+    const hints = Array.from(document.querySelectorAll('.tile.tut-hint')).map((e) => [+e.dataset.r, +e.dataset.c]);
+    const specials = [];
+    for (let r = 0; r < s.board.rows; r++) for (let c = 0; c < s.board.cols; c++) { const x = s.board.grid[r][c]; if (x && x.special) specials.push(x.special); }
+    const boost = document.getElementById('scoreBoost');
+    return { hidden: card.hidden, step: document.getElementById('tutStep').textContent, title: document.getElementById('tutTitle').textContent, hints, specials, moves: s.moves, score: s.score, shown: document.getElementById('scoreVal').textContent, boostHidden: boost.hidden, boostTxt: boost.textContent, done: s.tutorialDone, tutOn: document.body.classList.contains('tut-on') };
+  });
+  let tut = await readTut();
+  check('Koç kartı açık: 1/3 "Eşleştir", iki ışıldayan karo (2,2) ve (3,2)', !tut.hidden && tut.step === '1 / 3' && tut.title === 'Eşleştir' && tut.hints.length === 2 && tut.hints.some((h) => h[0] === 3 && h[1] === 2) && tut.hints.some((h) => h[0] === 2 && h[1] === 2), JSON.stringify(tut.hints));
+  check('Şenlik rozeti: ×2,5 görünür, hedef 13.600', !tut.boostHidden && /×2,5/.test(tut.boostTxt) && (await page.evaluate(() => /13\.600/.test(document.getElementById('scoreSub').textContent))), tut.boostTxt);
+  await tap(tut.hints[0][0], tut.hints[0][1]); await sleep(80); await tap(tut.hints[1][0], tut.hints[1][1]);
+  await sleep(450);
+  await waitIdle();
+  tut = await readTut();
+  check('Dörtlü yapıldı: Şerbet Fıskiyesi (satır) doğdu, koç 3/3\'e geçti', tut.specials.includes('row') && tut.step === '3 / 3' && tut.title.startsWith('Özel Tatlıyı') && tut.hints.length === 2, JSON.stringify({ specials: tut.specials, step: tut.step, hints: tut.hints }));
+  check('İlk hamle çarpanlı puan: 675 = 270 × 2,5; sayaçta görünür', tut.score === 675 && tut.shown === '675', tut.score + ' / ' + tut.shown);
+  await tap(tut.hints[0][0], tut.hints[0][1]); await sleep(80); await tap(tut.hints[1][0], tut.hints[1][1]);
+  await sleep(600);
+  await waitIdle(15000);
+  await sleep(4200);
+  tut = await readTut();
+  check('Özel tatlı kullanıldı: satır süpürüldü, puan katlandı, eğitim bitti', tut.specials.length === 0 && tut.score === 3300 && tut.shown === '3.300' && tut.hidden && tut.done === true && tut.tutOn === false, JSON.stringify({ score: tut.score, shown: tut.shown, hidden: tut.hidden, done: tut.done, tutOn: tut.tutOn }));
+  check('Eğitim bitince kart kapandı ve ipucu kalmadı', tut.hints.length === 0);
+
+  /* ------------- A3) Bölüm 2: başlangıç jokeri seçimi (eğitim dışı) ------------- */
+  await page.evaluate(() => { const A = window.BaklavaApp; A.closeModal(); A.state.lives = 5; A.state.unlocked = Math.max(A.state.unlocked, 2); A.Map.show(); A.Map.openLevel(2); });
+  await page.waitForFunction(() => document.querySelector('.modal.level'), null, { timeout: 4000 });
+  check('Bölüm 2 penceresinde başlangıç jokeri seçimi var', await page.evaluate(() => document.querySelectorAll('.pre-boost').length > 0));
   const pre = await page.evaluate(() => {
     const A = window.BaklavaApp;
     const btn = document.querySelector('.pre-boost:not(.empty)');
@@ -150,25 +194,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const id = btn.dataset.pre;
     const before = A.state.inventory[id] || 0;
     btn.click();
-    return { id, before, sel: btn.classList.contains('sel'), hint: document.getElementById('preHint').textContent, cfgMoves: A.D.generateLevel(1).moves };
+    return { id, before, sel: btn.classList.contains('sel'), cfgMoves: A.D.generateLevel(2).moves };
   });
   if (pre) {
     await sleep(150);
     await page.click('#lsStart');
     await sleep(950);
-    const preAfter = await page.evaluate((id) => { const s = window.BaklavaApp.state; return { inv: s.inventory[id] || 0, moves: s.moves, mode: s.boosterMode }; }, pre.id);
+    const preAfter = await page.evaluate((id) => { const s = window.BaklavaApp.state; return { inv: s.inventory[id] || 0, moves: s.moves, mode: s.boosterMode, tutHidden: document.getElementById('tutorialCard').hidden, tutOn: document.body.classList.contains('tut-on') }; }, pre.id);
     check('Başlangıç jokeri seçildi ve uygulandı', pre.sel && (pre.id === 'kahve' ? preAfter.moves === pre.cfgMoves + 3 : preAfter.inv === pre.before - 1), JSON.stringify({ pre, preAfter }));
-  } else { await page.click('#lsStart'); }
-  await page.waitForFunction(() => document.body.classList.contains('in-game') && document.querySelectorAll('.tile').length > 0, null, { timeout: 6000 });
-  await sleep(700);
-  const g1 = await page.evaluate(() => {
-    const A = window.BaklavaApp, b = A.state.board;
-    let n = 0; for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++) if (b.playable(r, c)) n++;
-    const br = document.getElementById('board').getBoundingClientRect();
-    return { tiles: document.querySelectorAll('.tile').length, expect: n, rows: b.rows, cols: b.cols, boardW: Math.round(br.width), fits: br.width <= innerWidth && br.height <= innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth };
-  });
-  check('Bölüm 1 tahtası kuruldu (karo sayısı = oynanabilir hücre)', g1.tiles === g1.expect && g1.tiles > 0, JSON.stringify(g1));
-  check('Tahta ekrana sığıyor (430×932)', g1.fits && g1.sw <= g1.iw, 'sw=' + g1.sw);
+    check('Bölüm 2\'de eğitim kartı yok', preAfter.tutHidden && !preAfter.tutOn);
+  } else check('Dolu başlangıç jokeri bulundu', false, 'yok');
+  await sleep(600);
 
   /* ---------------------------------------------------- B) oynanış */
   console.log('\nB) Oynanış: hamle, geçersiz hamle, geri al, karıştır, joker, ayarlar, yardım, kombolar');
@@ -529,6 +565,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   } catch (e) { offlineDetail = e.message.slice(0, 90); }
   await ctx.setOffline(false).catch(() => {});
   check('Çevrimdışı açılış (SW önbelleği)', offlineOk, offlineDetail);
+  /* web sürümü duyarlı: 375 & 768'de oyun ekranı taşmasın (üst bar, yeniden başlat) */
+  for (const [w, h] of [[375, 667], [768, 1024]]) {
+    await web.setViewportSize({ width: w, height: h });
+    await web.evaluate(() => {
+      const A = window.BaklavaApp;
+      A.closeModal(); A.el.welcomeScreen.classList.add('hidden');
+      A.state.lives = 5; A.state.tutorialDone = true; A.state.unlocked = Math.max(A.state.unlocked || 1, 2);
+      A.startLevel(2);
+    });
+    await sleep(900);
+    const wr = await web.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+    check('Web ' + w + '×' + h + ' oyun ekranı taşmıyor', wr.sw <= wr.iw + 1, JSON.stringify(wr));
+  }
   await web.close();
 
   await browser.close();

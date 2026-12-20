@@ -41,6 +41,7 @@
     startedAt: 0,
     seenIntro: false,
     seenWelcome: false,
+    tutorialDone: false,      /* Bölüm 1 eğitimi tamamlandı mı (js/tutorial.js) */
     totalStars: 0,
     dailyGift: null,          /* 'YYYY-M-D' — günlük ödül alındı mı */
     bonusUnlocked: {},        /* bonusId → true */
@@ -109,6 +110,7 @@
       if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (d.seenIntro) s.seenIntro = true;
       if (d.seenWelcome) s.seenWelcome = true;
+      if (d.tutorialDone) s.tutorialDone = true;
       if (d.unlocked) s.unlocked = Math.max(d.unlocked, d.level || 1);
       s.unlocked = Math.min(500, Math.max(s.unlocked, s.level));
       if (typeof d.totalStars === 'number') s.totalStars = d.totalStars;
@@ -140,6 +142,7 @@
         bonusStars: s.bonusStars,
         seenIntro: s.seenIntro,
         seenWelcome: s.seenWelcome,
+        tutorialDone: s.tutorialDone,
         totalStars: s.totalStars,
         savedAt: Date.now()
       }));
@@ -1117,7 +1120,13 @@
     }
     var sc = A.$('scoreVal');
     if (sc) {
-      var prevShown = A._shownScore == null ? s.score : A._shownScore;
+      if (A._shownScore == null) {
+        /* yeni tahta: sayaç doğrudan başlangıç puanına oturur */
+        A._shownScore = s.score;
+        A._lastScore = s.score;
+        sc.textContent = A.fmt(s.score);
+      }
+      var prevShown = A._shownScore;
       if (s.score !== prevShown) {
         /* puan sayacı hedefe kısa bir yumuşama ile akar (hızlı ama okunur) */
         A._shownScore = s.score;
@@ -1153,6 +1162,23 @@
     var glist = cfg.goalList || [];
     for (var gi = 0; gi < glist.length; gi++) {
       if (glist[gi].type === 'score') { wantScore = true; break; }
+    }
+    /* Şenlik çarpanı rozeti: ilk 20 bölümde puanlar katsayıyla gelir */
+    var boostEl = A.$('scoreBoost');
+    if (boostEl) {
+      var bm = (!cfg.bonus && !cfg.challenge && cfg.boost > 1) ? cfg.boost : 1;
+      if (bm > 1) {
+        boostEl.hidden = false;
+        var bt = '×' + String(bm).replace('.', ',');
+        if (boostEl.dataset.mult !== bt) {
+          boostEl.dataset.mult = bt;
+          boostEl.innerHTML = '<span aria-hidden="true">' + bt + '</span><i>Şenlik</i>';
+          boostEl.setAttribute('title', 'Şenlik çarpanı: bu bölümde kazandığın her puan ' + bt + ' katına çıkar.');
+        }
+      } else {
+        boostEl.hidden = true;
+        boostEl.dataset.mult = '';
+      }
     }
     var bar = A.$('scoreBar');
     var sc2 = A.$('scoreSub');

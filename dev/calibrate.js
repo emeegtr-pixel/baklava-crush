@@ -1,13 +1,13 @@
 /* ==========================================================================
-   dev/calibrate.js — hedef başına GERÇEK hamle maliyetini ölçer
+   dev/calibrate.js â€” hedef baÅŸÄ±na GERÃ‡EK hamle maliyetini Ã¶lÃ§er
    --------------------------------------------------------------------------
-   Motorun denge modeli (COST sabitleri) bu araçla kalibre edilir: aynı
-   tahtada yalnızca jöle sayısını değiştirip, referans oyuncunun kaç hamlede
-   bitirdiğini ölçer. Böylece "1 jöle kaç hamle eder" sorusu tahmin değil
-   ölçüm olur.
+   Motorun denge modeli (COST sabitleri) bu araÃ§la kalibre edilir: aynÄ±
+   tahtada yalnÄ±zca jÃ¶le sayÄ±sÄ±nÄ± deÄŸiÅŸtirip, referans oyuncunun kaÃ§ hamlede
+   bitirdiÄŸini Ã¶lÃ§er. BÃ¶ylece "1 jÃ¶le kaÃ§ hamle eder" sorusu tahmin deÄŸil
+   Ã¶lÃ§Ã¼m olur.
 
-   Kullanım:
-     node dev/calibrate.js               (jöle 3..12, full/9x9)
+   KullanÄ±m:
+     node dev/calibrate.js               (jÃ¶le 3..12, full/9x9)
      node dev/calibrate.js --kind=chain
      node dev/calibrate.js --shape=towers
    ========================================================================== */
@@ -42,8 +42,8 @@ function cloneBoard(b) {
   return nb;
 }
 
-/* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
-   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
+/* JÃ¶le Ä°LERLEMESÄ°: hedef sayÄ±sÄ± yalnÄ±zca katman sÄ±fÄ±rlanÄ±nca dÃ¼ÅŸer;
+   oyun orta ilerlemeyi gÃ¶remez. Bot iÃ§in katman toplamÄ±nÄ± kullanÄ±yoruz. */
 function jellyLayers(b) {
   var sum = 0;
   Object.keys(b.jellyMap || {}).forEach(function (k) { sum += b.jellyMap[k] || 0; });
@@ -68,7 +68,7 @@ function applyMove(nb, p) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
       const cell = nb.grid[sp.r] && nb.grid[sp.r][sp.c];
@@ -99,7 +99,7 @@ function candidates(b) {
   return out;
 }
 
-/* Verilen tahtayı `cap` hamleye kadar oyna. Hedef doldu mu? */
+/* Verilen tahtayÄ± `cap` hamleye kadar oyna. Hedef doldu mu? */
 function play(board, cfg, cap, seed) {
   const b = board;
   b.rnd = quietRnd(seed);
@@ -185,10 +185,10 @@ for (let count = 3; count <= maxCount; count++) {
   }
   const avg = needs.reduce((a, b) => a + b, 0) / needs.length;
   rowsOut.push({ count: count, avg: avg, needs: needs });
-  console.log(kind + ' ' + count + ' → ' + avg.toFixed(1) + ' hamle  ' + JSON.stringify(needs));
+  console.log(kind + ' ' + count + ' â†’ ' + avg.toFixed(1) + ' hamle  ' + JSON.stringify(needs));
 }
 
-/* Doğrusal eğim: hamle = a * adet + b (maliyet modeline girdi) */
+/* DoÄŸrusal eÄŸim: hamle = a * adet + b (maliyet modeline girdi) */
 const n = rowsOut.length;
 const sx = rowsOut.reduce((s, r) => s + r.count, 0);
 const sy = rowsOut.reduce((s, r) => s + r.avg, 0);
@@ -196,5 +196,5 @@ const sxy = rowsOut.reduce((s, r) => s + r.count * r.avg, 0);
 const sxx = rowsOut.reduce((s, r) => s + r.count * r.count, 0);
 const a = (n * sxy - sx * sy) / (n * sxx - sx * sx);
 const b0 = (sy - a * sx) / n;
-console.log('\neğim: hamle ≈ ' + a.toFixed(2) + ' × adet + ' + b0.toFixed(1) +
-  '   (sabit maliyet önerisi: ' + a.toFixed(2) + ')');
+console.log('\neÄŸim: hamle â‰ˆ ' + a.toFixed(2) + ' Ã— adet + ' + b0.toFixed(1) +
+  '   (sabit maliyet Ã¶nerisi: ' + a.toFixed(2) + ')');

@@ -1,17 +1,17 @@
 /* ==========================================================================
-   dev/tune.js — bölüm zorluğunu KALİBRE eder
+   dev/tune.js â€” bÃ¶lÃ¼m zorluÄŸunu KALÄ°BRE eder
    --------------------------------------------------------------------------
-   dev/balance.js "hızlı, kaba" bir oyuncuyu taklit eder (anlık kazanç).
-   Bu araç daha güçlü bir "referans oyuncu" kullanır: her aday hamleyi
-   tahtanın kopyasında TAM kaskadıyla oynatır, hedef ilerlemesine göre
-   en iyisini seçer. İnsan oyuncuya daha yakındır.
+   dev/balance.js "hÄ±zlÄ±, kaba" bir oyuncuyu taklit eder (anlÄ±k kazanÃ§).
+   Bu araÃ§ daha gÃ¼Ã§lÃ¼ bir "referans oyuncu" kullanÄ±r: her aday hamleyi
+   tahtanÄ±n kopyasÄ±nda TAM kaskadÄ±yla oynatÄ±r, hedef ilerlemesine gÃ¶re
+   en iyisini seÃ§er. Ä°nsan oyuncuya daha yakÄ±ndÄ±r.
 
-   Çıktı: her bölüm için mevcut hamle sayısıyla kazanılıp kazanılmadığı;
-   kazanılmıyorsa kaç hamle gerektiği (öneri olarak).
-   Böylece elle yazılmış 50 bölüm de üreteç de aynı ölçütle denetlenir.
+   Ã‡Ä±ktÄ±: her bÃ¶lÃ¼m iÃ§in mevcut hamle sayÄ±sÄ±yla kazanÄ±lÄ±p kazanÄ±lmadÄ±ÄŸÄ±;
+   kazanÄ±lmÄ±yorsa kaÃ§ hamle gerektiÄŸi (Ã¶neri olarak).
+   BÃ¶ylece elle yazÄ±lmÄ±ÅŸ 50 bÃ¶lÃ¼m de Ã¼reteÃ§ de aynÄ± Ã¶lÃ§Ã¼tle denetlenir.
 
-   Kullanım:
-     node dev/tune.js                (1-50 şablonlar + 51-500 örnek)
+   KullanÄ±m:
+     node dev/tune.js                (1-50 ÅŸablonlar + 51-500 Ã¶rnek)
      node dev/tune.js --from=1 --to=50
      node dev/tune.js --all
    ========================================================================== */
@@ -35,7 +35,7 @@ function arg(name, def) {
   return hit ? hit.split('=')[1] : def;
 }
 
-/* Karoların tümünü kopyala: simülasyon gerçek tahtayı bozmasın. */
+/* KarolarÄ±n tÃ¼mÃ¼nÃ¼ kopyala: simÃ¼lasyon gerÃ§ek tahtayÄ± bozmasÄ±n. */
 function cloneBoard(B, b) {
   const nb = Object.create(B.prototype);
   nb.cfg = b.cfg;
@@ -53,10 +53,10 @@ function cloneBoard(B, b) {
   return nb;
 }
 
-/* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
-   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
-/* Temizlenen hücrelerden kaçı kalan jöleye komşu? Bot için 'bölgeye
-   yönelme' işareti: jöle hücresini doğrudan vuramasa da çevresinde oynar. */
+/* JÃ¶le Ä°LERLEMESÄ°: hedef sayÄ±sÄ± yalnÄ±zca katman sÄ±fÄ±rlanÄ±nca dÃ¼ÅŸer;
+   oyun orta ilerlemeyi gÃ¶remez. Bot iÃ§in katman toplamÄ±nÄ± kullanÄ±yoruz. */
+/* Temizlenen hÃ¼crelerden kaÃ§Ä± kalan jÃ¶leye komÅŸu? Bot iÃ§in 'bÃ¶lgeye
+   yÃ¶nelme' iÅŸareti: jÃ¶le hÃ¼cresini doÄŸrudan vuramasa da Ã§evresinde oynar. */
 function nearJelly(b, keys) {
   var near = 0;
   for (var i = 0; i < keys.length; i++) {
@@ -92,7 +92,7 @@ function quietRnd(seed) {
   };
 }
 
-/* Hamleyi oyna, kaskadı bitir. Döndürür: kazanç özeti. */
+/* Hamleyi oyna, kaskadÄ± bitir. DÃ¶ndÃ¼rÃ¼r: kazanÃ§ Ã¶zeti. */
 function applyMove(nb, p) {
   nb.swap(p.a, p.b);
   let res = nb.resolve([p.a, p.b]);
@@ -101,7 +101,7 @@ function applyMove(nb, p) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     near += nearJelly(nb, Object.keys(res.clear));
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
@@ -133,7 +133,7 @@ function candidates(b) {
   return out;
 }
 
-/* Referans oyuncu: hamle sayısı sınırlı, hedef odaklı. */
+/* Referans oyuncu: hamle sayÄ±sÄ± sÄ±nÄ±rlÄ±, hedef odaklÄ±. */
 function playReference(D, B, level, movesOverride, seed) {
   const cfg = D.generateLevel(level);
   const b = new B(cfg, D.sweetsForLevel(cfg), seed >>> 0);
@@ -149,8 +149,8 @@ function playReference(D, B, level, movesOverride, seed) {
     let best = null, bestScore = -1e9;
     for (const p of cs) {
       const nb = cloneBoard(B, b);
-      /* tohum SIRAYA bağlı (kalan hamleye değil): hamle sayısı değişince
-         botun simülasyonları değişmesin — yoksa kalibrasyon gürültülü olur */
+      /* tohum SIRAYA baÄŸlÄ± (kalan hamleye deÄŸil): hamle sayÄ±sÄ± deÄŸiÅŸince
+         botun simÃ¼lasyonlarÄ± deÄŸiÅŸmesin â€” yoksa kalibrasyon gÃ¼rÃ¼ltÃ¼lÃ¼ olur */
       nb.rnd = quietRnd(level * 31 + used * 7 + 3);
       const before = {
         j: jellyLayers(b), c: b.goals.chain,
@@ -196,9 +196,9 @@ function playReference(D, B, level, movesOverride, seed) {
   };
 }
 
-/* Basit oyuncu: her turda hedefe dokunan hamleyi seçer (tek adım, kopyasız).
-   Referans bot "derin" oynar ve bazen hedefi ıskalar; insan oyuncu daha çok
-   böyle oynar. Bir bölüm bu botla da bitebiliyorsa "oynanabilir" sayılır. */
+/* Basit oyuncu: her turda hedefe dokunan hamleyi seÃ§er (tek adÄ±m, kopyasÄ±z).
+   Referans bot "derin" oynar ve bazen hedefi Ä±skalar; insan oyuncu daha Ã§ok
+   bÃ¶yle oynar. Bir bÃ¶lÃ¼m bu botla da bitebiliyorsa "oynanabilir" sayÄ±lÄ±r. */
 function playSimple(D, B, level, movesCap, seed) {
   const cfg = D.generateLevel(level);
   const b = new B(cfg, D.sweetsForLevel(cfg), seed >>> 0);
@@ -267,7 +267,7 @@ function playSimple(D, B, level, movesCap, seed) {
   };
 }
 
-/* Gereken hamle sayısını bul: mevcut + adım adım artır (üst sınır). */
+/* Gereken hamle sayÄ±sÄ±nÄ± bul: mevcut + adÄ±m adÄ±m artÄ±r (Ã¼st sÄ±nÄ±r). */
 function requiredMoves(D, B, level, cap) {
   const cfg = D.generateLevel(level);
   const start = cfg.moves;
@@ -299,7 +299,7 @@ function main() {
     const b = playReference(D, B, n, cfg.moves, n * 104729 + 7);
     if (a.done && b.done) { ok++; continue; }
 
-    /* Referans bot ıskaladı: basit oyuncu da denensin. */
+    /* Referans bot Ä±skaladÄ±: basit oyuncu da denensin. */
     const s1 = playSimple(D, B, n, cfg.moves, n * 7 + 1);
     const s2 = playSimple(D, B, n, cfg.moves, n * 13 + 5);
     const s3 = playSimple(D, B, n, cfg.moves, n * 29 + 9);
@@ -308,25 +308,25 @@ function main() {
     const req = requiredMoves(D, B, n, cfg.moves + capAdd);
     if (req.moves) {
       needMore.push({ n, moves: cfg.moves, need: req.moves, delta: req.delta, goals: a.goalTypes, left: a.left });
-      console.log(`  ~ ${n}  ${a.goalTypes}  ${cfg.moves} → ${req.moves} hamle (+${req.delta})`);
+      console.log(`  ~ ${n}  ${a.goalTypes}  ${cfg.moves} â†’ ${req.moves} hamle (+${req.delta})`);
     } else {
       unwinnable.push({ n, goals: a.goalTypes, left: a.left, moves: cfg.moves });
-      console.log(`  ✗ ${n}  ${a.goalTypes}  ${cfg.moves} hamle +${capAdd} ile bile bitmiyor  ${JSON.stringify(a.left)}`);
+      console.log(`  âœ— ${n}  ${a.goalTypes}  ${cfg.moves} hamle +${capAdd} ile bile bitmiyor  ${JSON.stringify(a.left)}`);
     }
   }
 
-  console.log('\n──────── özet ────────');
+  console.log('\nâ”€â”€â”€â”€â”€â”€â”€â”€ Ã¶zet â”€â”€â”€â”€â”€â”€â”€â”€');
   console.log('test edilen     : ' + list.length);
-  console.log('olduğu gibi geçen: ' + ok + '  (bunların ' + simpleOk + ' tanesi basit oyuncuyla)');
+  console.log('olduÄŸu gibi geÃ§en: ' + ok + '  (bunlarÄ±n ' + simpleOk + ' tanesi basit oyuncuyla)');
   console.log('hamle eklenmeli : ' + needMore.length);
-  console.log('hiç bitmeyen    : ' + unwinnable.length);
+  console.log('hiÃ§ bitmeyen    : ' + unwinnable.length);
   if (needMore.length) {
     const avg = needMore.reduce((s, x) => s + x.delta, 0) / needMore.length;
     console.log('ortalama ek hamle: +' + avg.toFixed(1));
   }
-  console.log('süre: ' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn');
+  console.log('sÃ¼re: ' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn');
 
-  /* makine okunur rapor: hangi bölümler sıkıntılı, hangi hedef türü */
+  /* makine okunur rapor: hangi bÃ¶lÃ¼mler sÄ±kÄ±ntÄ±lÄ±, hangi hedef tÃ¼rÃ¼ */
   const report = process.argv.find((a) => a.startsWith('--report='));
   if (report) {
     const file = report.split('=')[1];

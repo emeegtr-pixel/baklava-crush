@@ -92,22 +92,36 @@
     var r, c, cfg = this.cfg, obs = cfg.obstacles || {}, self = this;
 
     this.grid = [];
-    for (r = 0; r < this.rows; r++) {
-      var row = [];
-      for (c = 0; c < this.cols; c++) row.push(this.playable(r, c) ? this.newCandy() : null);
-      this.grid.push(row);
-    }
+    if (cfg.grid) {
+      /* Sabit tahta (Bölüm 1 eğitimi): türler elle dizilmiştir; rastgele
+         doldurma ve eşleşme temizliği atlanır (test/tutorial.test.js doğrular). */
+      for (r = 0; r < this.rows; r++) {
+        var frow = [];
+        for (c = 0; c < this.cols; c++) {
+          var ft = cfg.grid[r] && cfg.grid[r][c];
+          frow.push(this.playable(r, c) ? this.newCandy(typeof ft === 'number' ? ft : undefined) : null);
+        }
+        this.grid.push(frow);
+      }
+    } else {
+      for (r = 0; r < this.rows; r++) {
+        var row = [];
+        for (c = 0; c < this.cols; c++) row.push(this.playable(r, c) ? this.newCandy() : null);
+        this.grid.push(row);
+      }
 
-    /* Aynı renk üçlüsü doğmasın */
-    for (r = 0; r < this.rows; r++) {
-      for (c = 0; c < this.cols; c++) {
-        if (!this.playable(r, c)) continue;
-        var guard = 0;
-        while (guard++ < 40 && this._createsMatch(r, c)) {
-          var old = this.grid[r][c].type;
-          if (this.colorCount && this.colorCount[old]) this.colorCount[old]--;
-          this.grid[r][c].type = this.pickType();
-        }      }
+      /* Aynı renk üçlüsü doğmasın */
+      for (r = 0; r < this.rows; r++) {
+        for (c = 0; c < this.cols; c++) {
+          if (!this.playable(r, c)) continue;
+          var guard = 0;
+          while (guard++ < 40 && this._createsMatch(r, c)) {
+            var old = this.grid[r][c].type;
+            if (this.colorCount && this.colorCount[old]) this.colorCount[old]--;
+            this.grid[r][c].type = this.pickType();
+          }
+        }
+      }
     }
 
     /* Malzeme: orta sıralara, sütunun AŞAĞISI AÇIK olan yerlere yerleştir.

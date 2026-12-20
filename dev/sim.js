@@ -1,15 +1,15 @@
 /* ==========================================================================
-   Baklava Crash — zorluk dengesi simülasyonu
+   Baklava Crash â€” zorluk dengesi simÃ¼lasyonu
    ---------------------------------------------------------------------------
-   Kullanım:  node dev/sim.js [deneme sayısı] [seviyeler...]
-   Örnek:     node dev/sim.js 150 1 50 120 220 500
+   KullanÄ±m:  node dev/sim.js [deneme sayÄ±sÄ±] [seviyeler...]
+   Ã–rnek:     node dev/sim.js 150 1 50 120 220 500
 
-   data.js ve board.js'i Node'da yükler; oyunun puan/kaskad/karamel/engel
-   mantığını birebir taklit eden otomatik oyuncularla bölümleri oynar ve
-   kazanma oranını ölçer. İki strateji:
-     random — geçerli hamlelerden rastgele seçer (alt sınır: aceleci oyuncu)
-     smart  — özel taş, zincir/jöle komşuluğu ve malzeme sütununu gözetir
-   Joker KULLANMAZ; ölçüm ham zorluğundadır.
+   data.js ve board.js'i Node'da yÃ¼kler; oyunun puan/kaskad/karamel/engel
+   mantÄ±ÄŸÄ±nÄ± birebir taklit eden otomatik oyuncularla bÃ¶lÃ¼mleri oynar ve
+   kazanma oranÄ±nÄ± Ã¶lÃ§er. Ä°ki strateji:
+     random â€” geÃ§erli hamlelerden rastgele seÃ§er (alt sÄ±nÄ±r: aceleci oyuncu)
+     smart  â€” Ã¶zel taÅŸ, zincir/jÃ¶le komÅŸuluÄŸu ve malzeme sÃ¼tununu gÃ¶zetir
+   Joker KULLANMAZ; Ã¶lÃ§Ã¼m ham zorluÄŸundadÄ±r.
    ========================================================================== */
 'use strict';
 
@@ -26,14 +26,14 @@ const Board = global.BaklavaBoard;
 
 /* --------------------------------------------------------------- hamleler */
 
-/* Oyunun kurallarıyla aynı geçerlilik: renk bombası her zaman, iki özel
-   birbiriyle her zaman, normal takas ancak eşleşme oluşturuyorsa. */
+/* Oyunun kurallarÄ±yla aynÄ± geÃ§erlilik: renk bombasÄ± her zaman, iki Ã¶zel
+   birbiriyle her zaman, normal takas ancak eÅŸleÅŸme oluÅŸturuyorsa. */
 function validMove(board, a, b) {
   const ca = board.at(a.r, a.c), cb = board.at(b.r, b.c);
   if (!ca || !cb) return false;
   if (ca.special === 'color' || cb.special === 'color') return true;
   if (ca.special && cb.special) return true;
-  /* malzeme yatay kaydırma */
+  /* malzeme yatay kaydÄ±rma */
   if (a.r === b.r && (ca.ingredient || cb.ingredient)) return true;
   board.swap(a, b);
   const ok = board.runs().length > 0;
@@ -57,13 +57,13 @@ function allMoves(board) {
   return out;
 }
 
-/* attemptSwap'ın motor tarafının aynası */
+/* attemptSwap'Ä±n motor tarafÄ±nÄ±n aynasÄ± */
 function playTurn(board, a, b) {
   const ca = board.at(a.r, a.c), cb = board.at(b.r, b.c);
   const isColor = ca.special === 'color' || cb.special === 'color';
   const isPair = !!(ca.special && cb.special);
 
-  /* malzeme kaydırma: eşleşme şartı yok */
+  /* malzeme kaydÄ±rma: eÅŸleÅŸme ÅŸartÄ± yok */
   if (a.r === b.r && (ca.ingredient || cb.ingredient) && !isColor && !isPair) {
     board.swap(a, b);
     const res = board.resolve(null);
@@ -84,7 +84,7 @@ function playTurn(board, a, b) {
   return res;
 }
 
-/* resolveLoop'un puan/kaskad mantığının aynası */
+/* resolveLoop'un puan/kaskad mantÄ±ÄŸÄ±nÄ±n aynasÄ± */
 function cascade(st, firstRes) {
   let res = firstRes, combo = 0;
   while (res) {
@@ -92,7 +92,7 @@ function cascade(st, firstRes) {
     if (!keys.length && !res.specials.length) break;
     combo++;
     const mult = Math.min(combo, 5);
-    st.score += keys.length * 50 * mult + res.specials.length * 120;
+    st.score += (keys.length * 50 * mult + res.specials.length * 120) * ((st.board.cfg && st.board.cfg.boost) || 1);
     for (const sp of res.specials) {
       const cell = st.board.at(sp.r, sp.c);
       if (cell) cell.special = sp.special;
@@ -123,7 +123,7 @@ function chooseMove(board, cand, smart) {
   if (!smart || cand.length === 1) return cand[(Math.random() * cand.length) | 0];
 
   let best = cand[0], bestScore = -Infinity;
-  /* malzeme sütunları: altında eşleşme yapılırsa malzeme düşer */
+  /* malzeme sÃ¼tunlarÄ±: altÄ±nda eÅŸleÅŸme yapÄ±lÄ±rsa malzeme dÃ¼ÅŸer */
   const ingCols = new Set();
   for (let r = 0; r < board.rows; r++) {
     for (let c = 0; c < board.cols; c++) {
@@ -132,7 +132,7 @@ function chooseMove(board, cand, smart) {
     }
   }
 
-  /* malzeme odaklı: malzemenin altındaki sütun eşleşmeleri düşürür */
+  /* malzeme odaklÄ±: malzemenin altÄ±ndaki sÃ¼tun eÅŸleÅŸmeleri dÃ¼ÅŸÃ¼rÃ¼r */
   const ingCells = [];
   for (let r = 0; r < board.rows; r++) {
     for (let c = 0; c < board.cols; c++) {
@@ -148,7 +148,7 @@ function chooseMove(board, cand, smart) {
     if (ca.special || cb.special) s += 30;
     if (ca.special === 'color' || cb.special === 'color') s += 40;
 
-    /* takas yapılan hücrelerin KENDİSİ jöleliyse eşleşme orayı temizler */
+    /* takas yapÄ±lan hÃ¼crelerin KENDÄ°SÄ° jÃ¶leliyse eÅŸleÅŸme orayÄ± temizler */
     const selfBonus = p => {
       const c = board.at(p.r, p.c);
       if (!c) return 0;
@@ -170,14 +170,14 @@ function chooseMove(board, cand, smart) {
     };
     s += around(a) + around(b);
 
-    /* malzeme odaklı: malzemenin altındaki sütun eşleşmeleri düşürür.
-       Sadece eşleşme oluşturan hamlelere — kaydırma bonusu botu
-       boşta gezdiriyor. */
-    /* malzeme odaklı: malzemenin altındaki sütun eşleşmeleri düşürür. */
+    /* malzeme odaklÄ±: malzemenin altÄ±ndaki sÃ¼tun eÅŸleÅŸmeleri dÃ¼ÅŸÃ¼rÃ¼r.
+       Sadece eÅŸleÅŸme oluÅŸturan hamlelere â€” kaydÄ±rma bonusu botu
+       boÅŸta gezdiriyor. */
+    /* malzeme odaklÄ±: malzemenin altÄ±ndaki sÃ¼tun eÅŸleÅŸmeleri dÃ¼ÅŸÃ¼rÃ¼r. */
     const isSlideMove = !!(ca.ingredient || cb.ingredient) && a.r === b.r;
 
-    /* kaydırma: malzemeyi, altında bekleyen aday hamlesi olan sütuna çek;
-       boşuna kaydırma cezası var */
+    /* kaydÄ±rma: malzemeyi, altÄ±nda bekleyen aday hamlesi olan sÃ¼tuna Ã§ek;
+       boÅŸuna kaydÄ±rma cezasÄ± var */
     if (isSlideMove) {
       s -= 10;
       const ingIsA = !!ca.ingredient;
@@ -187,7 +187,7 @@ function chooseMove(board, cand, smart) {
       for (const pr of cand) {
         const pa = board.at(pr[0].r, pr[0].c), pb = board.at(pr[1].r, pr[1].c);
         const prIsSlide = !!(pa.ingredient || pb.ingredient) && pr[0].r === pr[1].r;
-        if (prIsSlide) continue;   /* kaydırma hedef ölçülmez */
+        if (prIsSlide) continue;   /* kaydÄ±rma hedef Ã¶lÃ§Ã¼lmez */
         for (const p of pr) {
           if (p.c === destC && p.r > ingP.r) cnt++;
         }
@@ -198,7 +198,7 @@ function chooseMove(board, cand, smart) {
         for (const p of [a, b]) {
           if (p.c === ing.c) {
             s += 6;
-            if (p.r > ing.r) s += 16;   /* malzemenin altı: düşürür */
+            if (p.r > ing.r) s += 16;   /* malzemenin altÄ±: dÃ¼ÅŸÃ¼rÃ¼r */
           }
         }
       }
@@ -209,14 +209,14 @@ function chooseMove(board, cand, smart) {
   return best;
 }
 
-/* ---------------------------------------------------------------- koşum */
+/* ---------------------------------------------------------------- koÅŸum */
 
 function simulate(level, smart) {
   const cfg = D.generateLevel(level);
   const board = new Board(cfg, D.sweetsForLevel(cfg), cfg.seed);
   const st = { board, cfg, score: 0, collected: 0, turn: 0 };
 
-  /* süreli bölüm: ortalama 3.5 sn/hamle hızındaki bir oyuncu */
+  /* sÃ¼reli bÃ¶lÃ¼m: ortalama 3.5 sn/hamle hÄ±zÄ±ndaki bir oyuncu */
   let moves = cfg.timed ? Math.round(cfg.seconds / 3.5) : cfg.moves;
   let shuffles = 0;
   let maxCombo = 0;
@@ -225,7 +225,7 @@ function simulate(level, smart) {
     if (goalsMet(st)) break;
     const cand = allMoves(board);
     if (!cand.length) {
-      if (shuffles >= 8) break;           /* tıkanmış tahta: kayıp say */
+      if (shuffles >= 8) break;           /* tÄ±kanmÄ±ÅŸ tahta: kayÄ±p say */
       board.shuffle();
       shuffles++;
       continue;
@@ -284,7 +284,7 @@ for (const lvl of LEVELS) {
   }
 }
 
-const hdr = ['Seviye', 'Oyuncu', 'Kazanma', 'Ort.Puan', 'Kalan Hamle', 'Karıştırma', 'Artan Jöle', 'Artan Zincir', 'Artan Kaya', 'Artan Karamel', 'Artan Malzeme'];
+const hdr = ['Seviye', 'Oyuncu', 'Kazanma', 'Ort.Puan', 'Kalan Hamle', 'KarÄ±ÅŸtÄ±rma', 'Artan JÃ¶le', 'Artan Zincir', 'Artan Kaya', 'Artan Karamel', 'Artan Malzeme'];
 console.log(hdr.join(' | '));
 console.log(hdr.map(() => '---').join(' | '));
 for (const r of rows) {

@@ -301,14 +301,50 @@
     return mask;
   }
 
+  /* ================================================================ EĞİTİM
+     Bölüm 1 — "İlk Tarif" eğitim tahtası (7×7, 5 tatlı). Elle dizildi:
+       • başlangıçta eşleşme yok, 16 geçerli hamle var
+       • (3,2) ↔ (2,2) takası dörtlü sıra kurar → Şerbet Fıskiyesi (satır)
+       • ardından (3,2) ↔ (4,2) takası onu bir eşleşmeye sokar → satırı süpürür
+     dev/_gen-tut.js ile üretildi ve doğrulandı (test/tutorial.test.js). */
+  var TUTORIAL_GRID = [
+    [1, 4, 3, 3, 2, 3, 0],
+    [0, 3, 3, 4, 1, 0, 2],
+    [1, 0, 2, 4, 1, 2, 2],
+    [2, 2, 0, 2, 3, 0, 4],
+    [1, 2, 0, 0, 2, 3, 2],
+    [4, 4, 2, 0, 3, 0, 4],
+    [0, 3, 2, 3, 0, 0, 4]
+  ];
+
+  /* ============================================================ ŞENLİK ÇARPANI
+     İlk bölümlerde puanlar katlanarak gelir: oyuncu "gaza gelir", yüksek
+     sayılar görür ve oyunda kalır. Denge bozulmasın diye hedef puan ve yıldız
+     eşikleri de AYNI çarpanla büyütülür (aşağıda generateLevel içinde);
+     yani zorluk aynı kalır, yalnız sayılar büyür. 21+ bölümde çarpan 1. */
+  var SCORE_BOOST_TIERS = [
+    { to: 3, mult: 2.5 },    /* 1–3   : ×2,5 */
+    { to: 6, mult: 2 },      /* 4–6   : ×2   */
+    { to: 10, mult: 1.6 },   /* 7–10  : ×1,6 */
+    { to: 20, mult: 1.3 }    /* 11–20 : ×1,3 */
+  ];
+  function scoreBoost(n) {
+    n = Number(n) || 0;
+    for (var i = 0; i < SCORE_BOOST_TIERS.length; i++) {
+      if (n >= 1 && n <= SCORE_BOOST_TIERS[i].to) return SCORE_BOOST_TIERS[i].mult;
+    }
+    return 1;
+  }
+
   /* ------------------------------------------------------- ilk 50 bölüm şablonu
      Her satır: [hamle, hedef puan, tahta, tipSayısı, hedefler, engeller]
      hedefler: {jelly:n, chain:n, caramel:n, rock:n, ingredient:n}
      engeller:  {jelly:'all|edges|center|half', chain:'rows|cols|random',
                  caramel:'patches', rock:'corners|random'}                    */
   var TEMPLATES = [
-    /* 1-10 : saf eşleştirme, bol hamle */
-    { moves: 22, target: 3000, board: ['full', 7, 7], types: 5, goals: {} },
+    /* 1 : eğitim bölümü — sabit tahta, koç kartı adım adım öğretir (js/tutorial.js) */
+    { moves: 24, target: 3000, board: ['full', 7, 7], types: 5, goals: {}, tutorial: true },
+    /* 2-10 : saf eşleştirme, bol hamle */
     { moves: 22, target: 3200, board: ['full', 7, 7], types: 5, goals: {} },
     { moves: 21, target: 3400, board: ['full', 7, 7], types: 5, goals: {} },
     { moves: 21, target: 3600, board: ['full', 7, 7], types: 5, goals: {} },
@@ -498,6 +534,16 @@
       var modelTarget = Math.round((moves * 700 / bfT + 800) / 100) * 100 * trainFactor;
       var templateTarget = t.moves > 0 ? t.target * moves / t.moves : t.target;
       var target = Math.round(Math.max(modelTarget, templateTarget * 0.6) / 100) * 100;
+
+      /* Şenlik çarpanı (1–20): puanlar da hedefler de katsayıyla büyür —
+         oyuncu yüksek sayılar görür, zorluk (hedef ÷ çarpan) korunur.
+         İlk bölümler ayrıca biraz daha cömerttir (ease): 1. bölüm eğitimdir
+         ve yarım hedefle 3 yıldız kolayca gelir; 2–10 da ~%10–18 daha kolay. */
+      var boost = scoreBoost(n);
+      if (boost > 1) {
+        var ease = n === 1 ? 0.5 : (n <= 3 ? 0.82 : (n <= 6 ? 0.9 : 0.95));
+        target = Math.round(target * boost * ease / 100) * 100;
+      }
       return finishLevel(n, {
         moves: moves,
         target: target,
@@ -509,7 +555,9 @@
         obstacles: obstacles,
         hard: !!t.hard,
         boss: !!t.boss,
-        timed: false
+        timed: false,
+        tutorial: !!t.tutorial,
+        grid: t.tutorial ? TUTORIAL_GRID : null
       });
     }
 
@@ -674,7 +722,9 @@
       hard: hard,
       boss: boss,
       timed: timed,
-      seconds: seconds
+      seconds: seconds,
+      tutorial: false,
+      grid: null
     });
   }
 
@@ -869,6 +919,9 @@
       obstacles: cfg.obstacles || {},
       hard: !!cfg.hard,
       boss: !!cfg.boss,
+      tutorial: !!cfg.tutorial,
+      grid: cfg.grid || null,
+      boost: scoreBoost(n),
       seed: (n * 2654435761) >>> 0
     };
   }
@@ -1064,6 +1117,8 @@
     story: STORY,
     boosters: BOOSTERS,
     goalIcons: GOAL_ICONS,
+    scoreBoost: scoreBoost,
+    tutorialGrid: TUTORIAL_GRID,
     bonusLevels: BONUS_LEVELS,
     bonusFor: bonusFor,
     generateBonus: generateBonus,

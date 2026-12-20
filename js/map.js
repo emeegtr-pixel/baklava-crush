@@ -117,24 +117,32 @@
       return UI && UI.has(name) ? '<span class="btn-ic" aria-hidden="true">' + UI.icon(name) + '</span>' : '';
     };
     var badge = UI && UI.has('target') ? '<span class="menu-badge" aria-hidden="true">' + UI.icon('target') + '</span>' : '';
+    /* Bölüm 1 eğitimi: başlangıç jokeri seçimi gizlenir (sabit tahtayı bozmasın),
+       yerine kısa bir eğitim satırı gelir (koç kartı ışıldayan ipuçları verir). */
+    var isTutorial = !!cfg.tutorial && !s.tutorialDone;
+    var boosterRow = isTutorial
+      ? '<div class="ls-row ls-tut-row"><span>Eğitim bölümü</span><span class="ls-meta">Tatlıları burada öğreneceksin; ışıldayan ipuçlarını izle.</span></div>'
+      : '<div class="ls-row"><span>Başlangıç jokeri</span><span class="ls-meta" id="preHint">' +
+          (st ? 'En iyi: ' + A.fmt(best) : 'İsteğe bağlı · 1 adet harcanır') + '</span></div>' +
+        '<div class="ls-boosters">' + boosters + '</div>';
 
     A.openModal(
       badge +
-      '<div class="level-sheet">' +
+      '<div class="level-sheet' + (isTutorial ? ' is-tutorial' : '') + '">' +
         '<div class="ls-head">' +
           '<span class="ls-world">Dünya ' + cfg.region.index + ' · ' + cfg.region.name + '</span>' +
           '<div class="ls-numrow"><span class="ls-num">' + n + '</span>' +
             '<div class="ls-title"><b>' + cfg.name + '</b>' +
-              '<span class="ls-diff ' + diff.cls + '">' + diff.label + '</span></div>' +
+              (isTutorial
+                ? '<span class="ls-diff easy ls-tut-badge">' + (UI && UI.has('sparkle') ? UI.icon('sparkle') : '') + 'Eğitim</span>'
+                : '<span class="ls-diff ' + diff.cls + '">' + diff.label + '</span>') + '</div>' +
           '</div>' +
           '<div class="ls-stars">' + starsHtml(st) + '</div>' +
         '</div>' +
         '<div class="ls-body">' +
           '<div class="ls-row"><span>Hedefler</span><span>' + movesLine + '</span></div>' +
           '<ul class="ls-goals">' + goals + orderRow + '</ul>' +
-          '<div class="ls-row"><span>Başlangıç jokeri</span><span class="ls-meta" id="preHint">' +
-            (st ? 'En iyi: ' + A.fmt(best) : 'İsteğe bağlı · 1 adet harcanır') + '</span></div>' +
-          '<div class="ls-boosters">' + boosters + '</div>' +
+          boosterRow +
         '</div>' +
         '<div class="ls-actions">' +
           '<button class="btn wide" id="lsStart">' + bic('play') + (st ? 'Tekrar Oyna' : 'Bölümü Başlat') + '</button>' +

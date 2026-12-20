@@ -1,7 +1,7 @@
-/* Tek bölüm için referans oyuncunun hamle hamle seçimlerini döküp
-   ölçer: hangi hamleyi neden seçti, jöle ilerledi mi?
+/* Tek bÃ¶lÃ¼m iÃ§in referans oyuncunun hamle hamle seÃ§imlerini dÃ¶kÃ¼p
+   Ã¶lÃ§er: hangi hamleyi neden seÃ§ti, jÃ¶le ilerledi mi?
 
-   Kullanım: node dev/trace.js 50 --moves=20 */
+   KullanÄ±m: node dev/trace.js 50 --moves=20 */
 'use strict';
 
 const fs = require('fs');
@@ -33,10 +33,10 @@ function cloneBoard(b) {
   return nb;
 }
 
-/* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
-   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
-/* Temizlenen hücrelerden kaçı kalan jöleye komşu? Bot için 'bölgeye
-   yönelme' işareti: jöle hücresini doğrudan vuramasa da çevresinde oynar. */
+/* JÃ¶le Ä°LERLEMESÄ°: hedef sayÄ±sÄ± yalnÄ±zca katman sÄ±fÄ±rlanÄ±nca dÃ¼ÅŸer;
+   oyun orta ilerlemeyi gÃ¶remez. Bot iÃ§in katman toplamÄ±nÄ± kullanÄ±yoruz. */
+/* Temizlenen hÃ¼crelerden kaÃ§Ä± kalan jÃ¶leye komÅŸu? Bot iÃ§in 'bÃ¶lgeye
+   yÃ¶nelme' iÅŸareti: jÃ¶le hÃ¼cresini doÄŸrudan vuramasa da Ã§evresinde oynar. */
 function nearJelly(b, keys) {
   var near = 0;
   for (var i = 0; i < keys.length; i++) {
@@ -80,7 +80,7 @@ function applyMove(nb, p) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     near += nearJelly(nb, Object.keys(res.clear));
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
@@ -117,7 +117,7 @@ const cap = Number(arg('moves', 20));
 
 const cfg = D.generateLevel(level);
 const b = new B(cfg, D.sweetsForLevel(cfg), (level * 7919 + 13) >>> 0);
-console.log('bölüm ' + level + '  hedef ' + JSON.stringify(cfg.goals) +
+console.log('bÃ¶lÃ¼m ' + level + '  hedef ' + JSON.stringify(cfg.goals) +
   '  ' + cfg.shape + '  renk ' + cfg.types + '  hamle ' + cfg.moves);
 
 let moves = cap, i = 0;
@@ -161,8 +161,8 @@ while (moves-- > 0) {
     console.log(
       String(i).padStart(2) + '. (' + best.a.r + ',' + best.a.c + ')-(' + best.b.r + ',' + best.b.c +
       ')  temizlenen ' + cleared + '  puan ' + bestInfo.score +
-      '  jöle hedefi ' + b.goals.jelly + (jellyDone ? '  ✓' + jellyDone : '')
+      '  jÃ¶le hedefi ' + b.goals.jelly + (jellyDone ? '  âœ“' + jellyDone : '')
     );
   }
 }
-console.log('son jöle hedefi: ' + b.goals.jelly + '  jellyMap ' + JSON.stringify(b.jellyMap));
+console.log('son jÃ¶le hedefi: ' + b.goals.jelly + '  jellyMap ' + JSON.stringify(b.jellyMap));

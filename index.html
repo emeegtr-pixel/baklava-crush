@@ -368,6 +368,7 @@
       <div class="score-block">
         <div class="sb-head">
           <span class="sb-label">Puan</span>
+          <span class="sb-boost" id="scoreBoost" hidden></span>
           <span class="sb-target" id="scoreSub">Hedef: 0</span>
         </div>
         <strong class="sb-value" id="scoreVal" aria-live="polite" aria-atomic="true">0</strong>
@@ -433,6 +434,16 @@
   <div class="booster-bar" id="boosterBar" aria-label="Jokerler"></div>
 
   <div class="ad-slot ad-slot-game" id="adSlotGame" aria-label="Reklam alanı"></div>
+
+  <!-- Bölüm 1 eğitimi: koç kartı (js/tutorial.js doldurur; yalnız ilk oynayışta) -->
+  <div class="tut-card" id="tutorialCard" role="status" aria-live="polite" hidden>
+    <span class="tut-ico" id="tutIco" aria-hidden="true"></span>
+    <span class="tut-body">
+      <span class="tut-kicker"><b id="tutStep">1 / 3</b><span class="tut-title" id="tutTitle">Eşleştir</span></span>
+      <span class="tut-text" id="tutText"></span>
+    </span>
+    <button class="tut-skip" id="tutSkip" type="button">Atla</button>
+  </div>
 </section>
 
 <div class="overlay" id="overlay" hidden>
@@ -463,6 +474,7 @@
 <script src="js/map.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/story.js"></script>
+<script src="js/tutorial.js"></script>
 <script src="js/game.js"></script>
 <script>
   /* ---- Service worker (çevrimdışı oynanabilirlik) ----

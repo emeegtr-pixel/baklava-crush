@@ -64,6 +64,19 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   sayfalar), diyarda ahşap rulolu parşömen + o diyarın tablosu + perdeye özel
   renk ve mühür (10 farklı renk/amblem), kapanışta renkli berat (finalde altın
   ışınlar), defterde deri kaplı kitap + parşömen rafı + renkli portreler.
+- **Bölüm 1 — eğitim bölümü (`js/tutorial.js`):** İlk oynayışta 1. bölüm
+  sabit 7×7 tahtayla açılır ve tahtanın üstündeki koç kartı üç hedefi
+  öğretir: **Eşleştir** → **Dörtlü Yap** (dörtlü sıra Şerbet Fıskiyesi doğurur)
+  → **Özel Tatlıyı Kullan** (satırı süpürür). Her adımda doğru iki karo altın
+  kesikli halkayla ışıldar; oyuncu başka geçerli bir hamle yapsa da ilerleme
+  sayılır, tahtada dörtlü kuracak hamle kalmazsa koda ekilir; "Atla" ile
+  geçilebilir. Bölüm penceresinde başlangıç jokeri seçimi gizlenir, "Eğitim"
+  rozeti görünür. Eğitim bir kez bitince (ya da bölüm kazanılınca) kaydedilir.
+- **Şenlik çarpanı (ilk 20 bölüm):** Puanlar ve bölüm hedefleri birlikte
+  katlanır — 1–3. bölüm ×2,5, 4–6 ×2, 7–10 ×1,6, 11–20 ×1,3; 1. bölüm ayrıca
+  yarım hedefle 3 yıldıza çok yakın (13.600, ×2,5). Puan bandında "×2,5 ŞENLİK"
+  rozeti görünür, puan baloncukları kehribar tonunda gelir; zorluk (hedef ÷
+  çarpan) korunur. Bonus bölümler ve Günün Meydan Okuması çarpansızdır.
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
   5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
   tulumba, revani.
@@ -229,8 +242,8 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
 ## Test komutları
 
 ```
-npm run verify        # eslint + vitest (57 birim testi)
-npm run e2e           # dev/e2e.js — 71 uçtan uca kontrol (sunucu 8788 açık olmalı)
+npm run verify        # eslint + vitest (64 birim testi)
+npm run e2e           # dev/e2e.js — 80 uçtan uca kontrol (sunucu 8788 açık olmalı)
 node dev/playtest.js  # gerçek DOM'a dokunuşlarla otomatik oynatma
 node dev/sweep.js     # 500 bölüm arayüzde açılıyor mu
 node dev/tune.js · dev/trivial.js · dev/balance.js   # denge
@@ -238,7 +251,8 @@ node dev/perf.js      # kare süresi / bellek bütçesi
 node dev/preflight.js · dev/smoke-native.js · dev/text-audit.js
 ```
 
-`e2e.js` kapsamı: ilk açılış/önsöz/harita/Hikâye Defteri, oynanış (hamle,
+`e2e.js` kapsamı: ilk açılış/önsöz/harita/Hikâye Defteri, Bölüm 1 eğitimi
+(koç kartı 1/3 → 3/3, ışıldayan hamleler, ×2,5 puan) ve şenlik rozeti, oynanış (hamle,
 geçersiz hamle, geri al, karıştır, joker, mega kombo, Altın Tepsi), kaybetme/
 kazanma/parşömen töreni/kalıcılık, meta pencereler, 6 ekran boyutu, axe-core
 WCAG AA (harita/oyun/defter/ayarlar), konsol/ağ ve service worker + çevrimdışı

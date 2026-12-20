@@ -272,6 +272,9 @@
     cfg.region = base.region;
     cfg.types = base.types;
     cfg.challenge = true;
+    cfg.boost = 1;
+    cfg.tutorial = false;
+    cfg.grid = null;
     cfg.number = n;
     cfg.name = 'Günün Meydan Okuması';
     return cfg;

@@ -1,13 +1,13 @@
 'use strict';
 /* ==========================================================================
-   dev/score-model.js — puan hedefi modelini kalibre eder
+   dev/score-model.js â€” puan hedefi modelini kalibre eder
    --------------------------------------------------------------------------
-   İki oyuncu modeli:
-     strong  — her aday hamleyi kopyada tam kaskadla oynatıp en iyisini seçer
-     casual  — tek adım: hedefe dokunan hamleyi seçer (insan gibi)
+   Ä°ki oyuncu modeli:
+     strong  â€” her aday hamleyi kopyada tam kaskadla oynatÄ±p en iyisini seÃ§er
+     casual  â€” tek adÄ±m: hedefe dokunan hamleyi seÃ§er (insan gibi)
 
-   Her bölümde puan/ hamle ölçülür; hedef, "casual oyuncu bütçenin
-   %80'inde hedefe ulaşsın" kuralına göre seçilir.
+   Her bÃ¶lÃ¼mde puan/ hamle Ã¶lÃ§Ã¼lÃ¼r; hedef, "casual oyuncu bÃ¼tÃ§enin
+   %80'inde hedefe ulaÅŸsÄ±n" kuralÄ±na gÃ¶re seÃ§ilir.
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -54,7 +54,7 @@ function swapAndResolve(nb, a, bb, state) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    state.score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    state.score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
       const cell = nb.grid[sp.r] && nb.grid[sp.r][sp.c];
@@ -95,7 +95,7 @@ function playScore(n, mode) {
     let pick = null;
 
     if (mode === 'casual') {
-      /* tek adım: jöle/zincir/malzeme komşuluğu + kazanç */
+      /* tek adÄ±m: jÃ¶le/zincir/malzeme komÅŸuluÄŸu + kazanÃ§ */
       let bestW = -1;
       for (const p of cs) {
         const nb = cloneBoard(b);
@@ -144,14 +144,14 @@ const med = (a) => {
 const pmStrong = strong.map((r) => r.perMove);
 const pmCasual = casual.map((r) => r.perMove);
 
-console.log('HAMLE BAŞINA PUAN');
-console.log('  güçlü oyuncu : medyan ' + Math.round(med(pmStrong)));
-console.log('  sıradan oyuncu: medyan ' + Math.round(med(pmCasual)));
+console.log('HAMLE BAÅINA PUAN');
+console.log('  gÃ¼Ã§lÃ¼ oyuncu : medyan ' + Math.round(med(pmStrong)));
+console.log('  sÄ±radan oyuncu: medyan ' + Math.round(med(pmCasual)));
 
-/* hedef şu an: hamle × 215 / bf + 1200. Gerçek üretim: hamle × ~P.
-   Yeni model: hamle × P_CASUAL × 0.80 / bf  (bütçenin %80'inde ulaşılır) */
+/* hedef ÅŸu an: hamle Ã— 215 / bf + 1200. GerÃ§ek Ã¼retim: hamle Ã— ~P.
+   Yeni model: hamle Ã— P_CASUAL Ã— 0.80 / bf  (bÃ¼tÃ§enin %80'inde ulaÅŸÄ±lÄ±r) */
 const P = med(pmCasual);
-console.log('\nÖNERİLEN MODEL');
-console.log('  target ≈ hamle × ' + Math.round(P * 0.80) + ' / bf   (şu an 215)');
-console.log('  güçlü oyuncu bunu bütçenin %' +
-  Math.round(215 / (P * 0.80) * 100 * 0.26) + "'inde geçer (yaklaşık)");
+console.log('\nÃ–NERÄ°LEN MODEL');
+console.log('  target â‰ˆ hamle Ã— ' + Math.round(P * 0.80) + ' / bf   (ÅŸu an 215)');
+console.log('  gÃ¼Ã§lÃ¼ oyuncu bunu bÃ¼tÃ§enin %' +
+  Math.round(215 / (P * 0.80) * 100 * 0.26) + "'inde geÃ§er (yaklaÅŸÄ±k)");

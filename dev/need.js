@@ -1,7 +1,7 @@
-/* Belirli bölümlerin GERÇEK hamle ihtiyacını ölçer (tune.js'in referans
-   oyuncusuyla, üst sınır verilebilir).
+/* Belirli bÃ¶lÃ¼mlerin GERÃ‡EK hamle ihtiyacÄ±nÄ± Ã¶lÃ§er (tune.js'in referans
+   oyuncusuyla, Ã¼st sÄ±nÄ±r verilebilir).
 
-   Kullanım: node dev/need.js 470 445 23 --cap=90 */
+   KullanÄ±m: node dev/need.js 470 445 23 --cap=90 */
 'use strict';
 
 const path = require('path');
@@ -15,7 +15,7 @@ for (const rel of ['js/data.js', 'js/board.js']) {
 const D = win.BaklavaData;
 const B = win.BaklavaBoard;
 
-/* tune.js'teki mantığın aynısı (kopya; tek dosyada tutmak için) */
+/* tune.js'teki mantÄ±ÄŸÄ±n aynÄ±sÄ± (kopya; tek dosyada tutmak iÃ§in) */
 function cloneBoard(b) {
   const nb = Object.create(B.prototype);
   Object.assign(nb, {
@@ -29,10 +29,10 @@ function cloneBoard(b) {
   return nb;
 }
 
-/* Jöle İLERLEMESİ: hedef sayısı yalnızca katman sıfırlanınca düşer;
-   oyun orta ilerlemeyi göremez. Bot için katman toplamını kullanıyoruz. */
-/* Temizlenen hücrelerden kaçı kalan jöleye komşu? Bot için 'bölgeye
-   yönelme' işareti: jöle hücresini doğrudan vuramasa da çevresinde oynar. */
+/* JÃ¶le Ä°LERLEMESÄ°: hedef sayÄ±sÄ± yalnÄ±zca katman sÄ±fÄ±rlanÄ±nca dÃ¼ÅŸer;
+   oyun orta ilerlemeyi gÃ¶remez. Bot iÃ§in katman toplamÄ±nÄ± kullanÄ±yoruz. */
+/* Temizlenen hÃ¼crelerden kaÃ§Ä± kalan jÃ¶leye komÅŸu? Bot iÃ§in 'bÃ¶lgeye
+   yÃ¶nelme' iÅŸareti: jÃ¶le hÃ¼cresini doÄŸrudan vuramasa da Ã§evresinde oynar. */
 function nearJelly(b, keys) {
   var near = 0;
   for (var i = 0; i < keys.length; i++) {
@@ -76,7 +76,7 @@ function applyMove(nb, p) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     near += nearJelly(nb, Object.keys(res.clear));
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {

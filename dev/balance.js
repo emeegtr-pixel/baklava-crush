@@ -1,21 +1,21 @@
 /* ==========================================================================
-   dev/balance.js — bölüm dengesi simülatörü
+   dev/balance.js â€” bÃ¶lÃ¼m dengesi simÃ¼latÃ¶rÃ¼
    --------------------------------------------------------------------------
-   Soru: üretilen 500 bölüm GERÇEKTEN kazanılabilir mi? Elle oynamadan
-   ölçmenin yolu, motoru başsız çalıştırıp makul bir oyuncuyu taklit etmek.
+   Soru: Ã¼retilen 500 bÃ¶lÃ¼m GERÃ‡EKTEN kazanÄ±labilir mi? Elle oynamadan
+   Ã¶lÃ§menin yolu, motoru baÅŸsÄ±z Ã§alÄ±ÅŸtÄ±rÄ±p makul bir oyuncuyu taklit etmek.
 
-   Oyuncu modeli (dört strateji):
-     greedy  — her hamlede anında en çok karo temizleyen hamle
-     hint    — oyunun kendi ipucu sırası (ilk bulunan eşleşme)
-     special — özel tatlı kurmaya öncelik veren (4'lü/5'li arar)
-     mixed   — %60 greedy, %30 special, %10 rastgele (gerçek oyuncuya en yakın)
+   Oyuncu modeli (dÃ¶rt strateji):
+     greedy  â€” her hamlede anÄ±nda en Ã§ok karo temizleyen hamle
+     hint    â€” oyunun kendi ipucu sÄ±rasÄ± (ilk bulunan eÅŸleÅŸme)
+     special â€” Ã¶zel tatlÄ± kurmaya Ã¶ncelik veren (4'lÃ¼/5'li arar)
+     mixed   â€” %60 greedy, %30 special, %10 rastgele (gerÃ§ek oyuncuya en yakÄ±n)
 
-   Skor formülü game.js ile BİREBİR aynıdır; böylece simülasyon yalan söylemez.
-   Ölçütler: kazanma oranı, hedefe ulaşma, yıldız dağılımı, hamle israfı.
+   Skor formÃ¼lÃ¼ game.js ile BÄ°REBÄ°R aynÄ±dÄ±r; bÃ¶ylece simÃ¼lasyon yalan sÃ¶ylemez.
+   Ã–lÃ§Ã¼tler: kazanma oranÄ±, hedefe ulaÅŸma, yÄ±ldÄ±z daÄŸÄ±lÄ±mÄ±, hamle israfÄ±.
 
-   Kullanım:
-     node dev/balance.js                 (500 bölüm, mixed)
-     node dev/balance.js --runs=5        (her bölüm 5 kez)
+   KullanÄ±m:
+     node dev/balance.js                 (500 bÃ¶lÃ¼m, mixed)
+     node dev/balance.js --runs=5        (her bÃ¶lÃ¼m 5 kez)
      node dev/balance.js --strategy=greedy
      node dev/balance.js --from=1 --to=50
      node dev/balance.js --verbose
@@ -27,7 +27,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 
-/* ---------------------------------------------------------------- yükleme */
+/* ---------------------------------------------------------------- yÃ¼kleme */
 function load() {
   const win = {};
   const run = (rel) => {
@@ -39,7 +39,7 @@ function load() {
   return { D: win.BaklavaData, B: win.BaklavaBoard };
 }
 
-/* ---------------------------------------------------------------- yardımcı */
+/* ---------------------------------------------------------------- yardÄ±mcÄ± */
 function arg(name, def) {
   const hit = process.argv.find((a) => a.startsWith('--' + name + '='));
   return hit ? hit.split('=')[1] : def;
@@ -56,8 +56,8 @@ function mulberry(seed) {
   };
 }
 
-/* ------------------------------------------------------------ hamle üretimi */
-/* Tahtadaki tüm geçerli hamleleri döndürür: {a, b, gain, jelly, runs} */
+/* ------------------------------------------------------------ hamle Ã¼retimi */
+/* Tahtadaki tÃ¼m geÃ§erli hamleleri dÃ¶ndÃ¼rÃ¼r: {a, b, gain, jelly, runs} */
 function legalMoves(board) {
   const out = [];
   const dirs = [[0, 1], [1, 0]];
@@ -72,7 +72,7 @@ function legalMoves(board) {
         const before = board.runs().length;
         board.swap(a, b);
         const runs = board.runs();
-        /* eşleşme oluşturmayan ama kuralca geçerli hamle (özel çift) */
+        /* eÅŸleÅŸme oluÅŸturmayan ama kuralca geÃ§erli hamle (Ã¶zel Ã§ift) */
         const specialPair = !!(board.at(a.r, a.c) && board.at(b.r, b.c) &&
           board.at(a.r, a.c).special && board.at(b.r, b.c).special);
         board.swap(a, b);
@@ -105,7 +105,7 @@ function legalMoves(board) {
   return out;
 }
 
-/* Bir bölümü oyna. Döndürür: {win, score, stars, movesLeft, goals} */
+/* Bir bÃ¶lÃ¼mÃ¼ oyna. DÃ¶ndÃ¼rÃ¼r: {win, score, stars, movesLeft, goals} */
 function playLevel(D, B, level, strategy, seed) {
   const cfg = D.generateLevel(level);
   const board = new B(cfg, D.sweetsForLevel(cfg), seed >>> 0);
@@ -113,7 +113,7 @@ function playLevel(D, B, level, strategy, seed) {
 
   let score = 0;
   let moves = cfg.moves;
-  /* malzeme hedefi game.js gibi ayrıca sayılır (goals.ingredient sabittir) */
+  /* malzeme hedefi game.js gibi ayrÄ±ca sayÄ±lÄ±r (goals.ingredient sabittir) */
   let ingLeft = cfg.goals.ingredient || 0;
   const goalMet = () => {
     const g = board.goals;
@@ -136,7 +136,7 @@ function playLevel(D, B, level, strategy, seed) {
   while (moves > 0 && guard++ < 400) {
     if (goalMet()) break;
 
-    /* --- hamle seçimi --- */
+    /* --- hamle seÃ§imi --- */
     const moves_ = legalMoves(board);
     if (!moves_.length) {
       board.shuffle();
@@ -152,11 +152,11 @@ function playLevel(D, B, level, strategy, seed) {
       pick = sp.length ? sp.slice().sort((x, y) => y.gain - x.gain)[0]
         : moves_.slice().sort((x, y) => y.gain - x.gain)[0];
     } else if (strategy === 'jelly') {
-      /* hedefe odaklı oyuncu: jöle/zincir temizleyen hamleyi tercih eder */
+      /* hedefe odaklÄ± oyuncu: jÃ¶le/zincir temizleyen hamleyi tercih eder */
       pick = moves_.slice().sort((x, y) =>
         (y.jelly - x.jelly) || (y.chain - x.chain) || (y.gain - x.gain))[0];
     } else {
-      /* mixed: gerçek oyuncuya en yakın dağılım */
+      /* mixed: gerÃ§ek oyuncuya en yakÄ±n daÄŸÄ±lÄ±m */
       const t = rnd();
       if (t < 0.6) pick = moves_.slice().sort((x, y) => y.gain - x.gain)[0];
       else if (t < 0.9) {
@@ -177,10 +177,10 @@ function playLevel(D, B, level, strategy, seed) {
 
       combo++;
       const mult = Math.min(combo, 5);
-      score += keys.length * 50 * mult + res.specials.length * 120;
+      score += (keys.length * 50 * mult + res.specials.length * 120) * ((board.cfg && board.cfg.boost) || 1);
 
       board.applyClear(res.clear);
-      /* özel tatlıları tahtaya yerleştir */
+      /* Ã¶zel tatlÄ±larÄ± tahtaya yerleÅŸtir */
       res.specials.forEach((sp) => {
         const cell = board.grid[sp.r] && board.grid[sp.r][sp.c];
         if (cell) cell.special = sp.special;
@@ -195,9 +195,9 @@ function playLevel(D, B, level, strategy, seed) {
     if (!board.hasMoves()) board.shuffle();
   }
 
-  /* game.js ile aynı: kalan hamle puana eklenir (yıldızlar erken bitişi
-     ödüllendirsin) */
-  if (goalMet()) score += moves * 120;
+  /* game.js ile aynÄ±: kalan hamle puana eklenir (yÄ±ldÄ±zlar erken bitiÅŸi
+     Ã¶dÃ¼llendirsin) */
+  if (goalMet()) score += moves * 120 * ((board.cfg && board.cfg.boost) || 1);
   const stars = score >= cfg.stars[2] ? 3 : (score >= cfg.stars[1] ? 2 : (score >= cfg.stars[0] ? 1 : 0));
   return {
     level,
@@ -248,32 +248,32 @@ function main() {
     });
     if (has('debug')) {
       const s = samples[0];
-      console.log(`  · ${n}  puan ${s.score} / hedef ${s.target}  ` +
-        `yıldız ${s.stars} (eşik ${JSON.stringify(s.starsAt)})  hamle ${s.movesLeft}/${s.movesTotal}`);
+      console.log(`  Â· ${n}  puan ${s.score} / hedef ${s.target}  ` +
+        `yÄ±ldÄ±z ${s.stars} (eÅŸik ${JSON.stringify(s.starsAt)})  hamle ${s.movesLeft}/${s.movesTotal}`);
     }
     if (verbose && wins < runs) {
       const s = samples.find((x) => !x.win) || samples[0];
-      console.log(`  ✗ ${n}  ${s.goalTypes}  puan ${s.score}/${s.target}  ` +
+      console.log(`  âœ— ${n}  ${s.goalTypes}  puan ${s.score}/${s.target}  ` +
         `hamle ${s.movesLeft}/${s.movesTotal}  ${s.hard ? '(kurukafa)' : ''}`);
     }
   }
 
-  /* ------- özet ------- */
+  /* ------- Ã¶zet ------- */
   const total = rows.length;
   const winAll = rows.filter((r) => r.winRate === 1).length;
   const winNone = rows.filter((r) => r.winRate === 0).length;
   const winRate = rows.reduce((a, r) => a + r.winRate, 0) / total;
   const avgStars = rows.reduce((a, r) => a + r.avgStars, 0) / total;
 
-  console.log('\n════════ Denge raporu ════════');
-  console.log('bölüm        : ' + total + '  (' + strategy + ', ' + runs + ' tur)');
-  console.log('kazanma oranı: ' + (winRate * 100).toFixed(1) + ' %');
-  console.log('hep kazanılan: ' + winAll + ' bölüm');
-  console.log('hiç kazanılmayan: ' + winNone + ' bölüm');
-  console.log('ortalama yıldız  : ' + avgStars.toFixed(2) + ' / 3');
+  console.log('\nâ•â•â•â•â•â•â•â• Denge raporu â•â•â•â•â•â•â•â•');
+  console.log('bÃ¶lÃ¼m        : ' + total + '  (' + strategy + ', ' + runs + ' tur)');
+  console.log('kazanma oranÄ±: ' + (winRate * 100).toFixed(1) + ' %');
+  console.log('hep kazanÄ±lan: ' + winAll + ' bÃ¶lÃ¼m');
+  console.log('hiÃ§ kazanÄ±lmayan: ' + winNone + ' bÃ¶lÃ¼m');
+  console.log('ortalama yÄ±ldÄ±z  : ' + avgStars.toFixed(2) + ' / 3');
 
-  /* dünya bazında */
-  console.log('\ndünya  kazanma  yıldız  bölge');
+  /* dÃ¼nya bazÄ±nda */
+  console.log('\ndÃ¼nya  kazanma  yÄ±ldÄ±z  bÃ¶lge');
   for (let w = 1; w <= 10; w++) {
     const sub = rows.filter((r) => r.sample.region === w);
     if (!sub.length) continue;
@@ -286,32 +286,32 @@ function main() {
     );
   }
 
-  /* zor bölümler */
+  /* zor bÃ¶lÃ¼mler */
   const hard = rows.filter((r) => r.sample.hard || r.sample.boss);
   if (hard.length) {
     const hr = hard.reduce((a, r) => a + r.winRate, 0) / hard.length;
-    console.log('\nkurukafa/patron: ' + hard.length + ' bölüm, kazanma ' + (hr * 100).toFixed(0) + '%');
+    console.log('\nkurukafa/patron: ' + hard.length + ' bÃ¶lÃ¼m, kazanma ' + (hr * 100).toFixed(0) + '%');
   }
 
   /* istenmeyen durumlar */
   const impossible = rows.filter((r) => r.winRate === 0);
   if (impossible.length) {
-    console.log('\n⚠ hiç kazanılamayan bölümler:');
+    console.log('\nâš  hiÃ§ kazanÄ±lamayan bÃ¶lÃ¼mler:');
     impossible.slice(0, 20).forEach((r) => {
       const s = r.sample;
       console.log('   ' + s.level + '  ' + s.goalTypes + '  puan ' + s.score + '/' + s.target +
-        '  yıldız eşikleri ' + JSON.stringify(impossible[0].sample && '' ));
+        '  yÄ±ldÄ±z eÅŸikleri ' + JSON.stringify(impossible[0].sample && '' ));
     });
   }
 
-  /* hedef çok kolay: hiç hamle harcamadan bitenler */
+  /* hedef Ã§ok kolay: hiÃ§ hamle harcamadan bitenler */
   const trivial = rows.filter((r) => r.winRate === 1 && r.avgMovesLeft > r.sample.movesTotal * 0.55);
   if (trivial.length) {
-    console.log('\ni· çok kolay (' + trivial.length + '): ' +
+    console.log('\niÂ· Ã§ok kolay (' + trivial.length + '): ' +
       trivial.slice(0, 15).map((r) => r.level).join(', '));
   }
 
-  console.log('\nsüre: ' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn');
+  console.log('\nsÃ¼re: ' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn');
 }
 
 main();

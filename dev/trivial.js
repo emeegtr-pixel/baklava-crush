@@ -1,12 +1,12 @@
 'use strict';
 /* ==========================================================================
-   dev/trivial.js — "çok kolay" bölümleri bulur
+   dev/trivial.js Ã¢â‚¬â€ "ÃƒÂ§ok kolay" bÃƒÂ¶lÃƒÂ¼mleri bulur
    --------------------------------------------------------------------------
-   Bir bölüm 1-3 hamlede bitiyorsa oyuncu oynamamış demektir. Bu araç
-   hedef odaklı botu çalıştırır ve biten bölümün kaç hamle harcadığını
-   ölçer; eşiğin altındakileri listeler.
+   Bir bÃƒÂ¶lÃƒÂ¼m 1-3 hamlede bitiyorsa oyuncu oynamamÃ„Â±Ã…Å¸ demektir. Bu araÃƒÂ§
+   hedef odaklÃ„Â± botu ÃƒÂ§alÃ„Â±Ã…Å¸tÃ„Â±rÃ„Â±r ve biten bÃƒÂ¶lÃƒÂ¼mÃƒÂ¼n kaÃƒÂ§ hamle harcadÃ„Â±Ã„Å¸Ã„Â±nÃ„Â±
+   ÃƒÂ¶lÃƒÂ§er; eÃ…Å¸iÃ„Å¸in altÃ„Â±ndakileri listeler.
 
-   Kullanım: node dev/trivial.js --max=3
+   KullanÃ„Â±m: node dev/trivial.js --max=3
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -59,7 +59,7 @@ function applyMove(nb, p) {
     const keys = Object.keys(res.clear);
     if (!keys.length && !res.specials.length) break;
     combo++;
-    score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+    score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((nb.cfg && nb.cfg.boost) || 1);
     nb.applyClear(res.clear);
     res.specials.forEach((sp) => {
       const cell = nb.grid[sp.r] && nb.grid[sp.r][sp.c];
@@ -97,7 +97,7 @@ function movesToClear(n) {
   let score = 0;
   let guard = 0;
 
-  /* puan hedefi olan bölümlerde hedef puana ulaşmak da gerekir */
+  /* puan hedefi olan bÃƒÂ¶lÃƒÂ¼mlerde hedef puana ulaÃ…Å¸mak da gerekir */
   const wantsScore = !(cfg.goalList || []).length ||
     (cfg.goalList || []).some((g) => g.type === 'score');
 
@@ -136,7 +136,7 @@ function movesToClear(n) {
       const keys = Object.keys(res.clear);
       if (!keys.length && !res.specials.length) break;
       combo++;
-      score += keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120;
+      score += (keys.length * 50 * Math.min(combo, 5) + res.specials.length * 120) * ((b.cfg && b.cfg.boost) || 1);
       b.applyClear(res.clear);
       res.specials.forEach((sp) => {
         const cell = b.grid[sp.r] && b.grid[sp.r][sp.c];
@@ -162,13 +162,13 @@ for (let n = 1; n <= D.maxLevel; n++) {
   }
 }
 
-console.log('Biten bölümlerde hamle dağılımı (ilk 10):');
+console.log('Biten bÃƒÂ¶lÃƒÂ¼mlerde hamle daÃ„Å¸Ã„Â±lÃ„Â±mÃ„Â± (ilk 10):');
 Object.keys(dist).map(Number).sort((a, b) => a - b).slice(0, 10)
-  .forEach((m) => console.log('  ' + m + ' hamle: ' + dist[m] + ' bölüm'));
+  .forEach((m) => console.log('  ' + m + ' hamle: ' + dist[m] + ' bÃƒÂ¶lÃƒÂ¼m'));
 
-console.log('\n' + MAX + ' hamlede veya daha kısa biten bölüm: ' + trivial.length);
-trivial.forEach((t) => console.log('  ' + t.n + ' → ' + t.moves + ' hamle  ' + t.goals));
+console.log('\n' + MAX + ' hamlede veya daha kÃ„Â±sa biten bÃƒÂ¶lÃƒÂ¼m: ' + trivial.length);
+trivial.forEach((t) => console.log('  ' + t.n + ' Ã¢â€ â€™ ' + t.moves + ' hamle  ' + t.goals));
 
 const share = (trivial.length / 500 * 100).toFixed(1);
-console.log('\noran: %' + share + '  (hedef: %10 altı)');
+console.log('\noran: %' + share + '  (hedef: %10 altÃ„Â±)');
 process.exit(trivial.length / 500 > 0.10 ? 1 : 0);

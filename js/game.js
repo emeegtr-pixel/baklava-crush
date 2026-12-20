@@ -30,6 +30,15 @@
     return UI && UI.has(name) ? UI.icon(name) : '';
   }
 
+  /* Şenlik çarpanı: ilk 20 bölümde kazanılan puanlar katsayıyla büyür
+     (data.js → scoreBoost). Bonus ve günlük meydan okuma bölümleri hariç. */
+  function scoreBoostFor(s) {
+    if (!D.scoreBoost || !s) return 1;
+    if (s.cfg && (s.cfg.bonus || s.cfg.challenge)) return 1;
+    var b = s.cfg && s.cfg.boost;
+    return b > 1 ? b : 1;
+  }
+
   /* ---------------------------------------------- başlangıç jokeri, geri al */
   var undoSnap = null;
   var UNDO_COST = 20, SHUFFLE_COST = 30;
@@ -98,6 +107,7 @@
     A.Sound.click();
     A.toast('Hamle geri alındı.', 1400);
     A.save();
+    if (global.BaklavaTutorial) global.BaklavaTutorial.recompute();
   }
 
   function manualShuffle() {
@@ -113,6 +123,7 @@
     A.Sound.booster();
     A.toast('Tahta karıştırıldı.', 1400);
     A.save();
+    if (global.BaklavaTutorial) global.BaklavaTutorial.recompute();
   }
 
   function bindExtraTools() {
@@ -194,6 +205,9 @@
     startHint();
 
     teachNewGoal(s.cfg);
+
+    /* Bölüm 1 eğitimi: koç kartı + ışıldayan hamle (js/tutorial.js) */
+    if (global.BaklavaTutorial) global.BaklavaTutorial.start(s.cfg);
 
     /* reklam alanı (yapılandırılmışsa) */
     if (A.Ads) A.Ads.mountSlots(document.getElementById('adSlotGame'));
@@ -586,12 +600,14 @@
       return doShuffle(gen).then(function () {
         s.busy = false;
         checkEnd();
+        if (global.BaklavaTutorial) global.BaklavaTutorial.refresh();
         startHint();
       });
     }
 
     s.busy = false;
     checkEnd();
+    if (global.BaklavaTutorial) global.BaklavaTutorial.refresh();
     startHint();
   }
 
@@ -600,6 +616,7 @@
     var s = A.state;
     var res = firstRes;
     var combo = 0;
+    var boost = scoreBoostFor(s);
 
     function step() {
       if (gen !== s.gen) return Promise.resolve();
@@ -613,9 +630,9 @@
       combo++;
       s.combo = combo;
 
-      /* puan */
+      /* puan (ilk bölümlerde şenlik çarpanıyla katlanır) */
       var mult = Math.min(combo, 5);
-      var points = keys.length * 50 * mult + res.specials.length * 120;
+      var points = Math.round((keys.length * 50 * mult + res.specials.length * 120) * boost);
       s.score += points;
       A.updateHUD();
 
@@ -643,6 +660,13 @@
       A.Sound.match(combo, firstType);
       if (combo >= 2) A.setComboLabel(D.comboWords[Math.min(combo, D.comboWords.length - 1)], combo);
       if (combo >= 3) A.Sound.combo(combo);
+
+      /* eğitim kancaları: eşleşme · yeni özel tatlı doğdu */
+      var tut = global.BaklavaTutorial;
+      if (tut && tut.active()) {
+        if (combo === 1) tut.note('match');
+        if (res.specials.length) tut.note('special', res.specials);
+      }
 
       /* yeni doğan özel tatlılar */
       res.specials.forEach(function (sp) {
@@ -674,6 +698,10 @@
         sumR += r; sumC += c;
         list.push({ r: r, c: c, type: cell.type >= 0 ? cell.type : 0, special: cell.special });
       });
+      /* eğitim: tahtadaki özel tatlılardan biri temizleniyorsa "kullanıldı" */
+      if (tut && tut.active()) {
+        for (var ti = 0; ti < list.length; ti++) if (list[ti].special) { tut.note('use'); break; }
+      }
 
       /* Tatlı siparişi ilerlemesi + Lokum Avı kaskad kancası */
       if (s.cfg.order && s.cfg.order.count) {
@@ -756,8 +784,8 @@
         var ar = sumR / keys.length, ac = sumC / keys.length;
         /* kombo katsayısı baloncukta görünür: "+1.250 ×3" */
         A.floatText(ar, ac, '+' + A.fmt(points) + (combo > 1 ? '  ×' + combo : ''),
-          combo >= 4 ? '1.45rem' : (combo >= 2 ? '1.2rem' : '1.05rem'),
-          combo >= 5 ? 'mega' : (combo >= 2 ? 'combo' : ''));
+          combo >= 4 ? '1.45rem' : (combo >= 2 || boost > 1 ? '1.2rem' : '1.05rem'),
+          combo >= 5 ? 'mega' : (combo >= 2 ? 'combo' : (boost > 1 ? 'boost' : '')));
         if (combo >= 3 && Math.random() < 0.55) {
           var pool = combo >= 4 ? D.shouts.combo : D.shouts.big;
           A.floatText(ar, ac - 0.6, A.pick(pool), combo >= 5 ? '1.25rem' : '1rem');
@@ -879,6 +907,8 @@
     s.ended = true;
     clearInterval(tickTimer);
     stopHint();
+    /* eğitimdeki bölüm kazanıldıysa eğitim tamamlanmış sayılır */
+    if (global.BaklavaTutorial) global.BaklavaTutorial.onLevelEnd();
     A.Sound.win();
     if (global.BaklavaFX) global.BaklavaFX.celebrate(0, 6);
     A.boardShake(2);
@@ -893,6 +923,8 @@
     } else {
       timeBonus = Math.max(0, s.moves) * 120;
     }
+    var winBoost = scoreBoostFor(s);
+    if (winBoost > 1) timeBonus = Math.round(timeBonus * winBoost);
     if (timeBonus > 0) {
       s.score += timeBonus;
       A.updateHUD();
@@ -1571,6 +1603,8 @@
 
   function startHint() {
     stopHint();
+    /* eğitim sırasında kendi ışıldayan ipucu var; otomatik ipucu beklemede */
+    if (global.BaklavaTutorial && global.BaklavaTutorial.active()) return;
     hintTimer = setTimeout(function () {
       var s = A.state;
       if (s.view !== 'game' || s.busy || !s.board || !A.el.overlay.hidden) { startHint(); return; }
