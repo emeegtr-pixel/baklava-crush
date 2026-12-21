@@ -258,6 +258,10 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
 ```
 npm run verify        # eslint + vitest (64 birim testi)
 npm run e2e           # dev/e2e.js — 80 uçtan uca kontrol (sunucu 8788 açık olmalı)
+npm run e2e:ads       # dev/e2e-ads.js — 7 kontrol: AdMob gerçek kimlikleri, ödüllü→sahne
+                      #   düşüşü, geçiş reklamı (her 3. galibiyet, native taklit)
+node dev/ads-setup.js --app=... --rewarded=... --banner=... --interstitial=...
+                      # AdMob kimliklerini config + Info.plist + app-ads.txt'ye yazar
 npm run e2e:hype      # dev/e2e-hype.js — 31 kontrol: Şenlik Ateşi barı (dol/yan/sön/geri al),
                       #   kazanma serisi, yeni rekor, yıldız kutlaması, "Az kaldı!"
 npm run e2e:deep      # dev/e2e-deep.js — 49 derin kontrol: Bölüm 1 gerçek oynanış,

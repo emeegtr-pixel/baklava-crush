@@ -9,4 +9,4 @@
 # Yayıncı numaranı (pub-...) aşağıya yaz; js/ads-mobile-config.js ile aynı
 # AdMob hesabına ait olmalı.
 # ---------------------------------------------------------------------------
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-1349632164694020, DIRECT, f08c47fec0942fa0

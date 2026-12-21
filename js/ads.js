@@ -309,6 +309,39 @@
     return true;
   };
 
+  /* ---------------------------------------------------------- geçiş reklamı
+     Yalnız yerel kabukta (AdMob) ve yalnız bölüm aralarında gösterilir.
+     Sıklık: her 3. galibiyette bir; asla ilk 3 bölümde, eğitimde, bonus ve
+     Günün Meydan Okuması'nda değil. Web'de anında onDone çağrılır. */
+  Ads.interstitialEvery = 3;
+  Ads.maybeInterstitial = function (onDone) {
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (typeof onDone === 'function') onDone();
+    }
+    var M = global.BaklavaAdMob;
+    if (M && M.isNative && M.isNative() && M.configured && M.configured() && M.showInterstitial) {
+      /* Emniyet: reklam olayı hiç gelmezse 8 sn sonra akış devam eder */
+      var guard = setTimeout(finish, 8000);
+      function finishOnce() { clearTimeout(guard); finish(); }
+      try {
+        var p = M.showInterstitial({
+          onShown: finishOnce
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(function (shown) { if (!shown) finishOnce(); }, function () { finishOnce(); });
+        } else {
+          finishOnce();
+        }
+        return true;
+      } catch (e) { finishOnce(); return false; }
+    }
+    finish();
+    return false;
+  };
+
   Ads.stop = function () {
     clearTimer();
     busy = false;

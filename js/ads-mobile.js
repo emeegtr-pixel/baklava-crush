@@ -333,6 +333,42 @@
     return Promise.resolve(plugin.hideBanner()).catch(function () {});
   }
 
+  /* ---------------------------------------------------------- geçiş (interstitial)
+     Yalnız bölüm aralarında, sıkılmadan: son gösterimden bu yana en az
+     `minGapSeconds` (45 sn) geçmişse ve kullanıcı son 3 dakikada çok fazla
+     reklam görmediyse gösterilir. Reklam yüklenemezse sessizce atlanır;
+     asla akışı kilitlemez, oyun sırasında gösterilmez. */
+  var lastInterstitialAt = 0;
+  var interstitialShown = [];
+  function showInterstitial(opts) {
+    opts = opts || {};
+    if (!initialized || !configured()) return Promise.resolve(false);
+    var unitId = unitFor('interstitial');
+    if (!unitId) return Promise.resolve(false);
+    var now = Date.now();
+    var gapMs = (conf.minGapSeconds || 45) * 1000;
+    if (lastAt && now - lastAt < gapMs) return Promise.resolve(false);
+    if (lastInterstitialAt && now - lastInterstitialAt < gapMs) return Promise.resolve(false);
+    /* son 3 dakikada en çok 2 geçiş reklamı (frekanstan sıkılmasın) */
+    interstitialShown = interstitialShown.filter(function (t) { return now - t < 180000; });
+    if (interstitialShown.length >= 2) return Promise.resolve(false);
+
+    return loadPlugin().then(function (P) {
+      if (!P.prepareInterstitial || !P.showInterstitial) return false;
+      var adOpts = { adId: unitId, isTesting: testing(), npa: !!npa };
+      return Promise.resolve(P.prepareInterstitial(adOpts))
+        .then(function () { return P.showInterstitial(); })
+        .then(function () {
+          lastInterstitialAt = Date.now();
+          lastAt = Date.now();
+          interstitialShown.push(lastInterstitialAt);
+          if (typeof opts.onShown === 'function') opts.onShown();
+          return true;
+        })
+        .catch(function () { return false; });
+    }).catch(function () { return false; });
+  }
+
   /* --------------------------------------------------------------- API */
   NET.isNative = isNative;
   NET.platform = platform;
@@ -347,6 +383,7 @@
   NET.showReward = showReward;
   NET.showBanner = showBanner;
   NET.hideBanner = hideBanner;
+  NET.showInterstitial = showInterstitial;
   NET.ensureConsent = function () {
     /* Native tarafta rıza ATT + Google UMP ile yönetilir. */
     if (!isNative()) return true;

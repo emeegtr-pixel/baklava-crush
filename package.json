@@ -41,6 +41,8 @@
     "e2e": "node dev/e2e.js",
     "e2e:deep": "node dev/e2e-deep.js",
     "e2e:hype": "node dev/e2e-hype.js",
+    "e2e:ads": "node dev/e2e-ads.js",
+    "ads:setup": "node dev/ads-setup.js",
     "catalog": "node dev/make-catalog-art.js && node dev/make-catalog.js",
     "catalog:check": "node dev/check-catalog.js"
   },

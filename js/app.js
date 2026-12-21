@@ -57,6 +57,7 @@
     challenge: false,         /* şu anki bölüm Günün Meydan Okuması mı */
     streak: 0,                /* art arda kazanılan bölüm sayısı (gaza getirme) */
     bestStreak: 0,            /* en uzun kazanma serisi */
+    winsSinceAd: 0,           /* son geçiş reklamından beri kazanılan bölüm */
     fever: 0,                 /* Şenlik Ateşi barı (0..FEVER_NEED) — bölüm içi */
     feverMoves: 0,            /* ateş yanıkken kalan ×2 hamlesi */
     feverFresh: false         /* ateş bu hamlede yandı: ilk hamle sayılmaz */
@@ -119,6 +120,7 @@
       if (d.bonusStars) s.bonusStars = d.bonusStars;
       if (typeof d.streak === 'number') s.streak = d.streak;
       if (typeof d.bestStreak === 'number') s.bestStreak = d.bestStreak;
+      if (typeof d.winsSinceAd === 'number') s.winsSinceAd = d.winsSinceAd;
       if (d.seenIntro) s.seenIntro = true;
       if (d.seenWelcome) s.seenWelcome = true;
       if (d.tutorialDone) s.tutorialDone = true;
@@ -153,6 +155,7 @@
         bonusStars: s.bonusStars,
         streak: s.streak,
         bestStreak: s.bestStreak,
+        winsSinceAd: s.winsSinceAd,
         seenIntro: s.seenIntro,
         seenWelcome: s.seenWelcome,
         tutorialDone: s.tutorialDone,

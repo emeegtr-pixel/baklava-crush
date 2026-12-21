@@ -1141,17 +1141,31 @@
       A.bindModal('bnGo', function () { A.closeModal(); A.startBonus(cur); });
     }
 
+    /* Geçiş reklamı: her 3. galibiyetten sonra, yalnız bölüm geçişinde ve
+       yalnız yerel kabukta (js/ads.js → maybeInterstitial). Web'de anında devam. */
+    if (!s.cfg.challenge) s.winsSinceAd = (s.winsSinceAd || 0) + 1;
+    var everyAd = (A.Ads && A.Ads.interstitialEvery) || 3;
+    function afterWinAd(fn) {
+      if (s.winsSinceAd >= everyAd && cur > 3 && A.Ads && A.Ads.maybeInterstitial) {
+        s.winsSinceAd = 0;
+        A.save();
+        A.Ads.maybeInterstitial(fn);
+      } else fn();
+    }
+
     A.bindModal('nextBtn', function () {
       var nx = cur + 1;
       A.closeModal();
-      if (D.regionOf(nx).from === nx) {
-        A.Map.announceWorld(nx, function () { A.startLevel(nx); });
-      } else {
-        A.startLevel(nx);
-      }
+      afterWinAd(function () {
+        if (D.regionOf(nx).from === nx) {
+          A.Map.announceWorld(nx, function () { A.startLevel(nx); });
+        } else {
+          A.startLevel(nx);
+        }
+      });
     });
-    A.bindModal('toMap', function () { A.closeModal(); A.Map.show(); });
-    A.bindModal('toMap2', function () { A.closeModal(); A.Map.show(); });
+    A.bindModal('toMap', function () { A.closeModal(); afterWinAd(function () { A.Map.show(); }); });
+    A.bindModal('toMap2', function () { A.closeModal(); afterWinAd(function () { A.Map.show(); }); });
   }
 
   function onLose() {

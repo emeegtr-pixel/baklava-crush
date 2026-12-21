@@ -15,32 +15,35 @@
                  (sondaki ayırıcı "/" — bu BİRİM kimliği).
    4) testMode : true → Google'ın resmî test birimleri kullanılır.
 
-   ŞU ANKİ DURUM (yayına hazır, güvenli varsayılan)
-     enabled: true + testMode: true
-     → Apple incelemesi ve TestFlight'ta reklamlar GERÇEKTEN çalışır,
-       Google'ın test birimleri gösterilir. Gelir yazmaz, hesap askıya
-       alınmaz, politika ihlali sayılmaz.
+   ŞU ANKİ DURUM (canlı — gerçek AdMob hesabı, 22.12.2026)
+     enabled: true + testMode: false
+     → Yayın kimliği ca-app-pub-1349632164694020~2392235638
+       Ödüllü:       ca-app-pub-1349632164694020/1889672752
+       Banner:       ca-app-pub-1349632164694020/2631395434
+       Geçiş:        ca-app-pub-1349632164694020/1572455478
+     Bunlar dev/ads-setup.js ile yazıldı (Info.plist + app-ads.txt dahil).
 
-   GERÇEK GELİR İÇİN (AdMob hesabı onaylandıktan sonra)
-     1) Aşağıya kendi appId + units değerlerini yaz
-     2) ios/App/App/Info.plist → GADApplicationIdentifier'ı da güncelle
-     3) testMode: false yap
-     4) npm run ios:sync && npm run preflight
+   DİKKAT — TEST REKLAM UYARISI
+     testMode: false iken Google, test cihazı tanımlanmamış gerçek
+     gösterimlerde politika ihlali sayabilir (kendi reklamına tıklama).
+     Geliştirme/TestFlight cihazını AdMob → Uygulama ayarları → Test
+     cihazları'na ekle ya da test sırasında `testingDevices` listesine
+     cihaz kimliğini yaz; mağaza incelemesi için testMode: false kalmalı.
    ========================================================================== */
 window.BAKLAVA_ADS_MOBILE = {
   enabled: true,
 
   /* AdMob → Uygulama kimliği (uygulama kimliği: ~ ile ayrılır).
      Boş bırakılırsa Info.plist'teki değer geçerlidir. */
-  appId: '',
+  appId: 'ca-app-pub-1349632164694020~2392235638',
 
   units: {
     /* Ödüllü (Rewarded) — +1 can ve +3 hamle için */
-    rewarded: '',
+    rewarded: 'ca-app-pub-1349632164694020/1889672752',
     /* Banner — harita ekranının altı */
-    banner: '',
+    banner: 'ca-app-pub-1349632164694020/2631395434',
     /* Geçiş (Interstitial) — bölüm sonu (isteğe bağlı) */
-    interstitial: ''
+    interstitial: 'ca-app-pub-1349632164694020/1572455478'
   },
 
   /* Google'ın resmî TEST birimleri — testMode veya boş birimde kullanılır */
@@ -59,7 +62,7 @@ window.BAKLAVA_ADS_MOBILE = {
     }
   },
 
-  testMode: true,
+  testMode: false,
 
   /* reklamlar arası en az süre (saniye) — App Store spam kuralları için */
   minGapSeconds: 45

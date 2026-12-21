@@ -74,7 +74,7 @@
 	     Şu an Google'ın resmî TEST kimliği; AdMob hesabından gerçeğini al.
 	     Reklamlar kapalıyken (enabled:false) bu değer kullanılmaz. -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-1349632164694020~2392235638</string>
 
 	<!-- Reklam ölçümü (iOS 14+). Google'ın önerdiği ağ listesi. -->
 	<key>SKAdNetworkItems</key>
