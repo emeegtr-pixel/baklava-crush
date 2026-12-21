@@ -538,10 +538,11 @@
       /* Şenlik çarpanı (1–20): puanlar da hedefler de katsayıyla büyür —
          oyuncu yüksek sayılar görür, zorluk (hedef ÷ çarpan) korunur.
          İlk bölümler ayrıca biraz daha cömerttir (ease): 1. bölüm eğitimdir
-         ve yarım hedefle 3 yıldız kolayca gelir; 2–10 da ~%10–18 daha kolay. */
+         ve hedefin %42'siyle 3 yıldız kolayca gelir (ipucuyla oynayan bot bile
+         19.350 yapıyor, 3★ eşiği 16.500); 2–10 da ~%10–18 daha kolay. */
       var boost = scoreBoost(n);
       if (boost > 1) {
-        var ease = n === 1 ? 0.5 : (n <= 3 ? 0.82 : (n <= 6 ? 0.9 : 0.95));
+        var ease = n === 1 ? 0.42 : (n <= 3 ? 0.82 : (n <= 6 ? 0.9 : 0.95));
         target = Math.round(target * boost * ease / 100) * 100;
       }
       return finishLevel(n, {

@@ -69,9 +69,11 @@ describe('Şenlik çarpanı (ilk bölümlerde yüksek puan)', () => {
     for (const n of [21, 51, 132, 500]) {
       expect(D.generateLevel(n).boost).toBe(1);
     }
-    /* 1. bölüm eğitimdir: hedef, 3 yıldızı kolay gelecek kadar cömert */
+    /* 1. bölüm eğitimdir: hedef, 3 yıldızı kolay gelecek kadar cömert
+       (ipucuyla oynayan bot 19.350 yapıyor; 3★ eşiği ~16.500) */
     const l1 = D.generateLevel(1);
     expect(l1.target).toBeGreaterThanOrEqual(10000);
+    expect(l1.stars[2]).toBeLessThanOrEqual(17000);
     expect(l1.target / l1.boost).toBeLessThanOrEqual(6000);
     /* 1–10 arası hedefler, çarpanlarına bölünce makul (ham) aralıkta */
     for (let n = 1; n <= 10; n++) {

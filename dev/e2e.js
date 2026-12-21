@@ -168,7 +168,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   let tut = await readTut();
   check('Koç kartı açık: 1/3 "Eşleştir", iki ışıldayan karo (2,2) ve (3,2)', !tut.hidden && tut.step === '1 / 3' && tut.title === 'Eşleştir' && tut.hints.length === 2 && tut.hints.some((h) => h[0] === 3 && h[1] === 2) && tut.hints.some((h) => h[0] === 2 && h[1] === 2), JSON.stringify(tut.hints));
-  check('Şenlik rozeti: ×2,5 görünür, hedef 13.600', !tut.boostHidden && /×2,5/.test(tut.boostTxt) && (await page.evaluate(() => /13\.600/.test(document.getElementById('scoreSub').textContent))), tut.boostTxt);
+  check('Şenlik rozeti: ×2,5 görünür, hedef 11.400', !tut.boostHidden && /×2,5/.test(tut.boostTxt) && (await page.evaluate(() => /11\.400/.test(document.getElementById('scoreSub').textContent))), tut.boostTxt);
   await tap(tut.hints[0][0], tut.hints[0][1]); await sleep(80); await tap(tut.hints[1][0], tut.hints[1][1]);
   await sleep(450);
   await waitIdle();

@@ -74,7 +74,8 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   rozeti görünür. Eğitim bir kez bitince (ya da bölüm kazanılınca) kaydedilir.
 - **Şenlik çarpanı (ilk 20 bölüm):** Puanlar ve bölüm hedefleri birlikte
   katlanır — 1–3. bölüm ×2,5, 4–6 ×2, 7–10 ×1,6, 11–20 ×1,3; 1. bölüm ayrıca
-  yarım hedefle 3 yıldıza çok yakın (13.600, ×2,5). Puan bandında "×2,5 ŞENLİK"
+  cömert hedefli (11.400, ×2,5; 3★ eşiği 16.500 — ipucuyla oynayan bot bile
+  19.350 yapar). Puan bandında "×2,5 ŞENLİK"
   rozeti görünür, puan baloncukları kehribar tonunda gelir; zorluk (hedef ÷
   çarpan) korunur. Bonus bölümler ve Günün Meydan Okuması çarpansızdır.
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
@@ -244,6 +245,9 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
 ```
 npm run verify        # eslint + vitest (64 birim testi)
 npm run e2e           # dev/e2e.js — 80 uçtan uca kontrol (sunucu 8788 açık olmalı)
+npm run e2e:deep      # dev/e2e-deep.js — 49 derin kontrol: Bölüm 1 gerçek oynanış,
+                      #   atla/geri al/karıştır, kayıt göçü, çarpan kademeleri,
+                      #   klavye + sürükle-bırak, süreli bölüm, axe + 320×568
 node dev/playtest.js  # gerçek DOM'a dokunuşlarla otomatik oynatma
 node dev/sweep.js     # 500 bölüm arayüzde açılıyor mu
 node dev/tune.js · dev/trivial.js · dev/balance.js   # denge

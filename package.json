@@ -39,6 +39,7 @@
     "trivial": "node dev/trivial.js",
     "score-model": "node dev/score-model.js",
     "e2e": "node dev/e2e.js",
+    "e2e:deep": "node dev/e2e-deep.js",
     "catalog": "node dev/make-catalog-art.js && node dev/make-catalog.js",
     "catalog:check": "node dev/check-catalog.js"
   },
