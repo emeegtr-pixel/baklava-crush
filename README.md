@@ -78,6 +78,19 @@ altın ilerleme çubuğu). Gerçek bir SDK bağlamak için tek giriş noktası:
   19.350 yapar). Puan bandında "×2,5 ŞENLİK"
   rozeti görünür, puan baloncukları kehribar tonunda gelir; zorluk (hedef ÷
   çarpan) korunur. Bonus bölümler ve Günün Meydan Okuması çarpansızdır.
+- **Gaza getirme (oyuncuyu içeride tutma):**
+  - **Şenlik Ateşi** — puan bandının altındaki bar temizlenen karolarla
+    dolar (özel tatlı +3, kombo bonusu); dolunca **3 hamle boyunca puanlar ×2**
+    (şenlik çarpanıyla üst üste: 1–3. bölümde ×5). Ateşi yakan hamle sayılmaz,
+    geri al barı sıfırlar; bar dolarken/yanarken metin ve ışıma değişir.
+  - **Kazanma serisi** — art arda galibiyet "Seri ×N" çipiyle kazanma
+    penceresinde görünür ve her adımda altın bonusu verir (+5, +10, …, en çok
+    +30); kaybedince sıfırlanır, en iyi seri kayıtta kalır.
+  - **YENİ REKOR!** — bölümün önceki en iyi puanı geçilince fark ile birlikte
+    altın şerit; **yıldız kutlaması** — 2★/3★ eşikleri aşılınca zıplayan yıldız
+    işareti + "İkinci/Üçüncü yıldız!" bildirimi.
+  - **"Az kaldı!" teşviki** — kayıp penceresinde hedefin %80+'ine ulaşıldıysa
+    ya da 1–3 parça kaldıysa (sipariş dahil) "Bir hamlede daha sürer!" notu.
 - **7 tatlı (yalnızca senin render'ların), 8 tahta şekli**, bölgeye göre
   5–7 tatlı türü: baklava, fıstıklı lokum, fıstık ezmesi, künefe, kestane,
   tulumba, revani.
@@ -245,6 +258,8 @@ iki komşu tatlıyı sırayla seç. Klavyeyle de oynanır (yön tuşları + Ente
 ```
 npm run verify        # eslint + vitest (64 birim testi)
 npm run e2e           # dev/e2e.js — 80 uçtan uca kontrol (sunucu 8788 açık olmalı)
+npm run e2e:hype      # dev/e2e-hype.js — 31 kontrol: Şenlik Ateşi barı (dol/yan/sön/geri al),
+                      #   kazanma serisi, yeni rekor, yıldız kutlaması, "Az kaldı!"
 npm run e2e:deep      # dev/e2e-deep.js — 49 derin kontrol: Bölüm 1 gerçek oynanış,
                       #   atla/geri al/karıştır, kayıt göçü, çarpan kademeleri,
                       #   klavye + sürükle-bırak, süreli bölüm, axe + 320×568

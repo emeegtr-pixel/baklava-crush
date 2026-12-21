@@ -3776,6 +3776,19 @@ html.native-app body.tut-on .game-screen .board-frame { width: min(100%, 560px, 
   .tut-ico .ui-ic { width: 17px; height: 17px; }
   .tut-text { font-size: 10.5px; line-height: 1.32; }
 }
+/* çok kısa ekran (iPhone SE 1. nesil 568 px): ateş barı + koç kartı birlikte
+   tahtayı aşağı itmesin diye tahtanın altındaki boş kombo şeridi gizlenir
+   (eğitim sırasında kombo etiketi zaten gösterilmiyor) */
+@media (max-height: 600px) {
+  /* ateş barı puan bandını 27 px uzattı: en kısa ekranlarda tahta 10 px daralır
+     (body.in-game ile ios.css'in aynı kuralından yüksek özgüllük) */
+  html.native-app body.in-game .game-screen .board-frame { width: min(calc(100% - 14px), calc(100dvh - 226px - var(--sat) - var(--sab))); }
+  body.tut-on .board-caption { display: none; }
+  /* koç kartı simgesiz: metin 2 satıra iner, tahtaya yer açılır */
+  body.tut-on .tut-ico { display: none; }
+  body.tut-on .tut-card { padding: 6px 7px 6px 9px; gap: 7px; }
+  html.native-app body.tut-on .game-screen .board-frame { width: min(calc(100% - 82px), 560px, calc(100dvh - 292px - var(--sat) - var(--sab))); }
+}
 
 /* ------------------------------------------------- web (telefon genişliği)
    Yerel kabukta ikincil üst bar düğmeleri gizlenip tek dişliye (ayarlar)
@@ -3826,4 +3839,198 @@ html.native-app body.tut-on .game-screen .board-frame { width: min(100%, 560px, 
 }
 @media (prefers-reduced-motion: reduce) {
   .tut-card.pop, .tut-ico, .tile.tut-hint::after, .tile.tut-hint img, .sb-boost { animation: none !important; }
+}
+
+/* ==========================================================================
+   GAZA GETİRME — Şenlik Ateşi barı, kazanma serisi, yeni rekor, yıldız
+   kutlaması ve "Az kaldı!" teşviki (js/game.js · js/app.js).
+   ========================================================================== */
+
+/* ------------------------------------------------------- Şenlik Ateşi barı */
+.fever {
+  position: relative;
+  height: 20px;
+  margin-top: 7px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #3a2208 0%, #5a340c 55%, #734312 100%);
+  border: 1px solid rgba(255, 214, 130, .7);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 10, 2, .55),
+    0 0 0 1px rgba(120, 70, 12, .45),
+    0 2px 5px rgba(90, 50, 10, .2);
+}
+.fever i#feverFill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  border-radius: 99px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(90deg, #e8741c 0%, #ff9d2e 45%, #ffd24a 80%, #fff1a8 100%);
+  box-shadow: 0 0 10px rgba(255, 150, 40, .75), inset 0 -2px 3px rgba(160, 60, 8, .35);
+  transition: width .32s cubic-bezier(.2, .8, .3, 1);
+}
+.fever i#feverFill::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -40%;
+  width: 40%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+  animation: feverShine 2.4s ease-in-out infinite;
+}
+@keyframes feverShine {
+  0% { left: -40%; }
+  60%, 100% { left: 110%; }
+}
+.fever-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: #fff3d4;
+  text-shadow: 0 1px 1px rgba(30, 12, 2, .85);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.fever-txt b { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.fever-txt i { font-style: normal; font-weight: 800; opacity: .95; }
+.fever.hot { border-color: #ffe08a; box-shadow: inset 0 2px 4px rgba(20, 10, 2, .5), 0 0 10px rgba(255, 160, 50, .75); }
+.fever.hot .fever-txt b { color: #fff0b8; }
+/* ateş yanıyor: tam bar, nabız gibi parlar, kıvılcım geçer */
+.fever.on {
+  border-color: #fff1b8;
+  animation: feverGlow 1s ease-in-out infinite;
+}
+.fever.on i#feverFill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(90deg, #ff5a1e 0%, #ff8a1f 30%, #ffc53a 64%, #fff6c2 100%);
+  box-shadow: 0 0 14px rgba(255, 130, 30, .95), inset 0 -2px 3px rgba(160, 50, 8, .4);
+}
+.fever.on i#feverFill::after { animation-duration: .9s; }
+.fever.on .fever-txt b { color: #fffbe8; text-shadow: 0 1px 1px rgba(80, 20, 2, .95), 0 0 8px rgba(255, 200, 90, .9); }
+@keyframes feverGlow {
+  50% { box-shadow: inset 0 2px 4px rgba(20, 10, 2, .5), 0 0 0 2px rgba(255, 190, 80, .5), 0 0 16px rgba(255, 150, 40, .95); }
+}
+.score-block.fever-on {
+  border-color: rgba(255, 150, 40, .9);
+  box-shadow:
+    0 0 0 1px rgba(200, 100, 20, .6),
+    0 0 22px rgba(255, 150, 50, .6),
+    inset 0 2px 0 #fff;
+}
+.float-score.fever {
+  color: #c43c08;
+  text-shadow: 0 1px 0 #fff, 0 0 4px #fff, 0 0 18px rgba(255, 140, 40, .98), 0 2px 5px rgba(120, 30, 4, .38);
+}
+
+/* kazanılan yıldız işareti zıplayarak gelir */
+.ps-mark.pop { animation: starHop .8s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes starHop {
+  0% { transform: translate(-50%, -50%) scale(1.14); }
+  30% { transform: translate(-50%, -50%) scale(1.9) rotate(18deg); filter: brightness(1.25); }
+  60% { transform: translate(-50%, -50%) scale(1.02) rotate(-8deg); }
+  100% { transform: translate(-50%, -50%) scale(1.14) rotate(0); }
+}
+
+/* ------------------------------------------- kazanma penceresi: seri & rekor */
+.record-line, .streak-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: .74rem;
+  line-height: 1.35;
+  animation: hypeIn .45s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+@keyframes hypeIn {
+  0% { transform: scale(.82) translateY(8px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.record-line {
+  color: #7a2b08;
+  background: linear-gradient(180deg, #fff6d8 0%, #ffd978 55%, #f5b53e 100%);
+  border: 1.5px solid #fffaf0;
+  box-shadow: 0 0 0 1.5px rgba(190, 110, 20, .65), 0 0 20px rgba(255, 180, 70, .65), inset 0 1px 0 #fff;
+}
+.record-line b {
+  font-family: var(--font-display);
+  font-size: .92rem;
+  letter-spacing: .06em;
+  color: #a8360a;
+  text-shadow: 0 1px 0 #fff6dc;
+}
+.record-line span { color: #6a4614; font-weight: 700; }
+.streak-line {
+  color: #6b4a06;
+  background: linear-gradient(180deg, #fffbe8 0%, #f8e8b6 100%);
+  border: 1px dashed rgba(201, 162, 39, .85);
+}
+.streak-line > span:last-child { font-weight: 700; }
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #fff7e4;
+  background: linear-gradient(180deg, #ff9a3c 0%, #e8621a 55%, #b8430e 100%);
+  border: 1.5px solid #fff3d0;
+  box-shadow: 0 0 0 1px rgba(160, 60, 10, .65), 0 0 12px rgba(255, 130, 40, .55), inset 0 1px 0 rgba(255, 255, 255, .45);
+  text-shadow: 0 1px 0 rgba(90, 30, 4, .5);
+}
+.streak-chip .ui-ic { width: 13px; height: 13px; display: block; }
+
+/* ------------------------------------------- kaybetme penceresi: "Az kaldı!" */
+.near-miss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #7a3a08;
+  background: linear-gradient(180deg, #fff8e2 0%, #fde7b6 100%);
+  border: 1.5px solid #f3c56a;
+  box-shadow: 0 0 0 1px rgba(190, 120, 20, .35), inset 0 1px 0 #fff;
+}
+.near-miss .ui-ic { flex: none; width: 18px; height: 18px; color: #e0601a; }
+.streak-lost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 12px;
+  font-size: .7rem;
+  font-weight: 700;
+  color: #8a6a3a;
+}
+.streak-lost .ui-ic { width: 13px; height: 13px; color: #a97a3a; }
+
+@media (max-width: 350px) {
+  .fever { height: 18px; margin-top: 5px; }
+  .fever-txt { padding: 0 7px; font-size: 8.5px; letter-spacing: .02em; }
+  .fever-txt b { letter-spacing: .05em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fever i#feverFill::after, .fever.on, .ps-mark.pop, .record-line, .streak-line { animation: none !important; }
 }

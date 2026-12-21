@@ -54,11 +54,20 @@
     meta: null,               /* takvim, şölen, lokum avı, albüm, meydan okuma (js/meta.js) */
     story: null,              /* { seen:{dünya:true}, done:{dünya:true}, prologue } — js/story.js */
     startBooster: null,       /* seviye penceresinde seçilen başlangıç jokeri */
-    challenge: false          /* şu anki bölüm Günün Meydan Okuması mı */
+    challenge: false,         /* şu anki bölüm Günün Meydan Okuması mı */
+    streak: 0,                /* art arda kazanılan bölüm sayısı (gaza getirme) */
+    bestStreak: 0,            /* en uzun kazanma serisi */
+    fever: 0,                 /* Şenlik Ateşi barı (0..FEVER_NEED) — bölüm içi */
+    feverMoves: 0,            /* ateş yanıkken kalan ×2 hamlesi */
+    feverFresh: false         /* ateş bu hamlede yandı: ilk hamle sayılmaz */
   };
 
   A.MAX_LIVES = 5;
   A.LIFE_MS = 30 * 60 * 1000;
+  /* Şenlik Ateşi: temizlenen karolar barı doldurur; dolunca 3 hamle ×2 puan */
+  A.FEVER_NEED = 36;
+  A.FEVER_MOVES = 3;
+  A.FEVER_MULT = 2;
 
   /* -------------------------------------------------------------- dom */
   A.$ = function (id) { return document.getElementById(id); };
@@ -108,6 +117,8 @@
       if (d.taught) s.taught = d.taught;
       if (d.bonusUnlocked) s.bonusUnlocked = d.bonusUnlocked;
       if (d.bonusStars) s.bonusStars = d.bonusStars;
+      if (typeof d.streak === 'number') s.streak = d.streak;
+      if (typeof d.bestStreak === 'number') s.bestStreak = d.bestStreak;
       if (d.seenIntro) s.seenIntro = true;
       if (d.seenWelcome) s.seenWelcome = true;
       if (d.tutorialDone) s.tutorialDone = true;
@@ -140,6 +151,8 @@
         taught: s.taught,
         bonusUnlocked: s.bonusUnlocked,
         bonusStars: s.bonusStars,
+        streak: s.streak,
+        bestStreak: s.bestStreak,
         seenIntro: s.seenIntro,
         seenWelcome: s.seenWelcome,
         tutorialDone: s.tutorialDone,
@@ -1203,8 +1216,49 @@
       for (var si = 0; si < marks.length && si < 3; si++) {
         var pos = A.clamp((starsArr[si] / top) * 100, 8, 100);
         marks[si].style.left = pos + '%';
-        marks[si].classList.toggle('on', s.score >= starsArr[si]);
+        var wasOn = marks[si].classList.contains('on');
+        var nowOn = s.score >= starsArr[si];
+        marks[si].classList.toggle('on', nowOn);
+        /* yıldız kazanıldığı anda bir kez zıplar (kutlama) */
+        if (nowOn && !wasOn && s.score > 0) {
+          marks[si].classList.remove('pop');
+          void marks[si].offsetWidth;
+          marks[si].classList.add('pop');
+          setTimeout(function (el) { return function () { el.classList.remove('pop'); }; }(marks[si]), 820);
+        }
       }
+    }
+
+    /* Şenlik Ateşi barı: dolar ya da yanıkken kalan ×2 hamlesini gösterir */
+    var feverBar = A.$('feverBar');
+    if (feverBar) {
+      var needF = A.FEVER_NEED || 36;
+      var fMoves = Math.max(0, s.feverMoves || 0);
+      var fRaw = fMoves > 0 ? 100 : ((s.fever || 0) / needF) * 100;
+      var fPct = Math.round(A.clamp(fRaw, 0, 100));
+      feverBar.classList.toggle('on', fMoves > 0);
+      feverBar.classList.toggle('hot', fMoves === 0 && fRaw >= 75);
+      feverBar.setAttribute('aria-valuenow', String(fPct));
+      feverBar.setAttribute('aria-valuetext', fMoves > 0
+        ? ('Şenlik Ateşi yanıyor: ' + fMoves + ' hamle puanlar iki katı')
+        : ('Şenlik Ateşi %' + fPct));
+      var fFill = A.$('feverFill');
+      if (fFill) fFill.style.width = fPct + '%';
+      var fTxt = A.$('feverTxt');
+      if (fTxt) {
+        var fKey = fMoves > 0 ? 'on:' + fMoves : 'idle';
+        if (fTxt.dataset.k !== fKey) {
+          fTxt.dataset.k = fKey;
+          fTxt.innerHTML = fMoves > 0
+            ? '<b>Ateş ×' + (A.FEVER_MULT || 2) + '</b><i>' + fMoves + ' hamle</i>'
+            : '<b>Şenlik Ateşi</b><i data-pct="1">' + fPct + '%</i>';
+        } else if (fMoves === 0) {
+          var pctEl = fTxt.querySelector('i[data-pct]');
+          if (pctEl) pctEl.textContent = fPct + '%';
+        }
+      }
+      var sbNode = feverBar.closest ? feverBar.closest('.score-block') : null;
+      if (sbNode) sbNode.classList.toggle('fever-on', fMoves > 0);
     }
 
     var moves = A.$('movesVal');

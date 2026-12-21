@@ -100,6 +100,8 @@
     s.score = undoSnap.score;
     s.moves = undoSnap.moves;
     s.ingredientsLeft = undoSnap.ingredientsLeft;
+    /* geri al: ateş ve yıldız bildirimleri de geri sarılır */
+    s.fever = 0; s.feverMoves = 0; s.feverFresh = false; s._starNotified = 0;
     undoSnap = null;
     A.rebuildTiles();
     A.updateHUD();
@@ -178,6 +180,10 @@
     s.startedAt = Date.now();
     s.targetNotified = false;
     s._lastAnnouncedCombo = 0;
+    s._starNotified = 0;
+    s.fever = 0;
+    s.feverMoves = 0;
+    s.feverFresh = false;
     s.turnCount = 0;
     s.adMovesUsedFor = -1;
 
@@ -312,6 +318,10 @@
     s.startedAt = Date.now();
     s.targetNotified = false;
     s._lastAnnouncedCombo = 0;
+    s._starNotified = 0;
+    s.fever = 0;
+    s.feverMoves = 0;
+    s.feverFresh = false;
     s.turnCount = 0;
     s.adMovesUsedFor = -1;
 
@@ -579,6 +589,19 @@
     var s = A.state;
     if (gen !== s.gen) { s.busy = false; return; }
 
+    /* Şenlik Ateşi: ateşin yandığı hamle sayılmaz, sonraki 3 hamle ×2 */
+    if (s.feverMoves > 0) {
+      if (s.feverFresh) s.feverFresh = false;
+      else {
+        s.feverMoves--;
+        if (s.feverMoves <= 0) {
+          s.feverMoves = 0;
+          A.toast('Şenlik Ateşi söndü — yeniden yanacak!', 1300);
+        }
+      }
+      A.updateHUD();
+    }
+
     /* karamel yayılması (iki turda bir, tahtayı boğmasın) */
     if (s.cfg.goals.caramel && !s.cfg.timed) {
       s.turnCount = (s.turnCount || 0) + 1;
@@ -630,11 +653,46 @@
       combo++;
       s.combo = combo;
 
-      /* puan (ilk bölümlerde şenlik çarpanıyla katlanır) */
+      /* puan (ilk bölümlerde şenlik çarpanı, ateş yanıkken ×2 daha) */
       var mult = Math.min(combo, 5);
-      var points = Math.round((keys.length * 50 * mult + res.specials.length * 120) * boost);
+      var feverOn = s.feverMoves > 0;
+      var points = Math.round((keys.length * 50 * mult + res.specials.length * 120) * boost * (feverOn ? (A.FEVER_MULT || 2) : 1));
       s.score += points;
+
+      /* Şenlik Ateşi barı: temizlenen karo + özel tatlı + kombo bonusu */
+      if (s.feverMoves <= 0) {
+        var needFever = A.FEVER_NEED || 36;
+        var gainF = keys.length + res.specials.length * 3 + (combo > 1 ? (combo - 1) * 2 : 0);
+        s.fever = Math.min(needFever, (s.fever || 0) + gainF);
+        if (s.fever >= needFever) {
+          s.fever = 0;
+          s.feverMoves = A.FEVER_MOVES || 3;
+          s.feverFresh = true;
+          A.toast('Şenlik Ateşi yandı! ' + (A.FEVER_MOVES || 3) + ' hamle boyunca puanlar ×' + (A.FEVER_MULT || 2) + '!', 2200);
+          A.announce('Şenlik Ateşi yandı. ' + (A.FEVER_MOVES || 3) + ' hamle boyunca puanlar iki katı.');
+          A.Sound.booster();
+          if (A.Nida && A.Nida.say) A.Nida.say('combo');
+          if (global.BaklavaFX) global.BaklavaFX.celebrate(0, 3);
+          A.boardShake(1);
+        }
+      }
       A.updateHUD();
+
+      /* yıldız kazanıldığında (2★ / 3★) kısa kutlama */
+      if (s._starNotified == null) s._starNotified = 0;
+      var starArr = s.cfg.stars || [];
+      var reached = 0;
+      for (var sq = 0; sq < starArr.length && sq < 3; sq++) if (s.score >= starArr[sq]) reached = sq + 1;
+      if (reached > s._starNotified) {
+        var jumped = reached;
+        s._starNotified = reached;
+        if (jumped >= 2) {
+          A.toast(jumped === 3 ? 'Üçüncü yıldız! Muhteşem!' : 'İkinci yıldız! Harika gidiyorsun!', 1500);
+          A.Sound.reward();
+          if (global.BaklavaFX) global.BaklavaFX.celebrate(0, 2);
+          A.announce(jumped + ' yıldız!');
+        }
+      }
 
       if (!s.targetNotified && s.score >= s.cfg.target) {
         s.targetNotified = true;
@@ -784,8 +842,8 @@
         var ar = sumR / keys.length, ac = sumC / keys.length;
         /* kombo katsayısı baloncukta görünür: "+1.250 ×3" */
         A.floatText(ar, ac, '+' + A.fmt(points) + (combo > 1 ? '  ×' + combo : ''),
-          combo >= 4 ? '1.45rem' : (combo >= 2 || boost > 1 ? '1.2rem' : '1.05rem'),
-          combo >= 5 ? 'mega' : (combo >= 2 ? 'combo' : (boost > 1 ? 'boost' : '')));
+          combo >= 4 || feverOn ? '1.45rem' : (combo >= 2 || boost > 1 ? '1.2rem' : '1.05rem'),
+          feverOn ? 'fever' : (combo >= 5 ? 'mega' : (combo >= 2 ? 'combo' : (boost > 1 ? 'boost' : ''))));
         if (combo >= 3 && Math.random() < 0.55) {
           var pool = combo >= 4 ? D.shouts.combo : D.shouts.big;
           A.floatText(ar, ac - 0.6, A.pick(pool), combo >= 5 ? '1.25rem' : '1rem');
@@ -977,9 +1035,17 @@
       return;
     }
 
-    s.best[cur] = Math.max(s.best[cur] || 0, s.score);
+    /* yeni rekor + kazanma serisi (gaza getirme) */
+    var prevBest = s.best[cur] || 0;
+    var newRecord = prevBest > 0 && s.score > prevBest;
+    var recordDelta = newRecord ? s.score - prevBest : 0;
+    s.streak = (s.streak || 0) + 1;
+    s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+    var streakBonus = s.streak >= 2 ? Math.min(30, (s.streak - 1) * 5) : 0;
+
+    s.best[cur] = Math.max(prevBest, s.score);
     s.stars[cur] = Math.max(s.stars[cur] || 0, stars);
-    var reward = 30 + stars * 20 + (s.cfg.hard ? 25 : 0) + (s.cfg.boss ? 150 : 0);
+    var reward = 30 + stars * 20 + (s.cfg.hard ? 25 : 0) + (s.cfg.boss ? 150 : 0) + streakBonus;
     s.coins += reward;
 
     /* Günlük görev ilerlemesi: aynı bölümün tekrarı sayacı şişirmez. */
@@ -1032,6 +1098,13 @@
       '<h2>' + (last ? 'Sarayın Sultanı Sensin!' : 'Tatlılar Şahane!') + '</h2>' +
       '<p class="lede">“' + A.pick(D.winLines) + '”</p>' +
       starsHTML(stars, true) +
+      (newRecord
+        ? '<p class="record-line"><b>YENİ REKOR!</b><span>önceki ' + A.fmt(prevBest) + ' → +' + A.fmt(recordDelta) + ' puan</span></p>'
+        : '') +
+      (s.streak >= 2
+        ? '<p class="streak-line"><span class="streak-chip">' + (ic('fire') || '') + 'Seri ×' + s.streak + '</span>' +
+            '<span>art arda ' + s.streak + '. galibiyet' + (streakBonus ? ' · +' + streakBonus + ' altın bonus' : '') + '</span></p>'
+        : '') +
       (unlockedBonus
         ? '<p class="bonus-unlocked">' + (ic('sparkle') || '✦') + ' Gizli bölüm açıldı: <b>' + unlockedBonus.name + '</b></p>'
         : '') +
@@ -1092,8 +1165,23 @@
     var wasFull = s.lives >= A.MAX_LIVES;
     s.lives = Math.max(0, s.lives - 1);
     if (wasFull) s.lastLifeAt = Date.now();
+    /* kazanma serisi kayıpta sıfırlanır */
+    var lostStreak = s.streak || 0;
+    s.streak = 0;
     A.save();
     A.updateChrome();
+
+    /* "Az kaldı!" teşviki: hedefe ne kadar yaklaştığını söyle */
+    var gl = s.cfg.goalList || [];
+    var wantScoreL = !gl.length || gl.some(function (g) { return g.type === 'score'; });
+    var scorePctL = wantScoreL ? (s.score / Math.max(1, s.cfg.target)) : 1;
+    var gb = s.board.goals || {};
+    var leftPieces = (gb.jelly || 0) + (gb.chain || 0) + (gb.caramel || 0) + (gb.rock || 0) + (s.ingredientsLeft || 0);
+    var orderLeft = s.cfg.order ? Math.max(0, s.cfg.order.count - (s.orderHave || 0)) : 0;
+    var nearMsg = '';
+    if (orderLeft > 0 && orderLeft <= 3) nearMsg = 'Az kaldı! Siparişten yalnızca ' + orderLeft + ' tatlı kalmıştı.';
+    else if (leftPieces > 0 && leftPieces <= 2 && scorePctL >= 0.95) nearMsg = 'Az kaldı! Sadece ' + leftPieces + ' parça kalmıştı.';
+    else if (wantScoreL && scorePctL >= 0.8) nearMsg = 'Az kaldı! Hedefin %' + Math.round(scorePctL * 100) + '\'ine ulaşmıştın.';
 
     var extra = (s.inventory.kahve5 || 0) > 0;
     var coffeeLabel = s.cfg.timed ? 'Ekstra Süre Kahvesi (+20 sn)' : 'Ekstra Hamle Kahvesi (+5)';
@@ -1104,6 +1192,12 @@
       '<div class="eyebrow">Bölüm ' + s.level + ' · ' + (s.cfg.timed ? 'Süre Bitti' : 'Hamleler Bitti') + '</div>' +
       '<h2>Bir Çay Molası</h2>' +
       '<p class="lede">“' + A.pick(D.loseLines) + '”</p>' +
+      (nearMsg
+        ? '<p class="near-miss">' + (ic('fire') || '') + '<span>' + nearMsg + ' Bir hamlede daha sürer!</span></p>'
+        : '') +
+      (lostStreak >= 2
+        ? '<p class="streak-lost">' + (ic('fire') || '') + ' Kazanma serin sıfırlandı (×' + lostStreak + ') — yeniden başlar!</p>'
+        : '') +
       '<div class="stat-grid">' +
         '<div class="stat"><span>Puan</span><strong>' + A.fmt(s.score) + '</strong></div>' +
         '<div class="stat"><span>Hedef</span><strong>' + A.fmt(s.cfg.target) + '</strong></div>' +
