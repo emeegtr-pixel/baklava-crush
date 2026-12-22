@@ -260,6 +260,10 @@ npm run verify        # eslint + vitest (64 birim testi)
 npm run e2e           # dev/e2e.js — 80 uçtan uca kontrol (sunucu 8788 açık olmalı)
 npm run e2e:ads       # dev/e2e-ads.js — 7 kontrol: AdMob gerçek kimlikleri, ödüllü→sahne
                       #   düşüşü, geçiş reklamı (her 3. galibiyet, native taklit)
+npm run ads:compat    # dev/ads-compat.js — 79 uyumluluk kontrolü: v7 eklenti API/olay/enum/
+                      #   seçenek alanları, Info.plist↔config↔app-ads.txt↔PrivacyInfo↔Podfile↔
+                      #   www/ios kopyaları + sahte native eklentiyle ATT/UMP/banner/ödüllü/
+                      #   geçiş reklamı yaşam döngüsü
 node dev/ads-setup.js --app=... --rewarded=... --banner=... --interstitial=...
                       # AdMob kimliklerini config + Info.plist + app-ads.txt'ye yazar
 npm run e2e:hype      # dev/e2e-hype.js — 31 kontrol: Şenlik Ateşi barı (dol/yan/sön/geri al),

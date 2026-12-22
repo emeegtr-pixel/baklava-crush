@@ -296,31 +296,38 @@
      Banner yalnızca harita ekranında gösterilir; oyun sırasında tahtayı
      kapatmamak için gizlenir (App Store 3.2.2: reklam oyunu engellemez). */
   function showBanner() {
-    if (!initialized || !configured()) return Promise.resolve(false);
+    if (!configured()) return Promise.resolve(false);
     var unitId = unitFor('banner');
     if (!unitId) return Promise.resolve(false);
     if (bannerVisible) return Promise.resolve(true);
     bannerRequested = true;
 
-    return loadPlugin().then(function (P) {
-      if (!P.showBanner) return false;
-      var pos = (P.BannerAdPosition && P.BannerAdPosition.BOTTOM_CENTER) || 'BOTTOM_CENTER';
-      var size = (P.BannerAdSize && P.BannerAdSize.ADAPTIVE_BANNER) || 'ADAPTIVE_BANNER';
-      return Promise.resolve(P.showBanner({
-        adId: unitId,
-        adSize: size,
-        position: pos,
-        margin: 0,
-        isTesting: testing(),
-        npa: !!npa
-      })).then(function () {
-        bannerVisible = true;
-        if (global.BaklavaNative && global.BaklavaNative.setBannerSpace) {
-          global.BaklavaNative.setBannerSpace(56);
-        }
-        return true;
+    /* Harita ilk açıldığında reklam eklentisi henüz başlatılmamış olabilir;
+       banner'ı ilk gösteren çağrı init'i de tetikler (ATT + UMP rızası dahil).
+       Böylece ilk ödüllü reklamı beklemeden harita banner'ı yüklenir. */
+    var boot = initialized ? Promise.resolve(true) : init();
+    return boot.then(function (ok) {
+      if (!ok) return false;
+      return loadPlugin().then(function (P) {
+        if (!P.showBanner) return false;
+        var pos = (P.BannerAdPosition && P.BannerAdPosition.BOTTOM_CENTER) || 'BOTTOM_CENTER';
+        var size = (P.BannerAdSize && P.BannerAdSize.ADAPTIVE_BANNER) || 'ADAPTIVE_BANNER';
+        return Promise.resolve(P.showBanner({
+          adId: unitId,
+          adSize: size,
+          position: pos,
+          margin: 0,
+          isTesting: testing(),
+          npa: !!npa
+        })).then(function () {
+          bannerVisible = true;
+          if (global.BaklavaNative && global.BaklavaNative.setBannerSpace) {
+            global.BaklavaNative.setBannerSpace(56);
+          }
+          return true;
+        }).catch(function () { return false; });
       }).catch(function () { return false; });
-    }).catch(function () { return false; });
+    });
   }
 
   function hideBanner() {
