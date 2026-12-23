@@ -298,9 +298,11 @@ function findChrome() {
      yerel makineden ~2 kat yavaş (ölçüldü: p95 50–67 ms). Eşik CI'da gevşer,
      gerçek cihaz/yerel makinede değişmez. */
   const ci = !!process.env.CI && !process.env.PERF_STRICT;
-  const LIMITS = software
-    ? (ci ? { setupMs: 600, moveAvg: 2400, p95: 95, stalls: 6 } : { setupMs: 300, moveAvg: 1400, p95: 40 })
-    : { setupMs: 250, moveAvg: 1150, p95: 22 };
+  /* CI'da CHROME_PATH verilir (setup-chrome) ama koşucuda GPU yok → yine yazılım
+     raster; bu yüzden CI her zaman gevşek eşik kullanır. */
+  const LIMITS = ci
+    ? { setupMs: 600, moveAvg: 2400, p95: 95, stalls: 6 }
+    : (software ? { setupMs: 300, moveAvg: 1400, p95: 40 } : { setupMs: 250, moveAvg: 1150, p95: 22 });
   let failed = 0;
 
   console.log('\n── Performans (' + (software ? 'Playwright Chromium · yazılım raster' : 'Chrome · donanım') +
