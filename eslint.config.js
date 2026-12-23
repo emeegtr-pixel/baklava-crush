@@ -26,6 +26,11 @@ const browserGlobals = {
   ResizeObserver: 'readonly', MutationObserver: 'readonly',
   performance: 'readonly', crypto: 'readonly', WebSocket: 'readonly',
   btoa: 'readonly', atob: 'readonly',
+  /* sayfa içi değerlendirilen (page.evaluate) test betiklerinde kullanılır */
+  innerWidth: 'readonly', innerHeight: 'readonly', caches: 'readonly',
+  PointerEvent: 'readonly', MouseEvent: 'readonly', KeyboardEvent: 'readonly',
+  TouchEvent: 'readonly', EventTarget: 'readonly', AbortController: 'readonly',
+  Response: 'readonly', Request: 'readonly', Headers: 'readonly',
   /* projeler arası köprüler */
   BaklavaData: 'readonly', BaklavaBoard: 'readonly', BaklavaFX: 'readonly',
   BaklavaMap: 'readonly', BaklavaMapProps: 'readonly',
