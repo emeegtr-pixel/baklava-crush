@@ -40,7 +40,7 @@ concurrency:
 jobs:
   ipa:
     name: Ä°mzasÄ±z IPA (sideload)
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
